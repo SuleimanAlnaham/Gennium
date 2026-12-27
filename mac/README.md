@@ -53,6 +53,7 @@ The welcome offers password managers from the Chrome Web Store; they are downloa
 
 - A sleeping page keeps nearly all of its memory in WebKit. So above the memory limit in the settings, Gennium lets go of the tabs that were left alone longest, after three minutes. They come back with their history and scroll position. A tab in which something was typed stays.
 - A frozen page must not be told to load, stop, or run a script: WebKit ends the whole program. `Inner::frozen` in `src/engine.rs` guards every such call. New ones need the same guard; the command `usik` in `src/uji.rs` tries them all.
+- Traffic for the carbon footprint is read from `nettop`, the only program that macOS lets see every connection of WebKit. It is asked for one short look at a time, every 8 seconds while pages load and once a minute while nothing moves; see `traffic` in `src/engine.rs`. The counters of the kernel that `netstat` prints leave out QUIC and count received bytes twice.
 - The names of ad boxes are kept once, in `src/rules.rs`. Pages ask about the names they have, instead of carrying 13,000 style rules each.
 
 Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py gennium --situs`.
