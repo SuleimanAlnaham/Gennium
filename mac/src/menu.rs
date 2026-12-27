@@ -238,7 +238,7 @@ mod tests {
         for l in include_str!("../lang.txt").lines().filter(|l| !l.starts_with('#')) {
             let p: Vec<&str> = l.split('|').collect();
             let holes = p[0].matches("{}").count();
-            assert!((p.len() == 7 || p.len() == 8) && p.iter().all(|t| !t.is_empty() && t.matches("{}").count() == holes), "{l}");
+            assert!((23..=24).contains(&p.len()) && p.iter().all(|t| !t.is_empty() && t.matches("{}").count() == holes), "{l}");
         }
     }
 

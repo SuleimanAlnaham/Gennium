@@ -134,9 +134,9 @@ pub fn rest_state(secs: i64) -> String {
     serde_json::json!({ "state": state, "time": millis(), "locked": LOCKED.load(Relaxed) }).to_string()
 }
 
-/// macOS itself speaks Russian. The shared code asks under this name.
-pub fn windows_russian() -> bool {
-    NSLocale::preferredLanguages().firstObject().is_some_and(|l| l.to_string().starts_with("ru"))
+/// The language macOS speaks, such as `en-ID`.
+pub fn system_language() -> String {
+    NSLocale::preferredLanguages().firstObject().map_or(String::new(), |l| l.to_string())
 }
 
 /// Language and region of the user, such as `id-ID`.

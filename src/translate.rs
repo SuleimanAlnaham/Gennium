@@ -7,12 +7,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use serde::Serialize;
 use serde_json::{json, Value};
 
-pub const TARGETS: [(&str, &str); 22] = [
+pub const TARGETS: [(&str, &str); 26] = [
     ("vi", "Tiếng Việt"),
     ("en", "English"),
     ("id", "Indonesia"),
     ("es", "Español"),
-    ("zh-CN", "中文"),
+    ("zh-CN", "简体中文"),
+    ("zh-TW", "繁體中文"),
     ("ja", "日本語"),
     ("ko", "한국어"),
     ("fr", "Français"),
@@ -21,11 +22,14 @@ pub const TARGETS: [(&str, &str); 22] = [
     ("pt", "Português"),
     ("it", "Italiano"),
     ("nl", "Nederlands"),
+    ("cs", "Čeština"),
+    ("hu", "Magyar"),
     ("pl", "Polski"),
     ("ru", "Русский"),
     ("uk", "Українська"),
     ("tr", "Türkçe"),
     ("fa", "فارسی"),
+    ("he", "עברית"),
     ("hi", "हिन्दी"),
     ("th", "ไทย"),
     ("ms", "Bahasa Melayu"),

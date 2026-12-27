@@ -3,9 +3,17 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::OnceLock;
 
-/// Language names and their regional codes. Settings store this order; 0 = English.
-pub const LANGS: [(&str, &str); 7] =
-    [("English", "en-US"), ("Indonesia", "id-ID"), ("Español", "es-ES"), ("中文", "zh-CN"), ("العربية", "ar-AE"), ("Tiếng Việt", "vi-VN"), ("Русский", "ru-RU")];
+/// Language names and their regional codes, in the order of the columns of the dictionary, except that English comes
+/// before Indonesian. Settings store this order, so new languages go at the end; 0 = English.
+pub const LANGS: [(&str, &str); 23] = [
+    ("English", "en-US"), ("Indonesia", "id-ID"), ("Español", "es-ES"), ("简体中文", "zh-CN"), ("العربية", "ar-AE"), ("Tiếng Việt", "vi-VN"),
+    ("Русский", "ru-RU"), ("日本語", "ja-JP"), ("한국어", "ko-KR"), ("Français", "fr-FR"), ("Deutsch", "de-DE"), ("ไทย", "th-TH"),
+    ("Português", "pt-BR"), ("Italiano", "it-IT"), ("Polski", "pl-PL"), ("Čeština", "cs-CZ"), ("Nederlands", "nl-NL"), ("Bahasa Melayu", "ms-MY"),
+    ("עברית", "he-IL"), ("हिन्दी", "hi-IN"), ("繁體中文", "zh-TW"), ("Türkçe", "tr-TR"), ("Magyar", "hu-HU"),
+];
+
+/// The order they are shown in: English, then by name.
+pub const ORDER: [usize; LANGS.len()] = [0, 17, 15, 10, 2, 9, 1, 13, 22, 16, 14, 12, 5, 21, 6, 4, 18, 19, 11, 8, 7, 3, 20];
 
 static LANG: AtomicUsize = AtomicUsize::new(0);
 
@@ -17,73 +25,91 @@ pub fn code() -> &'static str {
     LANGS[LANG.load(Ordering::Relaxed)].1
 }
 
-#[cfg(target_os = "macos")]
-use crate::shell::windows_russian;
-
-/// Return true when Windows reports Russian as its user interface language.
-#[cfg(windows)]
-fn windows_russian() -> bool {
-    unsafe {
-        // The region can be Russian while Windows itself speaks another language, so the region is not asked.
-        // The low ten bits hold the language; 0x19 is Russian.
-        windows::Win32::Globalization::GetUserDefaultUILanguage() & 0x3ff == 0x19
-    }
+/// Place of language `i` in the order they are shown in.
+pub fn shown(i: usize) -> usize {
+    ORDER.iter().position(|o| *o == i).unwrap_or(0)
 }
 
-/// The language of a fresh install: Russian on Russian Windows, English elsewhere.
+/// The language Windows speaks, such as `id-ID`. The region can be another one, so it is not asked.
+#[cfg(windows)]
+fn system() -> String {
+    use windows::Win32::Globalization::{GetUserDefaultUILanguage, LCIDToLocaleName};
+    let mut b = [0u16; 85];
+    let n = unsafe { LCIDToLocaleName(GetUserDefaultUILanguage() as u32, Some(&mut b), 0) }.max(1) as usize;
+    String::from_utf16_lossy(&b[..n - 1])
+}
+#[cfg(target_os = "macos")]
+use crate::shell::system_language as system;
+
+/// The number of the language for a name such as `pt-PT`, `zh-Hant-HK`, or `in`; English when Gennium does not speak it.
+fn closest(name: &str) -> usize {
+    let name = name.to_ascii_lowercase().replace('_', "-");
+    let first = name.split('-').next().unwrap_or("");
+    let want = match first {
+        "zh" if ["-tw", "-hk", "-mo", "-hant"].iter().any(|t| name.contains(t)) => "zh-tw",
+        "in" => "id", // the names that some systems still use for Indonesian and Hebrew
+        "iw" => "he",
+        f => f,
+    };
+    LANGS.iter().position(|l| l.1.to_ascii_lowercase().starts_with(want) && !want.is_empty()).unwrap_or(0)
+}
+
+/// The language of a fresh install: that of the system, or English.
 pub fn first() -> usize {
-    if windows_russian() { LANGS.iter().position(|l| l.1 == "ru-RU").unwrap_or(0) } else { 0 }
+    closest(&system())
 }
 
 /// A language written from right to left. The whole layout is mirrored for it.
 pub fn rtl() -> bool {
-    code().starts_with("ar")
+    matches!(code(), "ar-AE" | "he-IL")
 }
 
-fn table() -> &'static HashMap<&'static str, [&'static str; 7]> {
-    static T: OnceLock<HashMap<&'static str, [&'static str; 7]>> = OnceLock::new();
-    T.get_or_init(|| {
+/// Column of language `i` in the dictionary.
+fn column(i: usize) -> usize {
+    match i {
+        0 => 1,
+        1 => 0,
+        i => i,
+    }
+}
+
+/// The texts of one language. Only languages that were in use are read.
+fn table(lang: usize) -> &'static HashMap<&'static str, &'static str> {
+    static T: [OnceLock<HashMap<&str, &str>>; LANGS.len()] = [const { OnceLock::new() }; LANGS.len()];
+    T[lang].get_or_init(|| {
         #[cfg(windows)]
-        let text = include_str!("../assets/lang.txt");
+        let lines = include_str!("../assets/lang.txt").lines();
+        // What only exists on macOS, or is different there, comes later and wins.
         #[cfg(target_os = "macos")]
-        let text = mac_words();
-        text
-            .lines()
+        let lines = include_str!("../assets/lang.txt").lines().chain(include_str!("../mac/lang.txt").lines());
+        lines
             .filter(|l| !l.starts_with('#'))
             .filter_map(|l| {
-                let mut p = l.split('|');
-                let (id, en, es, zh, ar, vi, ru) = (p.next()?, p.next()?, p.next()?, p.next()?, p.next()?, p.next()?, p.next()?);
+                let key = l.split('|').next()?;
+                // The first column is also the Indonesian text, unless there is one more at the end.
+                let own = (lang == 1).then(|| l.split('|').nth(LANGS.len())).flatten();
+                let text = own.or_else(|| l.split('|').nth(column(lang)))?;
                 #[cfg(target_os = "macos")]
-                let own: &'static str = p.next().unwrap_or_else(|| Box::leak(mac_name(id).into_boxed_str()));
-                #[cfg(windows)]
-                let own = id;
-                Some((id, [en, own, es, zh, ar, vi, ru]))
+                let text = if own.is_some() { text } else { mac_name(text) };
+                Some((key, text))
             })
             .collect()
     })
 }
 
+/// The names macOS uses for what the texts of Windows mention. The keys stay as they are in the code.
 #[cfg(target_os = "macos")]
-fn mac_name(s: &str) -> String {
-    [("WebView2 Runtime", "WebKit"), ("WebView2", "WebKit"), ("Windows", "macOS")].iter().fold(s.into(), |s: String, (a, b)| s.replace(a, b))
-}
-
-/// The same dictionary with the names macOS uses, and what only exists there. Later lines win over earlier ones. The
-/// keys stay as they are in the code.
-#[cfg(target_os = "macos")]
-fn mac_words() -> &'static str {
-    let mut out = String::new();
-    for l in include_str!("../assets/lang.txt").lines().chain(include_str!("../mac/lang.txt").lines()) {
-        let (key, rest) = l.split_once('|').unwrap_or((l, ""));
-        // The first column is also the Indonesian text, unless there is an eighth one; see `table`.
-        out += &format!("{key}|{}\n", mac_name(rest));
+fn mac_name(s: &'static str) -> &'static str {
+    if !["WebView2", "Windows"].iter().any(|w| s.contains(w)) {
+        return s;
     }
-    Box::leak(out.into_boxed_str())
+    let s = s.replace("WebView2 Runtime", "WebKit").replace("WebView2", "WebKit").replace("Windows", "macOS");
+    Box::leak(s.into_boxed_str())
 }
 
 /// Translate fixed text. Text missing from the dictionary is returned as is.
 pub fn tr(s: &str) -> &str {
-    table().get(s).map_or(s, |t| t[LANG.load(Ordering::Relaxed)])
+    table(LANG.load(Ordering::Relaxed)).get(s).copied().unwrap_or(s)
 }
 
 /// Translate, then fill in every `{}` in order.
@@ -150,12 +176,24 @@ mod tests {
         for src in [include_str!("app.rs"), include_str!("ui.rs"), include_str!("dl.rs"), include_str!("intro.rs"), include_str!("media.rs"), include_str!("../setup/src/main.rs")] {
             for part in src.split("tr(\"").skip(1).chain(src.split("trf(\"").skip(1)) {
                 let key = part.split('"').next().unwrap_or("").replace("\\u{", "");
-                assert!(table().contains_key(key.as_str()), "belum diterjemahkan: {key}");
+                assert!(table(0).contains_key(key.as_str()), "belum diterjemahkan: {key}");
             }
         }
         assert_eq!(trf("{} mnt {} dtk", &[&1, &2]), "1 min 2 s");
         assert_eq!(tr("https://contoh.id"), "https://contoh.id");
-        assert_eq!(table()["Pengaturan"][5], "Cài đặt");
-        assert_eq!(table()["Pengaturan"][6], "Настройки");
+        let word = ["Settings", "Pengaturan", "Ajustes", "设置", "الإعدادات", "Cài đặt", "Настройки", "設定", "설정", "Paramètres", "Einstellungen", "การตั้งค่า", "Configurações",
+            "Impostazioni", "Ustawienia", "Nastavení", "Instellingen", "Tetapan", "הגדרות", "सेटिंग", "設定", "Ayarlar", "Beállítások"];
+        assert_eq!(std::array::from_fn(|i| table(i)["Pengaturan"]), word);
+    }
+
+    #[test]
+    fn bahasa_sistem() {
+        let of = |n: &str| LANGS[closest(n)].1;
+        for (n, c) in [("id-ID", "id-ID"), ("en-ID", "en-US"), ("pt-PT", "pt-BR"), ("zh-Hant-HK", "zh-TW"), ("zh_TW", "zh-TW"), ("zh-Hans-SG", "zh-CN"), ("iw", "he-IL"), ("in", "id-ID"), ("hu", "hu-HU"), ("uk-UA", "en-US"), ("", "en-US")] {
+            assert_eq!(of(n), c, "{n}");
+        }
+        let mut all = ORDER;
+        all.sort();
+        assert!(all.iter().enumerate().all(|(i, o)| i == *o) && ORDER[shown(20)] == 20);
     }
 }

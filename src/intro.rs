@@ -287,7 +287,21 @@ impl App {
             let a = ((life * 3.14).sin() * 210.0 * ease(t / 1.2)) as u32;
             c.round(&rect(x as i32, y as i32, d, d), d / 2, a << 24 | lerp(ga & 0xffffff, gb & 0xffffff, r(7)));
         }
-        let (cx, cy) = (w / 2, h / 2 - s(96));
+        // The languages take as many lines as they need, and everything above moves up for them.
+        let n = crate::lang::ORDER.map(|i| crate::lang::LANGS[i].0);
+        let wide = |part: &[&str]| part.iter().map(|l| c.text_width(l, &self.fonts.semi) + s(26)).sum::<i32>() + s(8);
+        let mut lines = vec![0..0];
+        for i in 0..n.len() {
+            let from = lines.last().unwrap().start;
+            if i > from && wide(&n[from..=i]) > (w - s(60)).min(s(700)) {
+                lines.push(i..i + 1);
+            } else {
+                *lines.last_mut().unwrap() = from..i + 1;
+            }
+        }
+        let lines: Vec<_> = lines.into_iter().map(|l| (l.clone(), wide(&n[l]))).collect();
+        let more = s(40) * (lines.len() as i32 - 1);
+        let (cx, cy) = (w / 2, h / 2 - s(96) - more / 2);
         // a wave of light when the logo lands
         for (delay, reach) in [(0.55, 210.0), (0.8, 300.0)] {
             let p = ((t - delay) / 1.3).clamp(0.0, 1.0);
@@ -319,9 +333,10 @@ impl App {
         if p > 0.0 {
             let y = cy + s(222) + (s(40) as f32 * (1.0 - p)) as i32;
             // the language is chosen first of all
-            let n = crate::lang::LANGS.map(|l| l.0);
-            let half = (n.iter().map(|l| c.text_width(l, &self.fonts.semi) + s(26)).sum::<i32>() + s(8)) / 2;
-            self.segments(c, cx + half, y + s(18), &n, self.set.lang, LANG);
+            for (at, (part, width)) in lines.into_iter().enumerate() {
+                self.segments_from(c, cx + width / 2, y + s(18) + at as i32 * s(40), &n[part.clone()], crate::lang::shown(self.set.lang), LANG, part.start);
+            }
+            let y = y + more;
             self.pill(c, rect(cx - s(90), y + s(58), s(180), s(48)), "", "Mulai", Hit::Intro(0), true);
             let r = rect(cx - s(60), y + s(116), s(120), s(30));
             c.text(tr("Lewati"), &r, &self.fonts.ui, lerp(look::SOFT, 0xffffff, self.glow(Hit::Intro(2))), CENTER);

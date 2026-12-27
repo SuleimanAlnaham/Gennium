@@ -39,7 +39,7 @@ const SOFT: u32 = 0xcfd6d6;
 const LEVELS: usize = 9;
 
 #[derive(Clone, Copy, PartialEq)]
-enum Hit { Close, Lang(usize), Opt(usize), Go, Cancel, Open }
+enum Hit { Close, Lang(usize), Langs, Opt(usize), Go, Cancel, Open }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode { Install, Update, Remove }
@@ -56,6 +56,8 @@ struct Setup {
     page: Page,
     target: Option<PathBuf>,
     lang: usize,
+    /// The list of languages is open.
+    choosing: bool,
     opts: [bool; 2],
     born: Instant,
     since: Instant,
@@ -169,8 +171,9 @@ impl Setup {
         match h {
             Hit::Close | Hit::Cancel if self.page != Page::Working => self.quit(),
             Hit::Open => self.open_app(),
+            Hit::Langs => self.choosing = !self.choosing,
             Hit::Lang(i) => {
-                self.lang = i;
+                (self.lang, self.choosing) = (i, false);
                 lang::set(i);
             }
             Hit::Opt(i) => self.opts[i] = !self.opts[i],
@@ -365,19 +368,32 @@ impl Setup {
 
         // language choices at the top left, close button at the top right
         if self.page == Page::Ready {
-            let mut x = s(20);
-            for (i, (name, _)) in lang::LANGS.iter().enumerate() {
-                let lw = c.text_width(name, &self.ui) + s(24);
-                let r = rect(x, s(18), lw, s(30));
-                if self.lang == i {
-                    c.round2(&r, s(15), TEAL, MIST);
-                } else {
-                    let g = if self.hover == Some(Hit::Lang(i)) { self.glow } else { 0.0 };
-                    c.round(&r, s(15), ((90.0 + g * 90.0) as u32) << 24 | 0x06_2530);
+            let g = if self.hover == Some(Hit::Langs) { self.glow } else { 0.0 };
+            let name = lang::LANGS[self.lang].0;
+            let r = rect(s(20), s(18), c.text_width(name, &self.ui) + s(52), s(30));
+            c.round(&r, s(15), ((90.0 + g * 90.0) as u32) << 24 | 0x06_2530);
+            c.text("\u{E774}", &rect(r.left + s(10), r.top, s(18), s(30)), &self.icon, MIST & 0xffffff, CENTER);
+            c.text(name, &RECT { left: r.left + s(34), ..r }, &self.ui, WHITE, LEFT);
+            self.hits.push((r, Hit::Langs));
+            if self.choosing {
+                // The list lies over everything else, so nothing below it can be clicked.
+                self.hits.clear();
+                self.hits.push((rect(0, 0, w, h), Hit::Langs));
+                c.shade(&rect(0, 0, w, h), 0xf0_041420);
+                let (cols, step) = (4, s(58));
+                let cw = (w - s(120)) / cols;
+                let top = (h - (lang::LANGS.len() as i32 + cols - 1) / cols * step) / 2;
+                for (at, i) in lang::ORDER.into_iter().enumerate() {
+                    let r = rect(s(60) + at as i32 % cols * cw + s(6), top + at as i32 / cols * step + s(8), cw - s(12), s(42));
+                    if self.lang == i {
+                        c.round2(&r, s(21), TEAL, MIST);
+                    } else {
+                        let g = if self.hover == Some(Hit::Lang(i)) { self.glow } else { 0.0 };
+                        c.round(&r, s(21), ((110.0 + g * 110.0) as u32) << 24 | 0x17444f);
+                    }
+                    c.text(lang::LANGS[i].0, &r, &self.ui, if self.lang == i { INK } else { WHITE }, CENTER);
+                    self.hits.push((r, Hit::Lang(i)));
                 }
-                c.text(name, &r, &self.ui, if self.lang == i { INK } else { WHITE }, CENTER);
-                self.hits.push((r, Hit::Lang(i)));
-                x += lw + s(6);
             }
         }
         if self.page != Page::Working {
@@ -555,7 +571,7 @@ fn main() {
         let shortcuts = mode == Mode::Install && old.is_none();
         let f = |px: i32, weight: i32, icon: bool| Font::new(px * dpi / 96, weight, icon);
         S.set(Some(Setup {
-            hwnd, dpi, mode, page: Page::Ready, target, lang,
+            hwnd, dpi, mode, page: Page::Ready, target, lang, choosing: false,
             opts: [shortcuts; 2],
             born: Instant::now(), since: Instant::now(), goal: 0.0, shown: 0.0, end: None, exe, old, rx, tx,
             sky: (0..LEVELS).map(|_| None).collect(), hits: vec![], hover: None, glow: 0.0,
@@ -590,15 +606,15 @@ mod tests {
         let ago = |s: u64| Instant::now() - std::time::Duration::from_secs(s);
         let f = |px: i32, weight: i32, icon: bool| Font::new(px, weight, icon);
         let mut s = Setup {
-            hwnd: HWND::default(), dpi: 96, mode: Mode::Install, page: Page::Ready, target: None, lang: 0,
+            hwnd: HWND::default(), dpi: 96, mode: Mode::Install, page: Page::Ready, target: None, lang: 0, choosing: false,
             opts: [true; 2],
             born: ago(6), since: ago(6), goal: 0.0, shown: 0.0, end: None, exe: None, old: None, rx, tx,
             sky: (0..LEVELS).map(|_| None).collect(), hits: vec![], hover: None, glow: 0.0,
             big: f(32, 300, false), head: f(18, 400, false), bold: f(14, 400, false), ui: f(13, 400, false), icon: f(11, 400, true),
         };
         let screen = unsafe { GetDC(None) };
-        for (name, page, part) in [("siap", Page::Ready, 0.0), ("kerja", Page::Working, 0.6), ("selesai", Page::Done, 1.0)] {
-            (s.page, s.shown) = (page, part);
+        for (name, page, part) in [("siap", Page::Ready, 0.0), ("bahasa", Page::Ready, 0.0), ("kerja", Page::Working, 0.6), ("selesai", Page::Done, 1.0)] {
+            (s.page, s.shown, s.choosing) = (page, part, name == "bahasa");
             let heat = 0.15 + 0.85 * part;
             for i in 0..LEVELS {
                 s.sky[i] = Some(Surface::from_pixels(screen, &scene::render(0, heat, 3, W as usize, H as usize), W, H));

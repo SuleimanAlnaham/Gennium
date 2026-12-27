@@ -1608,7 +1608,7 @@ impl App {
         let right = f.x + f.w;
         match sec {
             GENERAL => {
-                self.set_pick(c, f, "Bahasa", "Bahasa halaman web ikut berubah setelah Gennium dibuka ulang", &lang::LANGS.map(|l| l.0), self.set.lang, LANG);
+                self.set_pick(c, f, "Bahasa", "Bahasa halaman web ikut berubah setelah Gennium dibuka ulang", &lang::ORDER.map(|i| lang::LANGS[i].0), lang::shown(self.set.lang), LANG);
                 if crate::store::package().is_none() {
                     if self.is_default {
                         self.set_note(c, f, "Browser default", "Tautan dari aplikasi lain dibuka di Gennium");
@@ -2235,7 +2235,7 @@ impl App {
             LIMIT => self.set.mem_limit = LIMITS[i.min(3)],
             BURN => self.set.burn_min = BURNS[i.min(3)],
             LANG => {
-                self.set.lang = i.min(lang::LANGS.len() - 1);
+                self.set.lang = lang::ORDER[i.min(lang::LANGS.len() - 1)];
                 lang::set(self.set.lang);
                 self.turn_around();
             }
