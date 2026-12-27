@@ -115,7 +115,7 @@ pub const HOME_DEFAULT: u32 = 0b11101;
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            engine: 0,
+            engine: 1, // DuckDuckGo
             adblock: true,
             sleep_secs: 30,
             discard_min: 0,
