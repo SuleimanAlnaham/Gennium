@@ -177,9 +177,14 @@ pub fn shown(s: &str) -> std::borrow::Cow<'_, str> {
     s.into()
 }
 
+/// A shortcut as text: "Ctrl+Shift+T".
+pub fn label(chord: u32) -> String {
+    names(chord).join("+")
+}
+
 /// The shortcut of a command as text for menus; empty when it has none.
 pub fn text(cmd: Cmd) -> String {
-    ACTS.iter().position(|a| a.cmd == cmd).map_or_else(String::new, |i| names(now(i)).join("+"))
+    ACTS.iter().position(|a| a.cmd == cmd).map_or_else(String::new, |i| label(now(i)))
 }
 
 #[cfg(test)]

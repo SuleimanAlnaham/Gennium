@@ -1,7 +1,7 @@
 //! Built-in wallpapers: painted per pixel with formulas, so there are no image files. Every function takes
 //! normalized coordinates: x from 0 to the screen ratio, y from 0 (top) to 1.
 
-type Rgb = [f32; 3];
+pub type Rgb = [f32; 3];
 
 pub const NAMES: [&str; 6] = ["Semesta", "Badai", "Aurora", "Batik Langit", "Samudra", "Nebula"];
 
@@ -10,13 +10,13 @@ mod sky;
 /// The first scene lives: it changes with the memory in use and the time of day.
 use sky::{badai as second, semesta as living};
 
-fn hash(x: i32, y: i32) -> f32 {
+pub fn hash(x: i32, y: i32) -> f32 {
     let mut h = (x as u32).wrapping_mul(374_761_393) ^ (y as u32).wrapping_mul(668_265_263);
     h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
     ((h ^ (h >> 16)) & 0xffff) as f32 / 65535.0
 }
 
-fn noise(x: f32, y: f32) -> f32 {
+pub fn noise(x: f32, y: f32) -> f32 {
     let (xi, yi) = (x.floor(), y.floor());
     let (fx, fy) = (x - xi, y - yi);
     let (ux, uy) = (fx * fx * (3.0 - 2.0 * fx), fy * fy * (3.0 - 2.0 * fy));
@@ -26,7 +26,7 @@ fn noise(x: f32, y: f32) -> f32 {
     a + (b - a) * uy
 }
 
-fn fbm(mut x: f32, mut y: f32, octaves: u32) -> f32 {
+pub fn fbm(mut x: f32, mut y: f32, octaves: u32) -> f32 {
     let (mut sum, mut amp) = (0.0, 0.5);
     for _ in 0..octaves {
         sum += noise(x, y) * amp;
@@ -36,31 +36,31 @@ fn fbm(mut x: f32, mut y: f32, octaves: u32) -> f32 {
     sum
 }
 
-fn smooth(a: f32, b: f32, v: f32) -> f32 {
+pub fn smooth(a: f32, b: f32, v: f32) -> f32 {
     let t = ((v - a) / (b - a)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
-fn hex(c: u32) -> Rgb {
+pub fn hex(c: u32) -> Rgb {
     [(c >> 16 & 255) as f32 / 255.0, (c >> 8 & 255) as f32 / 255.0, (c & 255) as f32 / 255.0]
 }
 
-fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
+pub fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-fn add(a: Rgb, b: Rgb, k: f32) -> Rgb {
+pub fn add(a: Rgb, b: Rgb, k: f32) -> Rgb {
     [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 }
 
 /// A gradient of several evenly spaced colors.
-fn ramp(stops: &[u32], t: f32) -> Rgb {
+pub fn ramp(stops: &[u32], t: f32) -> Rgb {
     let p = t.clamp(0.0, 1.0) * (stops.len() - 1) as f32;
     let i = (p as usize).min(stops.len() - 2);
     mix(hex(stops[i]), hex(stops[i + 1]), p - i as f32)
 }
 
-fn stars(x: f32, y: f32, density: f32) -> f32 {
+pub fn stars(x: f32, y: f32, density: f32) -> f32 {
     let (gx, gy) = (x * 90.0, y * 90.0);
     let (i, j) = (gx.floor() as i32, gy.floor() as i32);
     if hash(i, j) > density {
@@ -72,7 +72,7 @@ fn stars(x: f32, y: f32, density: f32) -> f32 {
 }
 
 /// Height of a ridge at x; the larger `rough`, the more jagged.
-fn ridge(x: f32, seed: f32, base: f32, amp: f32, scale: f32) -> f32 {
+pub fn ridge(x: f32, seed: f32, base: f32, amp: f32, scale: f32) -> f32 {
     base - amp * fbm(x * scale + seed, seed * 1.7, 5)
 }
 
@@ -194,24 +194,28 @@ fn nebula(x: f32, y: f32, ar: f32) -> Rgb {
     mix(c, [0.0, 0.0, 0.02], v.min(0.7))
 }
 
-/// Paint a scene into 0x00RRGGBB pixels, split over several threads.
-/// `heat` and `phase` are only used by the first scene.
-pub fn render(scene: usize, heat: f32, phase: usize, w: usize, h: usize) -> Vec<u32> {
+/// Paint a scene into 0x00RRGGBB pixels. `heat`, `phase`, and `room` are only used by the first scene; `room` is the half
+/// width of the texts in the middle, as a part of the height, that its planet leaves free.
+pub fn render(scene: usize, heat: f32, phase: usize, room: f32, w: usize, h: usize) -> Vec<u32> {
     let still = [second, second, aurora, batik, samudra, nebula][scene.min(NAMES.len() - 1)];
-    let f = move |x: f32, y: f32, ar: f32| if scene == 0 { living(x, y, ar, heat, phase) } else { still(x, y, ar) };
+    let (k, ar) = (1.0 / h as f32, w as f32 / h as f32);
+    paint(w, h, move |x, y| if scene == 0 { living(x * k, y * k, ar, heat, phase, room) } else { still(x * k, y * k, ar) })
+}
+
+/// The color of every pixel as `f` tells it, split over several threads.
+pub fn paint(w: usize, h: usize, f: impl Fn(f32, f32) -> Rgb + Copy + Send) -> Vec<u32> {
     let mut px = vec![0u32; w * h];
     if px.is_empty() {
         return px;
     }
     let threads = std::thread::available_parallelism().map_or(2, |n| n.get());
     let rows = h.div_ceil(threads);
-    let (k, ar) = (1.0 / h as f32, w as f32 / h as f32);
     std::thread::scope(|s| {
         for (n, part) in px.chunks_mut(rows * w).enumerate() {
             s.spawn(move || {
                 for (i, p) in part.iter_mut().enumerate() {
                     let (x, y) = (i % w, n * rows + i / w);
-                    let c = f(x as f32 * k, y as f32 * k, ar);
+                    let c = f(x as f32, y as f32);
                     let d = hash(x as i32, y as i32) - 0.5; // dither: gradients without banding
                     let b = |v: f32| (v.clamp(0.0, 1.0) * 255.0 + 0.5 + d).clamp(0.0, 255.0) as u32;
                     *p = b(c[0]) << 16 | b(c[1]) << 8 | b(c[2]);
@@ -222,6 +226,22 @@ pub fn render(scene: usize, heat: f32, phase: usize, w: usize, h: usize) -> Vec<
     px
 }
 
+/// A picture file of these pixels, for looking at them.
+#[cfg(test)]
+pub fn bmp(px: &[u32], w: usize, h: usize) -> Vec<u8> {
+    let mut b = b"BM".to_vec();
+    b.extend(((54 + w * h * 4) as u32).to_le_bytes());
+    b.extend([0; 4]);
+    b.extend(54u32.to_le_bytes());
+    b.extend(40u32.to_le_bytes());
+    b.extend((w as i32).to_le_bytes());
+    b.extend((-(h as i32)).to_le_bytes());
+    b.extend([1, 0, 32, 0]);
+    b.extend([0; 24]);
+    px.iter().for_each(|p| b.extend(p.to_le_bytes()));
+    b
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,16 +250,16 @@ mod tests {
     fn semua_adegan_bisa_dilukis() {
         for i in 0..NAMES.len() {
             for (w, h) in [(1, 1), (64, 40), (7, 300)] {
-                let p = render(i, 0.5, 3, w, h);
+                let p = render(i, 0.5, 3, 0.0, w, h);
                 assert_eq!(p.len(), w * h);
             }
-            let p = render(i, 0.5, 3, 160, 90);
+            let p = render(i, 0.5, 3, 0.0, 160, 90);
             assert!(p.iter().any(|c| *c != p[0]), "{} polos", NAMES[i]);
         }
-        assert!(render(0, 0.5, 3, 0, 0).is_empty());
+        assert!(render(0, 0.5, 3, 0.0, 0, 0).is_empty());
         // Living Sky: heat and time of day really change the picture.
-        let k = render(0, 0.0, 3, 160, 90);
-        assert!(k != render(0, 1.0, 3, 160, 90) && k != render(0, 0.0, phase(12), 160, 90));
+        let k = render(0, 0.0, 3, 0.0, 160, 90);
+        assert!(k != render(0, 1.0, 3, 0.0, 160, 90) && k != render(0, 0.0, phase(12), 0.0, 160, 90));
     }
 
     /// Run with GENNIUM_PRATINJAU=folder to save BMP previews.
@@ -249,19 +269,9 @@ mod tests {
         let (w, h) = (960usize, 540usize);
         for (i, name) in NAMES.iter().enumerate() {
             let t = std::time::Instant::now();
-            let px = render(i, 0.5, 3, w, h);
+            let px = render(i, 0.5, 3, 0.0, w, h);
             println!("{name}: {:?}", t.elapsed());
-            let mut b = b"BM".to_vec();
-            b.extend(((54 + w * h * 4) as u32).to_le_bytes());
-            b.extend([0; 4]);
-            b.extend(54u32.to_le_bytes());
-            b.extend(40u32.to_le_bytes());
-            b.extend((w as i32).to_le_bytes());
-            b.extend((-(h as i32)).to_le_bytes());
-            b.extend([1, 0, 32, 0]);
-            b.extend([0; 24]);
-            px.iter().for_each(|p| b.extend(p.to_le_bytes()));
-            std::fs::write(std::path::Path::new(&dir).join(format!("tema{i}.bmp")), b).unwrap();
+            std::fs::write(std::path::Path::new(&dir).join(format!("tema{i}.bmp")), bmp(&px, w, h)).unwrap();
         }
     }
 }

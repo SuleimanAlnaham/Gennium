@@ -381,19 +381,6 @@ impl Canvas {
         self.shape(r, argb, argb2, |c| c.add_round(r, radius));
     }
 
-    /// Rounded rectangle with several colors from left to right: (color, position from 0 to 1).
-    pub fn ribbon(&self, r: &RECT, radius: i32, stops: &[(u32, f32)]) {
-        let r = &self.at(r);
-        if r.right <= r.left || r.bottom <= r.top {
-            return;
-        }
-        let mut stops = stops.to_vec();
-        if self.flip != 0 {
-            stops = stops.iter().rev().map(|(c, p)| (*c, 1.0 - p)).collect();
-        }
-        self.clipped(|c| c.add_round(r, radius), |c| c.blend(&stops, (r.left as f64, 0.0), (r.right as f64, 0.0)));
-    }
-
     /// Outlines in pixels, in one color.
     pub fn outline(&self, all: &[Vec<(f32, f32)>], argb: u32) {
         self.ink(argb);
@@ -406,49 +393,6 @@ impl Canvas {
             }
             CGContext::fill_path(c);
         }
-    }
-
-    /// A planet with rings and a few stars. `argb` is the globe, `light` the rings and stars, and `r` the area they
-    /// stand in.
-    pub fn planet(&self, r: &RECT, argb: u32, light: u32) {
-        // drawn on a grid of 260 x 84
-        const STARS: [(f64, f64, f64); 7] = [(18., 58., 1.3), (46., 24., 2.0), (78., 66., 1.0), (92., 12., 1.2), (118., 40., 1.6), (226., 14., 2.1), (246., 52., 1.2)];
-        let r = self.at(r);
-        let k = (r.bottom - r.top) as f64 / 84.0;
-        let c = self.c();
-        CGContext::save_g_state(c);
-        // The planet stays at the end where reading stops.
-        let x = |v: f64| if self.flip == 0 { r.right as f64 - (260.0 - v) * k } else { r.left as f64 + (260.0 - v) * k };
-        for (sx, sy, d) in STARS {
-            self.dot(x(sx), r.top as f64 + sy * k, d * k, light & 0xff_ffff | 0xb000_0000);
-        }
-        CGContext::translate_ctm(c, x(172.0), r.top as f64 + 43.0 * k);
-        CGContext::rotate_ctm(c, if self.flip == 0 { -0.30 } else { 0.30 });
-        let oval = |w: f64, h: f64| CGRect::new(CGPoint::new(-w * k, -h * k), CGSize::new(w * 2.0 * k, h * 2.0 * k));
-        // the rings go behind the globe above, and in front of it below
-        for (near, w, h, t) in [(false, 56.0, 14.0, 3.4), (false, 47.0, 11.5, 1.6), (true, 0.0, 0.0, 0.0)] {
-            if near {
-                self.ink(argb);
-                CGContext::fill_ellipse_in_rect(c, oval(29.0, 29.0));
-            } else {
-                self.half_ring(oval(w, h), t * k, light, false);
-            }
-        }
-        for (w, h, t) in [(56.0, 14.0, 3.4), (47.0, 11.5, 1.6)] {
-            self.half_ring(oval(w, h), t * k, light, true);
-        }
-        CGContext::restore_g_state(c);
-    }
-
-    /// The upper or lower half of an oval line.
-    fn half_ring(&self, r: CGRect, t: f64, argb: u32, lower: bool) {
-        let c = self.c();
-        CGContext::save_g_state(c);
-        let wide = r.size.width * 2.0;
-        CGContext::clip_to_rect(c, CGRect::new(CGPoint::new(-wide, if lower { 0.0 } else { -wide }), CGSize::new(wide * 2.0, wide)));
-        self.pen(argb, t, false);
-        CGContext::stroke_ellipse_in_rect(c, r);
-        CGContext::restore_g_state(c);
     }
 
     /// A star or a moon.
@@ -740,8 +684,9 @@ const SYMBOLS: [(char, &str, &str); 77] = [
     ('\u{E91B}', "photo.on.rectangle", ""), ('\u{E943}', "chevron.left.forwardslash.chevron.right", ""), ('\u{E946}', "info.circle", ""),
     ('\u{E950}', "memorychip", ""), ('\u{EA18}', "shield", ""),
 ];
-const MORE: [(char, &str, &str); 5] = [
+const MORE: [(char, &str, &str); 9] = [
     ('\u{EA3B}', "circle.fill", ""), ('\u{EA86}', "puzzlepiece.extension", ""), ('\u{EA8F}', "bell", ""),
+    ('\u{E722}', "camera", ""), ('\u{E720}', "mic", ""), ('\u{E707}', "location", ""), ('\u{E8D7}', "key", ""),
     ('\u{EC4A}', "gauge.with.dots.needle.67percent", "speedometer"), ('\u{ECAD}', "flame", ""),
 ];
 const LAST: [(char, &str, &str); 2] = [('\u{EFFF}', "leaf", ""), ('\u{F2B7}', "translate", "character.bubble")];
@@ -952,14 +897,6 @@ mod tests {
         assert!(far(&a, &b) < 0.01, "logo {}", far(&a, &b));
 
         let (a, b) = (blank(), blank());
-        Canvas::new(&a).planet(&rect(0, 16, 520, 168), 0xff4b_7273, 0xffcf_d6d6);
-        let (c, p) = (Canvas::new(&b), mark::planet());
-        for (part, argb) in [(&p.stars, 0xb0cf_d6d6), (&p.behind, 0xffcf_d6d6), (&vec![p.globe.clone()], 0xff4b_7273), (&p.front, 0xffcf_d6d6)] {
-            fill(&c, part, (0.0, 16.0, 2.0), &flat(argb));
-        }
-        assert!(far(&a, &b) < 0.03, "planet {}", far(&a, &b));
-
-        let (a, b) = (blank(), blank());
         Canvas::new(&a).comet(&rect(0, 0, 200, 200), 180.0, 0xcfd6d6);
         fill(&Canvas::new(&b), &mark::comet(), (10.0, 10.0, 180.0), &flat(0xffcf_d6d6));
         assert!(far(&a, &b) < 0.01, "comet {}", far(&a, &b));
@@ -969,13 +906,9 @@ mod tests {
             let c = Canvas::new(&s);
             c.fill(&rect(0, 0, 700, 400), 0x041420);
             c.logo(0, 0, 200);
-            c.planet(&rect(180, 16, 520, 168), 0xff4b_7273, 0xffcf_d6d6);
             c.comet(&rect(200, 0, 200, 200), 150.0, 0xcfd6d6);
             fill(&c, &mark::letter(), (0.0, 200.0, 2.0), &|c| c.blend(&[(0xffcf_d6d6, 0.0), (0xff5f_938f, 1.0)], (44.0, 220.0), (132.0, 388.0)));
             fill(&c, &[mark::moon()], (0.0, 200.0, 2.0), &flat(0xffff_ffff));
-            for (part, argb) in [(&p.stars, 0xb0cf_d6d6), (&p.behind, 0xffcf_d6d6), (&vec![p.globe.clone()], 0xff4b_7273), (&p.front, 0xffcf_d6d6)] {
-                fill(&c, part, (180.0, 216.0, 2.0), &flat(argb));
-            }
             fill(&c, &mark::comet(), (225.0, 225.0, 150.0), &flat(0xffcf_d6d6));
             std::fs::write(to, small_file(&s)).unwrap();
         }

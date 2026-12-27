@@ -167,9 +167,14 @@ pub fn names(chord: u32) -> Vec<String> {
     v
 }
 
+/// A shortcut as text, written as macOS does: "⇧⌘T".
+pub fn label(chord: u32) -> String {
+    names(chord).concat()
+}
+
 /// The shortcut of a command as text for menus; empty when it has none.
 pub fn text(c: Cmd) -> String {
-    of(c).map_or_else(String::new, |n| names(n).join("+"))
+    of(c).map_or_else(String::new, label)
 }
 
 /// Find in page. It cannot be changed.
@@ -177,9 +182,9 @@ pub fn find_names() -> Vec<String> {
     vec!["⌘".into(), "F".into()]
 }
 
-/// A shortcut as macOS shows it: "Ctrl+Shift+T" and "⇧+⌘+T" both become "⇧⌘T".
+/// A shortcut as macOS shows it: "Ctrl+Shift+T" becomes "⇧⌘T".
 pub fn shown(s: &str) -> Cow<'_, str> {
-    if !s.contains('+') {
+    if !s.contains('+') || s.starts_with(['⌃', '⌥', '⇧', '⌘']) {
         return s.into();
     }
     let parts: Vec<&str> = s.split('+').map(|p| match p { "Ctrl" => "⌘", "Alt" => "⌥", "Shift" => "⇧", p => p }).collect();
@@ -200,7 +205,8 @@ mod tests {
         assert_eq!(find(cmd(VK_9)), Some(Cmd::TabN(8)));
         assert_eq!(find(cmd(VK_OEM_PLUS)), Some(Cmd::ZoomIn));
         assert_eq!((find(plain(VK_T)), find(cmd(VK_C)), find(cmd(VK_H))), (None, None, None));
-        assert_eq!((shown("Ctrl+Shift+T").as_ref(), shown("⇧+⌘+T").as_ref(), shown("HD").as_ref()), ("⇧⌘T", "⇧⌘T", "HD"));
+        assert_eq!((shown("Ctrl+Shift+T").as_ref(), shown("⌘+").as_ref(), shown("HD").as_ref()), ("⇧⌘T", "⌘+", "HD"));
+        assert_eq!(text(Cmd::SideTabs), "⇧⌘,");
         assert_eq!(shown(&text(Cmd::Fullscreen)), "⌃⌘F");
     }
 

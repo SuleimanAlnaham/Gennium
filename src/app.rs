@@ -142,8 +142,7 @@ pub enum Ev {
     UrlCom,
     MarkRename(usize),
     CloseTab(u64),
-    /// Bring this tab to the front, for an extension.
-    #[cfg(target_os = "macos")]
+    /// Bring this tab to the front.
     Front(u64),
     ForceClose(u64),
     CloseOthers(u64),
@@ -156,6 +155,11 @@ pub enum Ev {
     NoteAsk(u64, engine::NoteAsk, String, bool),
     NoteAllow(engine::NoteAsk, String),
     NoteForget(String),
+    /// What the site in this tab may use: camera, microphone, and location. And: take one of them back.
+    Site(u64, Vec<May>),
+    Revoke(u64, usize),
+    /// Which process shows which page is known now.
+    Traced,
     /// Open the notification settings of Windows.
     WinNotes,
     Note(crate::note::Message),
@@ -309,6 +313,35 @@ pub enum Ev {
     MediaTo(crate::media::MediaItem, String, bool, PathBuf),
 }
 
+/// Memory of one process: Gennium itself, or one of the web engine. `pages`: what it shows, as `View::place` numbers it.
+pub struct Share {
+    pub bytes: u64,
+    pub pages: Vec<u64>,
+}
+
+/// Whether a site may use something: it has to ask, it may, it may not, or it is using it now.
+#[derive(Clone, Copy, PartialEq)]
+pub enum May {
+    Ask,
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    Yes,
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    No,
+    #[cfg_attr(windows, allow(dead_code))]
+    Live,
+}
+
+/// The tabs of one site on the memory page. An empty address: what all tabs share.
+struct Site {
+    url: String,
+    tabs: usize,
+    asleep: usize,
+    /// The first of its tabs, and whether one of them has to stay awake.
+    id: u64,
+    always: bool,
+    bytes: u64,
+}
+
 /// A file the user is asked to place.
 pub enum Save {
     File(engine::DlAsk),
@@ -355,6 +388,8 @@ pub enum Modal {
     AskExtGone(String),
     Meter,
     Carbon,
+    /// The panel behind the lock: how safe this tab's site is, and what it may use.
+    Site(u64, Vec<May>),
     PickImage,
     LoadCrx,
     LoadFolder,
@@ -378,7 +413,7 @@ pub const SEEK_ID: i32 = 2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Hit {
-    Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Tool(u8),
+    Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Lock, Tool(u8),
     Mark(usize), Folder(usize), MoreMarks(usize), Wall, Row(usize), RowDel(usize), ClearHistory, AddMark, Seek, SeekClear, Bar,
     Close, Max, Min, Meter, Carbon, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
     Downloads, PickDns, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8), Login, Logout,
@@ -489,6 +524,10 @@ impl Tab {
             self.fwd = false;
         }
         true
+    }
+    /// Asleep, or not loaded yet.
+    fn sleeps(&self) -> bool {
+        self.page == Page::Web && self.view.as_ref().is_none_or(|v| v.suspended) && !self.creating
     }
     /// `awake`: sites that must not be put to sleep.
     fn can_sleep(&self, awake: &[String]) -> bool {
@@ -632,8 +671,10 @@ pub struct App {
     user_full: bool,
     windowed: Option<(isize, WINDOWPLACEMENT)>,
     wall: Option<(String, Surface)>,
+    /// The sky on top of the page that is open.
+    sky: std::cell::RefCell<Option<(crate::orbs::Sky, Surface)>>,
     painting: Option<std::sync::mpsc::Receiver<Painted>>,
-    mem: Vec<(String, u64)>,
+    mem: Vec<Share>,
     minute: u16,
     content: RECT,
     menu: HWND,
@@ -855,6 +896,7 @@ impl App {
             user_full: false,
             windowed: None,
             wall: None,
+            sky: Default::default(),
             painting: None,
             mem: vec![],
             minute: 99,
@@ -1010,7 +1052,7 @@ impl App {
     }
     /// Memory of all processes, in MB.
     fn mem_total(&self) -> u64 {
-        self.mem.iter().map(|m| m.1).sum::<u64>() / 1_048_576
+        self.mem.iter().map(|m| m.bytes).sum::<u64>() / 1_048_576
     }
     /// Memory use relative to the limit, 0 to 1.
     fn heat(&self) -> f32 {
@@ -1248,7 +1290,10 @@ impl App {
     fn entered_page(&mut self) {
         match self.cur().page {
             Page::Web => self.ensure_view(self.active),
-            Page::Memory => self.mem = engine::memory_report(self.env.as_ref()),
+            Page::Memory => {
+                engine::trace(self.env.as_ref());
+                self.mem = engine::memory_report(self.env.as_ref());
+            }
             _ => {}
         }
     }
@@ -2004,7 +2049,6 @@ impl App {
                     self.close(i, false);
                 }
             }
-            #[cfg(target_os = "macos")]
             Ev::Front(id) => {
                 if let Some(i) = self.index(id) {
                     self.activate(i);
@@ -2062,6 +2106,19 @@ impl App {
                 let _ = std::process::Command::new("explorer.exe").arg("ms-settings:notifications").spawn();
                 #[cfg(target_os = "macos")]
                 crate::shell::open("x-apple.systempreferences:com.apple.Notifications-Settings.extension");
+            }
+            Ev::Site(id, may) => self.modals.push(Modal::Site(id, may)),
+            Ev::Revoke(id, what) => {
+                let t = self.index(id).map(|i| &self.tabs[i]);
+                if let Some((v, o)) = t.and_then(|t| t.view.as_ref().zip(crate::note::origin(&t.url))) {
+                    v.revoke(what, o);
+                }
+            }
+            Ev::Traced => {
+                paint = self.tabs[self.active].page == Page::Memory;
+                if paint {
+                    self.mem = engine::memory_report(self.env.as_ref());
+                }
             }
             Ev::NoteForget(origin) => {
                 if let Some(v) = self.tabs.iter().find_map(|t| t.view.as_ref().filter(|_| t.burn.is_none())) {
@@ -3075,6 +3132,9 @@ impl App {
         let mut changed = self.burn_out();
         if !self.minimized {
             let before = self.mem_total();
+            if self.tabs[self.active].page == Page::Memory {
+                engine::trace(self.env.as_ref());
+            }
             self.mem = engine::memory_report(self.env.as_ref());
             changed |= before != self.mem_total();
         }
@@ -3140,6 +3200,9 @@ impl App {
         }
         if self.intro.is_none() && self.tabs[self.active].page != Page::Home || self.minimized {
             self.wall = None; // the wallpaper bitmap is only kept while the start page is in use
+        }
+        if matches!(&self.tabs[self.active], t if t.page == Page::Home || t.page == Page::Web && t.err.is_none()) || self.minimized {
+            self.sky.take();
         }
         if self.intro.is_none() && self.tabs[self.active].page != Page::Settings || self.minimized {
             self.thumbs.clear();
@@ -3744,6 +3807,13 @@ impl App {
             Hit::Reload => self.command(Cmd::Reload),
             Hit::Home => self.command(Cmd::Home),
             Hit::Star => self.command(Cmd::Star),
+            Hit::Lock => {
+                let t = &self.tabs[self.active];
+                match (&t.view, crate::note::origin(&t.url)) {
+                    (Some(v), Some(o)) => v.permits(t.id, o),
+                    _ => self.modals.push(Modal::Site(t.id, Vec::new())),
+                }
+            }
             Hit::Reader => self.command(Cmd::Reader),
             Hit::Tool(i) => match i as usize {
                 ui::LINK => self.copied = !self.cur().address().is_empty() && crate::set_clip(self.hwnd, self.cur().address()),
@@ -3859,11 +3929,35 @@ impl App {
         }
     }
 
+    /// Memory per site, the largest first, and at the end what all tabs share.
+    fn mem_sites(&self) -> Vec<Site> {
+        let mut all: Vec<Site> = Vec::new();
+        let mut rest: u64 = self.mem.iter().map(|m| m.bytes).sum();
+        for t in self.tabs.iter().filter(|t| t.page == Page::Web && !t.url.is_empty()) {
+            let place = t.view.as_ref().map_or(0, |v| v.place());
+            // One process can show several pages; they share it evenly.
+            let bytes: u64 = self.mem.iter().filter(|m| place != 0 && m.pages.contains(&place)).map(|m| m.bytes / m.pages.len() as u64).sum();
+            rest = rest.saturating_sub(bytes);
+            let host = host_of(&t.url);
+            let at = all.iter().position(|s| host_of(&s.url) == host).unwrap_or_else(|| {
+                all.push(Site { url: t.url.clone(), tabs: 0, asleep: 0, id: t.id, always: store::on_site(&self.set.awake, &t.url), bytes: 0 });
+                all.len() - 1
+            });
+            let s = &mut all[at];
+            s.tabs += 1;
+            s.asleep += t.sleeps() as usize;
+            s.bytes += bytes;
+        }
+        all.sort_by_key(|s| std::cmp::Reverse(s.bytes));
+        all.push(Site { url: String::new(), tabs: 0, asleep: 0, id: 0, always: false, bytes: rest });
+        all
+    }
+
     fn row_count(&self) -> usize {
         match self.tabs[self.active].page {
             Page::History => self.history.len(),
             Page::Bookmarks => self.mark_rows().len(),
-            Page::Memory => self.mem.len(),
+            Page::Memory => self.mem_sites().len(),
             _ => 0,
         }
     }
@@ -3884,7 +3978,7 @@ impl App {
                     (self.marks[i].title.clone(), self.marks[i].url.clone(), place, true)
                 }
             },
-            _ => (tr(&self.mem[i].0).to_string(), String::new(), format!("{:.1} MB", self.mem[i].1 as f64 / 1048576.0), false),
+            _ => Default::default(),
         }
     }
 
@@ -3907,7 +4001,11 @@ impl App {
                     None => {}
                 }
             }
-            Page::Memory => self.entered_page(),
+            Page::Memory => {
+                if let Some(s) = self.mem_sites().get(i).filter(|s| !s.url.is_empty()) {
+                    post(Ev::Front(s.id));
+                }
+            }
             _ => {}
         }
     }

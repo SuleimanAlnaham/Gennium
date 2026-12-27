@@ -34,6 +34,8 @@ mod note;
 #[allow(dead_code)] // some of it only has a use on Windows
 mod passwords;
 mod rules;
+#[path = "../../src/orbs.rs"]
+mod orbs;
 #[path = "../../src/scene.rs"]
 mod scene;
 mod secret;

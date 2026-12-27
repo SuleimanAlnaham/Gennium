@@ -112,8 +112,14 @@ pub fn tr(s: &str) -> &str {
     table(LANG.load(Ordering::Relaxed)).get(s).copied().unwrap_or(s)
 }
 
-/// Translate, then fill in every `{}` in order.
+/// Translate, then fill in every `{}` in order. A text about one thing, such as "1 visit", can have a line of its own in
+/// the dictionary, because most languages use another word there than in "2 visits".
 pub fn trf(s: &str, args: &[&dyn std::fmt::Display]) -> String {
+    if matches!(args, [n] if n.to_string() == "1") {
+        if let Some(one) = table(LANG.load(Ordering::Relaxed)).get(s.replacen("{}", "1", 1).as_str()) {
+            return one.to_string();
+        }
+    }
     let mut out = String::new();
     let mut parts = tr(s).split("{}");
     out.push_str(parts.next().unwrap_or(""));
@@ -180,6 +186,8 @@ mod tests {
             }
         }
         assert_eq!(trf("{} mnt {} dtk", &[&1, &2]), "1 min 2 s");
+        let visits = |n: usize| trf("{} kunjungan tersimpan di komputer ini", &[&n]);
+        assert_eq!((visits(1).as_str(), visits(2).as_str()), ("1 visit saved on this computer", "2 visits saved on this computer"));
         assert_eq!(tr("https://contoh.id"), "https://contoh.id");
         let word = ["Settings", "Pengaturan", "Ajustes", "设置", "الإعدادات", "Cài đặt", "Настройки", "設定", "설정", "Paramètres", "Einstellungen", "การตั้งค่า", "Configurações",
             "Impostazioni", "Ustawienia", "Nastavení", "Instellingen", "Tetapan", "הגדרות", "सेटिंग", "設定", "Ayarlar", "Beállítások"];

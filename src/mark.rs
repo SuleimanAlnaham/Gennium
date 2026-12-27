@@ -1,5 +1,5 @@
-//! The shapes of Gennium's marks as outlines: the letter G with its moon, the planet, and the comet. GDI+ fills them on
-//! Windows. macOS draws the logo, the planet, and the comet with curves of its own, and a test there compares the two.
+//! The shapes of Gennium's marks as outlines: the letter G with its moon, and the comet. GDI+ fills them on
+//! Windows. macOS draws the logo and the comet with curves of its own, and a test there compares the two.
 pub type Point = (f32, f32);
 
 /// Points along an oval around `c`, moved outward by `out`; angles in degrees, 0 = right, clockwise.
@@ -44,23 +44,6 @@ pub fn letter() -> [Vec<Point>; 3] {
 pub fn moon() -> Vec<Point> {
     let turn = (-38.0f32).to_radians();
     disc((50.0 + 36.0 * turn.cos(), 50.0 + 36.0 * turn.sin()), 8.6)
-}
-
-/// A planet with rings, and stars; on a grid of 260 x 84. In the order they are painted: the stars, the rings behind
-/// the globe, the globe, and the rings in front of it.
-pub struct Planet {
-    pub stars: Vec<Vec<Point>>,
-    pub behind: Vec<Vec<Point>>,
-    pub globe: Vec<Point>,
-    pub front: Vec<Vec<Point>>,
-}
-
-pub fn planet() -> Planet {
-    const STARS: [(f32, f32, f32); 7] = [(18., 58., 1.3), (46., 24., 2.0), (78., 66., 1.0), (92., 12., 1.2), (118., 40., 1.6), (226., 14., 2.1), (246., 52., 1.2)];
-    let (sin, cos) = (-0.30f32).sin_cos();
-    let lean = |p: Vec<Point>| -> Vec<Point> { p.into_iter().map(|(x, y)| (172.0 + x * cos - y * sin, 43.0 + x * sin + y * cos)).collect() };
-    let rings = |from: f32| [((56.0, 14.0), 3.4), ((47.0, 11.5), 1.6)].map(|(r, t)| lean(band((0.0, 0.0), r, t, from, from + 180.0))).to_vec();
-    Planet { stars: STARS.iter().map(|s| disc((s.0, s.1), s.2)).collect(), behind: rings(180.0), globe: disc((172.0, 43.0), 29.0), front: rings(0.0) }
 }
 
 /// A comet in a square of 1 x 1: the tab that burns out by itself, and the memory in use.

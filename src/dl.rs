@@ -2,6 +2,7 @@
 //! bytes actually received, not estimated.
 use super::ui::*;
 use super::*;
+use crate::orbs::Orb;
 use std::sync::atomic::Ordering::Relaxed;
 #[cfg(windows)]
 use windows::Win32::Storage::FileSystem::{GetDriveTypeW, FILE_SHARE_READ, FILE_SHARE_WRITE};
@@ -396,7 +397,27 @@ impl App {
     /// Width of the download pill on the toolbar; 0 when this session has no downloads.
     pub(super) fn dl_pill_w(&self, w: i32) -> i32 {
         let show = self.dls.iter().any(|d| d.op.is_some() || d.job.is_some() || d.active > Duration::ZERO);
-        if show && w > self.s(700) { self.s(150) } else { 0 }
+        if !show || w <= self.s(700) {
+            return 0;
+        }
+        // Every digit counts as a zero, so that the bar does not move while the numbers change.
+        let text: String = self.dl_label().0.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect();
+        let dc = unsafe { GetDC(Some(self.hwnd)) };
+        let wide = Canvas::measure(dc).text_width(&text, &self.fonts.small);
+        unsafe { ReleaseDC(Some(self.hwnd), dc) };
+        self.s(40 + 10 + 8) + wide
+    }
+
+    /// The text of that pill, and how far the downloads are, from 0 to 1.
+    fn dl_label(&self) -> (String, f32) {
+        let run: Vec<&Dl> = self.dls.iter().filter(|d| d.state == State::Run).collect();
+        if run.is_empty() {
+            let d = self.dls.iter().rev().find(|d| d.op.is_some() || d.active > Duration::ZERO);
+            return (tr(match d.map(|d| d.state) { Some(State::Paused) => "Dijeda", Some(State::Stopped) => "Unduhan", _ => "Selesai" }).to_string(), 1.0);
+        }
+        let (got, total) = run.iter().fold((0i64, 0i64), |a, d| (a.0 + d.got, a.1 + d.total.max(d.got)));
+        let part = got as f32 / total.max(1) as f32;
+        (format!("{:.0}%  ·  {}/s", part * 100.0, size(run.iter().map(|d| d.speed).sum())), part)
     }
 
     pub(super) fn paint_dl_pill(&mut self, c: &Canvas, r: RECT) {
@@ -406,18 +427,10 @@ impl App {
         if g > 0.0 {
             c.round(&r, s(16), ((g * 255.0) as u32) << 24 | k.hover);
         }
-        let run: Vec<&Dl> = self.dls.iter().filter(|d| d.state == State::Run).collect();
-        let (got, total) = run.iter().fold((0i64, 0i64), |a, d| (a.0 + d.got, a.1 + d.total.max(d.got)));
-        let part = if run.is_empty() { 1.0 } else { got as f32 / total.max(1) as f32 };
+        let (text, part) = self.dl_label();
         let bar = rect(r.left + s(9), (r.top + r.bottom) / 2 - s(2), s(24), s(5));
         c.round(&bar, s(2), op(lerp(k.hover, k.dim, 0.35)));
         c.round(&RECT { right: bar.left + ((s(24) as f32 * part) as i32).max(s(5)), ..bar }, s(2), op(self.ac()));
-        let text = if run.is_empty() {
-            let d = self.dls.iter().rev().find(|d| d.op.is_some() || d.active > Duration::ZERO);
-            tr(match d.map(|d| d.state) { Some(State::Paused) => "Dijeda", Some(State::Stopped) => "Unduhan", _ => "Selesai" }).to_string()
-        } else {
-            format!("{:.0}%  ·  {}/s", part * 100.0, size(run.iter().map(|d| d.speed).sum()))
-        };
         c.text(&text, &RECT { left: r.left + s(40), right: r.right - s(2), ..r }, &self.fonts.small, k.text, LEFT);
         self.hits.push((r, Hit::Downloads));
     }
@@ -446,14 +459,11 @@ impl App {
         let gone = self.dls.iter().filter(|d| d.gone).count();
         let bw = if gone > 0 { c.text_width(tr("Bersihkan yang hilang"), &self.fonts.semi) + s(62) } else { 0 };
         let sub = if gone > 0 { format!("{sub}  ·  {}", trf("{} hilang", &[&gone])) } else { sub };
-        self.hero(&c, rect(x, y0, w, s(88)), tr("Unduhan"), &sub, bw);
+        self.hero(&c, buf, rect(x, y0, w, s(88)), tr("Unduhan"), &sub, bw, Orb::Comet, if n == 0 { tr("Belum ada unduhan") } else { "" });
         if gone > 0 {
             self.pill(&c, rect(x + w - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E74D}", "Bersihkan yang hilang", Hit::Dl(0, TIDY), false);
         }
         let y1 = y0 + s(100);
-        if n == 0 {
-            self.empty(&c, rect(x, y1, w, s(160)), "\u{E896}", tr("Belum ada unduhan"));
-        }
         for at in 0..n {
             let i = n - 1 - at; // newest first
             let r = rect(x, y1 + at as i32 * rh, w, rh - s(10));

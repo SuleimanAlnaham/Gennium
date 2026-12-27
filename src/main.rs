@@ -15,6 +15,7 @@ mod lang;
 mod look;
 mod media;
 mod note;
+mod orbs;
 mod passwords;
 mod scene;
 mod shell;
@@ -948,8 +949,9 @@ mod tests {
         assert_eq!(fit_path(&Path::new("C:\\").join("d".repeat(300)).join("x.pdf")), None);
     }
 
-    /// Run with GENNIUM_PRATINJAU=folder to save pictures of the start page, two pages of the settings, the welcome, and
-    /// a Meteor tab, painted as on the screen. Works without a screen, for example over SSH.
+    /// Run with GENNIUM_PRATINJAU=folder to save pictures of the built-in pages and a Meteor tab, painted as on the screen.
+    /// With GENNIUM_SITUS=address also of that site, its panel, the memory page, and an address that does not exist.
+    /// Works without a screen, for example over SSH.
     #[test]
     fn halaman() {
         let Some(to) = std::env::var_os("GENNIUM_PRATINJAU").map(PathBuf::from) else { return };
@@ -970,6 +972,11 @@ mod tests {
         };
         unsafe {
             let (hwnd, ..) = open(dir.clone(), false, None, &HSTRING::from("gennium-halaman")).unwrap();
+            let save = |name: &str, s: &gfx::Surface| {
+                // 0x00BBGGRR in, 0x00RRGGBB out.
+                let px: Vec<u32> = (0..s.w * s.h).map(|i| GetPixel(s.dc, i % s.w, i / s.w).0.swap_bytes() >> 8).collect();
+                std::fs::write(to.join(format!("{name}.bmp")), scene::bmp(&px, s.w as usize, s.h as usize)).unwrap();
+            };
             let shot = |name: &str| {
                 let mut r = RECT::default();
                 let _ = GetClientRect(hwnd, &mut r);
@@ -979,23 +986,14 @@ mod tests {
                     settle(700);
                 }
                 APP.with_borrow_mut(|a| a.as_mut().unwrap().paint(s.dc));
-                let mut b = b"BM".to_vec();
-                b.extend(((54 + s.w * s.h * 4) as u32).to_le_bytes());
-                b.extend([0; 4]);
-                b.extend(54u32.to_le_bytes());
-                b.extend(40u32.to_le_bytes());
-                b.extend(s.w.to_le_bytes());
-                b.extend((-s.h).to_le_bytes());
-                b.extend([1, 0, 32, 0]);
-                b.extend([0; 24]);
-                for i in 0..s.w * s.h {
-                    let c = GetPixel(s.dc, i % s.w, i / s.w).0;
-                    b.extend([(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
-                }
-                std::fs::write(to.join(format!("{name}.bmp")), b).unwrap();
+                save(name, &s);
             };
             settle(500);
             shot("awal");
+            for page in ["history", "bookmarks", "downloads", "extensions"] {
+                dispatch(Ev::Go(format!("gennium://{page}")));
+                shot(page);
+            }
             dispatch(Ev::Go("gennium://settings".into()));
             shot("tampilan");
             dispatch(Ev::Section(9));
@@ -1007,6 +1005,25 @@ mod tests {
                 settle(9000);
                 shot("situs");
                 println!("{}", std::fs::read_to_string(dir.join("riwayat.json")).unwrap_or_default());
+                // The panel behind the lock.
+                if let Some((x, y)) = APP.with_borrow(|a| a.as_ref().unwrap().lock_at()) {
+                    dispatch(Ev::MouseMove(x, y, false));
+                    dispatch(Ev::MouseDown(x, y, 0));
+                    dispatch(Ev::MouseUp(x, y));
+                    settle(1200);
+                    if let Some(s) = APP.with_borrow(|a| a.as_ref().unwrap().menu_picture()) {
+                        save("panel", &s);
+                    }
+                    dispatch(Ev::PopKey(VK_ESCAPE.0));
+                }
+                dispatch(Ev::Cmd(app::Cmd::NewTab));
+                dispatch(Ev::Go("gennium://memory".into()));
+                settle(2500);
+                shot("memori");
+                dispatch(Ev::Cmd(app::Cmd::NewTab));
+                dispatch(Ev::Go("https://tidak-ada-gennium.example/".into()));
+                settle(4000);
+                shot("galat");
             }
             // Close like a user does; otherwise the pages are only dropped after this thread's storage is gone.
             let _ = DestroyWindow(hwnd);

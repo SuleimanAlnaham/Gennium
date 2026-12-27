@@ -31,8 +31,7 @@ pub const SHADOW: u32 = 0x020c14;
 pub const DEEP: u32 = 0x041420;
 pub const VEIL: u32 = 0x020c14;
 pub const RISE: u32 = 0x042631;
-/// The planet on title ribbons, and the square behind the logo in the profile menu.
-pub const GLOBE: u32 = 0xd104_1420;
+/// The square behind the logo in the profile menu.
 pub const PLATE: u32 = 0xf004_1420;
 
 /// Colors of the default theme that are not mixed from its tint.

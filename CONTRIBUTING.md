@@ -30,7 +30,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | --- | --- |
 | `src/` | The browser, shared by both editions: window, tabs, drawing, settings, start page, and extensions |
 | `src/look.rs` | Name, colors, and page addresses |
-| `src/scene.rs`, `src/sky.rs`, `src/mark.rs` | The wallpapers, and the shapes of the logo, the planets, the comet, and the leaf |
+| `src/scene.rs`, `src/sky.rs`, `src/orbs.rs`, `src/mark.rs` | The wallpapers, the sky above the built-in pages, and the shapes of the logo, the comet, and the leaf |
 | `src/engine.rs` | WebView2 |
 | `src/carbon.rs` | The carbon footprint: the model, and the totals per day |
 | `src/crx.rs`, `src/ext.rs` | Extensions of the Chrome Web Store |

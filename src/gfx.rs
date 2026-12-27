@@ -324,31 +324,6 @@ impl Canvas {
         self.shape(r, argb, argb2, |p| add_round(p, r, radius));
     }
 
-    /// Rounded rectangle with several colors from left to right: (color, position from 0 to 1).
-    pub fn ribbon(&self, r: &RECT, radius: i32, stops: &[(u32, f32)]) {
-        let r = &self.at(r);
-        let (w, h) = (r.right - r.left, r.bottom - r.top);
-        if w <= 0 || h <= 0 {
-            return;
-        }
-        let mut stops = stops.to_vec();
-        if self.flip != 0 {
-            stops = stops.iter().rev().map(|(c, p)| (*c, 1.0 - p)).collect();
-        }
-        let (colors, places): (Vec<u32>, Vec<f32>) = stops.into_iter().unzip();
-        unsafe {
-            let gr = Rect { X: r.left - 1, Y: r.top - 1, Width: w + 2, Height: h + 2 };
-            let (mut brush, mut path) = (null_mut(), null_mut());
-            GdipCreateLineBrushFromRectI(&gr, colors[0], colors[colors.len() - 1], LinearGradientModeHorizontal, WrapModeTileFlipXY, &mut brush);
-            GdipSetLinePresetBlend(brush, colors.as_ptr(), places.as_ptr(), colors.len() as i32);
-            GdipCreatePath(FillModeAlternate, &mut path);
-            add_round(path, r, radius);
-            GdipFillPath(self.g, brush as _, path);
-            GdipDeletePath(path);
-            GdipDeleteBrush(brush as _);
-        }
-    }
-
     /// Fill outlines from `mark.rs`; `put` turns their grid into pixels.
     fn areas<'a>(&self, all: impl IntoIterator<Item = &'a Vec<Point>>, put: &dyn Fn(Point) -> PointF, brush: *mut GpBrush) {
         for one in all {
@@ -368,21 +343,6 @@ impl Canvas {
     /// Outlines in pixels, in one color.
     pub fn outline(&self, all: &[Vec<Point>], argb: u32) {
         self.plain(all, &|p| PointF { X: if self.flip == 0 { p.0 } else { self.flip as f32 - p.0 }, Y: p.1 }, argb);
-    }
-
-    /// A planet with rings and a few stars. `argb` is the globe, `light` the rings and stars, and `r` the area they
-    /// stand in.
-    pub fn planet(&self, r: &RECT, argb: u32, light: u32) {
-        let r = self.at(r);
-        let k = (r.bottom - r.top) as f32 / 84.0;
-        // The planet stays at the end where reading stops.
-        let x = |v: f32| if self.flip == 0 { r.right as f32 - (260.0 - v) * k } else { r.left as f32 + (260.0 - v) * k };
-        let put = |p: Point| PointF { X: x(p.0), Y: r.top as f32 + p.1 * k };
-        let p = mark::planet();
-        self.plain(&p.stars, &put, light & 0xff_ffff | 0xb000_0000);
-        self.plain(&p.behind, &put, light);
-        self.plain([&p.globe], &put, argb);
-        self.plain(&p.front, &put, light);
     }
 
     /// A comet in the middle of `r`, in place of the flame of the icon font.

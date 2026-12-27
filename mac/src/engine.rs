@@ -1,7 +1,7 @@
 //! The web engine: WebKit, built into macOS. The same functions as `src/engine.rs`, which does this with WebView2.
 //! Callbacks here never touch the application state directly; everything goes through `post`.
 #![allow(non_upper_case_globals)] // error numbers keep their names from Foundation
-use crate::app::{post, Cmd, Ev, ExtEv};
+use crate::app::{post, Cmd, Ev, ExtEv, May, Share};
 use crate::gfx::Image;
 use crate::store::host_of;
 use block2::{DynBlock, RcBlock};
@@ -459,6 +459,10 @@ pub struct Inner {
     shown: Cell<bool>,
     /// The next navigation was asked for by Gennium itself: the address box, a bookmark, a new tab.
     ours: Cell<bool>,
+    /// Ads and trackers stopped on this page.
+    stopped: Cell<u64>,
+    /// The address that could not be opened. WebKit goes back to the one before it.
+    missing: RefCell<String>,
     /// The first page has appeared.
     met: Cell<bool>,
     muted: Cell<bool>,
@@ -805,7 +809,7 @@ impl Inner {
             };
             Inner {
                 id, me: me.clone(), host, private, env: env.clone(), web: RefCell::new(web), hand: RefCell::new(hand), kind: Default::default(), frame: Cell::new(NSRect::ZERO),
-                shown: Cell::new(false), ours: Cell::new(false), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
+                shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
                 died: Cell::new(None), logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), typed: Cell::new(true), typed_below: Cell::new(false), frozen: Cell::new(false), missed: Cell::new(false), lost: Cell::new(false),
             }
         });
@@ -1035,7 +1039,7 @@ impl Inner {
                 }
                 // Sites such as YouTube change pages without loading; everything else is reported by `arrived`.
                 // After a page that could not be opened WebKit has no address at all; the tab keeps the one it asked for.
-                "URL" if !w.isLoading() && !self.url().is_empty() => post(Ev::Source(id, self.url(), false)),
+                "URL" if !w.isLoading() && !self.url().is_empty() && self.missing.borrow().is_empty() => post(Ev::Source(id, self.url(), false)),
                 "canGoBack" | "canGoForward" => post(Ev::Nav(id, w.canGoBack(), w.canGoForward())),
                 "_isPlayingAudio" => post(Ev::Audio(id, msg_send![&*w, _isPlayingAudio])),
                 _ => {}
@@ -1079,7 +1083,15 @@ impl Inner {
             return; // another page is on its way already
         }
         let net = &*e.domain() == unsafe { NSURLErrorDomain };
-        post(Ev::Loaded(self.id, false, if net { e.code() as i32 } else { 0 }));
+        let code = if net { e.code() as i32 } else { 0 };
+        if why_failed(code).is_some() {
+            let to = e.userInfo().objectForKey(unsafe { NSURLErrorFailingURLErrorKey }).and_then(|u| u.downcast::<NSURL>().ok()?.absoluteString());
+            if let Some(to) = to.map(|t| t.to_string()) {
+                self.missing.replace(to.clone());
+                post(Ev::Source(self.id, to, true));
+            }
+        }
+        post(Ev::Loaded(self.id, false, code));
     }
 
     /// Whether to follow `to`. `asked`: the user clicked a link.
@@ -1091,9 +1103,15 @@ impl Inner {
         }
         let ad = crate::blocker::is_ad_page(to, &self.url(), asked);
         if ad {
-            BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+            self.stop();
         }
         !ad
+    }
+
+    /// Count something that was stopped: for this page, and since Gennium was opened.
+    fn stop(&self) {
+        self.stopped.set(self.stopped.get() + 1);
+        BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
     }
 
     /// Messages of Gennium's own scripts.
@@ -1244,7 +1262,10 @@ define_class!(
         #[unsafe(method(_webView:contentRuleListWithIdentifier:performedAction:forURL:))]
         fn blocked(&self, _w: &WKWebView, _id: &NSString, what: &AnyObject, _u: &NSURL) {
             if what.class().responds_to(sel!(blockedLoad)) && unsafe { msg_send![what, blockedLoad] } {
-                BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+                match self.page() {
+                    Some(p) => p.stop(),
+                    None => BLOCK_COUNT.set(BLOCK_COUNT.get() + 1),
+                }
             }
         }
     }
@@ -1299,6 +1320,8 @@ define_class!(
         #[unsafe(method(webView:didStartProvisionalNavigation:))]
         fn starts(&self, _w: &WKWebView, _n: Option<&WKNavigation>) {
             if let Some(p) = self.page() {
+                p.stopped.set(0);
+                p.missing.take();
                 post(Ev::Loading(p.id));
             }
         }
@@ -1615,7 +1638,7 @@ impl Hand {
         let (url, keys, size) = unsafe { (a.request().URL(), a.modifierFlags(), (f.width(), f.height())) };
         let url = url.and_then(|u| u.absoluteString()).map_or(String::new(), |u| u.to_string());
         if ADBLOCK.get() && crate::blocker::is_ad_page(&url, &p.url(), true) {
-            BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+            p.stop();
             return None;
         }
         if !for_us(&url) {
@@ -1785,6 +1808,11 @@ impl View {
         unsafe { self.web().goForward() };
     }
     pub fn reload(&self) {
+        let missing = self.inner.missing.borrow().clone();
+        if !missing.is_empty() {
+            self.go(&missing);
+            return;
+        }
         self.inner.thaw();
         unsafe { self.web().reload() };
     }
@@ -1859,6 +1887,39 @@ impl View {
         freeze(&w, true);
         self.inner.frozen.set(true);
         self.suspended = true;
+    }
+    /// Whether the page is using the camera and the microphone. WebKit asks the user itself every time, and nothing is
+    /// remembered. The answer is `Ev::Site`, as on Windows.
+    pub fn permits(&self, id: u64, _origin: &str) {
+        let w = self.web();
+        let of = |s| if s == WKMediaCaptureState::None { May::Ask } else { May::Live };
+        // SAFETY: on the main thread.
+        post(Ev::Site(id, unsafe { vec![of(w.cameraCaptureState()), of(w.microphoneCaptureState())] }));
+    }
+    /// Take the camera (0) or the microphone (1) away from the page.
+    pub fn revoke(&self, what: usize, _origin: &str) {
+        let w = self.web();
+        // SAFETY: on the main thread.
+        unsafe {
+            match what {
+                0 => w.setCameraCaptureState_completionHandler(WKMediaCaptureState::None, None),
+                _ => w.setMicrophoneCaptureState_completionHandler(WKMediaCaptureState::None, None),
+            }
+        }
+    }
+    /// Ads and trackers stopped on this page.
+    pub fn stopped(&self) -> u64 {
+        self.inner.stopped.get()
+    }
+    /// The number of this page in `Share::pages`: that of its process. 0: none.
+    pub fn place(&self) -> u64 {
+        let w = self.web();
+        // Not among the published methods.
+        if !w.class().responds_to(sel!(_webProcessIdentifier)) {
+            return 0;
+        }
+        let pid: i32 = unsafe { msg_send![&*w, _webProcessIdentifier] };
+        pid.max(0) as u64
     }
     /// An extension may have woken it.
     pub fn sync(&mut self) {
@@ -2189,24 +2250,15 @@ fn helpers() -> Vec<(i32, String)> {
     }
 }
 
-/// Gennium itself, and the processes WebKit started for it.
-pub fn memory_report(env: Option<&Env>) -> Vec<(String, u64)> {
-    let mut out = vec![("Aplikasi Gennium (Rust)".to_string(), footprint(std::process::id() as i32).unwrap_or(0))];
-    if env.is_none() {
-        return out;
+/// WebKit tells the process of a page at once; see `View::place`.
+pub fn trace(_env: Option<&Env>) {}
+
+/// Memory of Gennium itself, and then of each process WebKit started for it.
+pub fn memory_report(env: Option<&Env>) -> Vec<Share> {
+    let mut out = vec![Share { bytes: footprint(std::process::id() as i32).unwrap_or(0), pages: vec![] }];
+    if env.is_some() {
+        out.extend(helpers().into_iter().filter_map(|(pid, _)| Some(Share { bytes: footprint(pid)?, pages: vec![pid as u64] })));
     }
-    for (pid, name) in helpers() {
-        let kind = match &*name {
-            n if n.contains("WebContent") => "Mesin web: halaman",
-            n if n.contains("GPU") => "Mesin web: grafis (GPU)",
-            n if n.contains("Networking") => "Mesin web: jaringan/audio/penyimpanan",
-            _ => "Mesin web: lainnya",
-        };
-        if let Some(m) = footprint(pid) {
-            out.push((kind.into(), m));
-        }
-    }
-    out[1..].sort_by_key(|x| std::cmp::Reverse(x.1));
     out
 }
 

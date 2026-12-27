@@ -1,6 +1,7 @@
 //! Everything visible: toolbar, start page, settings, lists, menus, and dialogs. There are no native Windows
 //! widgets here except the address box.
 use super::*;
+use crate::orbs::{self, Orb};
 
 /// `group` marker on the Rename popup that means "create a new profile" instead of renaming a group.
 const PROFILE_NEW: u8 = 255;
@@ -15,6 +16,10 @@ pub(super) const FOLDER_NAME: u8 = 253;
 pub(super) const MARK_NAME: u8 = 251;
 /// This much of a folder shows in its menu; the rest is on the Bookmarks page.
 const FOLDER_SHOW: usize = 14;
+/// The `tag` of the panel about a site.
+const SITE_TAG: u8 = 22;
+/// Height of the sky on a page that has nothing to list.
+pub(super) const SKY_H: i32 = 320;
 
 /// Themes: name, both ends of the gradient, and the color that tints bars, cards, and background.
 pub const THEMES: [(&str, u32, u32, u32); 12] = [
@@ -58,6 +63,8 @@ const SECTIONS: [(&str, &str, &str, &str); 10] = [
     ("Akun dan data", "Profil, impor, dan ekspor", "\u{E77B}", ""),
     ("Tentang", "Versi dan mesin", "\u{E946}", ""),
 ];
+/// What stands in the sky above each of them.
+const ORBS: [Orb; SECTIONS.len()] = [Orb::Rings, Orb::Aurora, Orb::Moons, Orb::Comet, Orb::Eclipse, Orb::Lines, Orb::Pulsar, Orb::Shower, Orb::Moon, Orb::Galaxy];
 const GENERAL: usize = 0;
 pub(super) const LOOK: usize = 1;
 const TABS: usize = 2;
@@ -166,6 +173,10 @@ enum Look {
     Half,
     /// An entry that cannot be used right now.
     Off,
+    /// Something to read, that cannot be pressed.
+    Info,
+    /// The site a panel is about, in two lines: its name, and how safe the connection is.
+    Site,
     /// Zoom buttons; consecutive ones share a row and do not close the menu.
     Zoom,
     /// The bottom line of the main menu: memory use first, then icons whose name takes its place when selected.
@@ -727,7 +738,7 @@ impl App {
                 Page::Extensions => self.paint_exts(buf),
                 Page::Web if self.tabs[self.active].err.is_some() => {
                     let (t, u) = self.tabs[self.active].err.unwrap_or_default();
-                    self.paint_error(&Canvas::new(&buf), t, u);
+                    self.paint_error(buf, t, u);
                 }
                 Page::Web => {
                     let c = Canvas::new(&buf);
@@ -894,7 +905,7 @@ impl App {
         }
 
         let t = &self.tabs[self.active];
-        let (page, loading, burn) = (t.page, t.loading, t.burn.is_some());
+        let (page, loading, burn, failed) = (t.page, t.loading, t.burn.is_some(), t.err.is_some());
         let back = page != Page::Home;
         let fwd = if page == Page::Web { t.fwd } else { !t.url.is_empty() };
         let url = t.url.clone();
@@ -929,13 +940,18 @@ impl App {
         c.round(&o, s(17), op(k.field));
         self.hits.push((o, Hit::Omni));
         let (g, fg) = match page {
+            Page::Web if failed => ("\u{E7BA}", 0xffb03a),
             Page::Web if burn => ("\u{ECAD}", ac),
             Page::Web if url.starts_with("https://") => ("\u{E72E}", ac),
             Page::Web if url.starts_with("chrome-extension://") => ("\u{E721}", k.dim),
             Page::Web => ("\u{E7BA}", 0xffb03a),
             _ => ("\u{E721}", k.dim),
         };
-        c.text(g, &rect(o.left + s(9), o.top, s(22), s(34)), &self.fonts.icon, fg, CENTER);
+        if page == Page::Web && !failed && !url.starts_with("chrome-extension://") {
+            self.button(&c, rect(o.left + s(5), o.top + s(3), s(28), s(28)), g, Hit::Lock, true, Some(fg));
+        } else {
+            c.text(g, &rect(o.left + s(9), o.top, s(22), s(34)), &self.fonts.icon, fg, CENTER);
+        }
         let starred = !self.private && self.tool(STAR);
         if page == Page::Web && self.tool(TRANSLATE) {
             let x = o.right - s(if starred { 64 } else { 34 });
@@ -1129,7 +1145,7 @@ impl App {
         // On the top tab bar, the screen's top edge belongs to the tab: a cursor pushed all the way up still hits
         // it.
         self.hits.push((if dy == 0 { RECT { top: 0, ..r } } else { down(r) }, Hit::Tab(id)));
-        let sleeping = t.page == Page::Web && t.view.as_ref().is_none_or(|v| v.suspended) && !t.creating;
+        let sleeping = t.sleeps();
         let mut x = r.left + s(12);
         let mut right = r.right - s(8);
         if tw >= s(40) {
@@ -1288,9 +1304,26 @@ impl App {
     fn wall_key(&self) -> String {
         if self.set.wallpaper == "tema:0" && self.set.live_wall {
             let hour = unsafe { GetLocalTime() }.wHour;
-            return format!("tema:0|{}|{}", self.glow_at, scene::phase(hour));
+            return format!("tema:0|{}|{}|{}", self.glow_at, scene::phase(hour), self.sky_room());
         }
-        self.set.wallpaper.clone()
+        if self.set.wallpaper == "tema:0" { format!("tema:0|2|3|{}", self.sky_room()) } else { self.set.wallpaper.clone() }
+    }
+
+    /// Half the width of the time and date, in steps of 40 points, so that the planet of the first scene stays clear of
+    /// them. The steps keep the picture from being painted again every minute.
+    fn sky_room(&self) -> i32 {
+        let dc = unsafe { GetDC(Some(self.hwnd)) };
+        let c = Canvas::measure(dc);
+        let mut w = 0;
+        if self.part(CLOCK) {
+            w = c.text_width("00:00", &self.fonts.clock) / 2 + if self.part(HALF) { self.s(68) } else { 0 };
+        }
+        if self.part(HELLO) || self.tabs[self.active].burn.is_some() {
+            w = w.max(c.text_width(&self.hello(), &self.fonts.bold) / 2);
+        }
+        drop(c);
+        unsafe { ReleaseDC(Some(self.hwnd), dc) };
+        if w == 0 { 0 } else { (w * 96 / self.dpi + 16) / 40 * 40 + 40 }
     }
 
     /// Prepare the wallpaper bitmap. Built-in themes are painted on another thread so that the interface does not
@@ -1310,20 +1343,44 @@ impl App {
         } else if self.painting.is_none() {
             let mut p = key.strip_prefix("tema:").unwrap_or("0").split('|').map(|n| n.parse::<usize>().unwrap_or(0));
             let (n, heat, phase) = (p.next().unwrap_or(0), p.next().unwrap_or(2), p.next().unwrap_or(3));
+            let room = self.s(p.next().unwrap_or(0) as i32) as f32 / h as f32;
             if self.wall.is_none() {
                 // A version at one eighth of the size, ready in an instant, so that the screen is never empty.
                 let (sw, sh) = ((w / 8).max(1), (h / 8).max(1));
-                let px = scene::render(n, heat as f32 / 4.0, phase, sw as usize, sh as usize);
+                let px = scene::render(n, heat as f32 / 4.0, phase, room, sw as usize, sh as usize);
                 self.wall = Some(("kecil".into(), Surface::from_pixels(dc, &px, sw, sh)));
             }
             let (tx, rx) = std::sync::mpsc::channel();
             self.painting = Some(rx);
             let hwnd = self.hwnd.0 as isize;
             std::thread::spawn(move || {
-                let px = scene::render(n, heat as f32 / 4.0, phase, w as usize, h as usize);
+                let px = scene::render(n, heat as f32 / 4.0, phase, room, w as usize, h as usize);
                 let _ = tx.send((key, w, h, px));
                 let _ = unsafe { PostMessageW(Some(HWND(hwnd as _)), WM_SCENE, WPARAM(0), LPARAM(0)) };
             });
+        }
+    }
+
+    /// The line below the time: a greeting and the date, or the time left in a Meteor tab.
+    fn hello(&self) -> String {
+        let t = unsafe { GetLocalTime() };
+        match self.tabs[self.active].burn {
+            Some(end) => {
+                let left = end.saturating_duration_since(Instant::now()).as_secs();
+                trf("Tab Meteor  ·  habis terbakar dalam {} menit  ·  tanpa riwayat", &[&left.div_ceil(60)])
+            }
+            None => {
+                let hello = match t.wHour {
+                    4..=10 => tr("Selamat pagi"),
+                    11..=14 => tr("Selamat siang"),
+                    15..=17 => tr("Selamat sore"),
+                    _ => tr("Selamat malam"),
+                };
+                match self.first_name() {
+                    Some(n) => format!("{hello}, {n}  ·  {}", date(&t, false)),
+                    None => format!("{hello}  ·  {}", date(&t, false)),
+                }
+            }
         }
     }
 
@@ -1358,24 +1415,7 @@ impl App {
         let t = unsafe { GetLocalTime() };
         let y = top + (h / 2 - s(232)).max(s(4));
         let burn = self.tabs[self.active].burn;
-        let line = match burn {
-            Some(end) => {
-                let left = end.saturating_duration_since(Instant::now()).as_secs();
-                trf("Tab Meteor  ·  habis terbakar dalam {} menit  ·  tanpa riwayat", &[&left.div_ceil(60)])
-            }
-            None => {
-                let hello = match t.wHour {
-                    4..=10 => tr("Selamat pagi"),
-                    11..=14 => tr("Selamat siang"),
-                    15..=17 => tr("Selamat sore"),
-                    _ => tr("Selamat malam"),
-                };
-                match self.first_name() {
-                    Some(n) => format!("{hello}, {n}  ·  {}", date(&t, false)),
-                    None => format!("{hello}  ·  {}", date(&t, false)),
-                }
-            }
-        };
+        let line = self.hello();
         if self.part(CLOCK) {
             let time = if self.part(HALF) { format!("{}:{:02}", (t.wHour + 11) % 12 + 1, t.wMinute) } else { format!("{:02}:{:02}", t.wHour, t.wMinute) };
             shadow(&time, rect(0, y, w, s(112)), &self.fonts.clock);
@@ -1738,7 +1778,7 @@ impl App {
                         self.button(c, rect(right - s(46), r.top + s(5), s(34), s(34)), "\u{E74D}", Hit::Set(UNWAKE, i as u8), true, Some(k.dim));
                     }
                 }
-                self.set_button(c, f, "Padamkan", "Tidurkan semua tab lain sekarang, tanpa menutupnya", "Padamkan", 5, false);
+                self.set_button(c, f, "Padamkan tab lain", "Tidurkan semua tab lain sekarang, tanpa menutupnya", "Padamkan", 5, false);
                 self.group(f, "Tab Meteor");
                 let sel = BURNS.iter().position(|v| *v == self.set.burn_min).unwrap_or(1);
                 self.set_pick(c, f, "Tab Meteor: waktu terbakar habis", "Tab privat yang menutup dirinya sendiri", &["5 menit", "10 menit", "30 menit", "1 jam"], sel, BURN);
@@ -1776,7 +1816,7 @@ impl App {
                     c.text(&format!("{total} MB"), &rect(tx, y + s(6), tw, s(40)), &self.fonts.head, k.text, LEFT);
                     let asleep = self.tabs.iter().filter(|t| t.view.as_ref().is_some_and(|v| v.suspended)).count();
                     let unloaded = self.tabs.iter().filter(|t| t.page == Page::Web && t.view.is_none()).count();
-                    let own = self.mem.first().map_or(0.0, |m| m.1 as f64 / 1048576.0);
+                    let own = self.mem.first().map_or(0.0, |m| m.bytes as f64 / 1048576.0);
                     c.text(&trf("Aplikasi Gennium {} MB, sisanya mesin web", &[&format!("{own:.1}")]), &rect(tx, y + s(48), tw, s(22)), &self.fonts.ui, k.dim, LEFT);
                     c.text(&trf("{} tab tidur  ·  {} tab belum dimuat", &[&asleep, &unloaded]), &rect(tx, y + s(70), tw, s(22)), &self.fonts.ui, k.dim, LEFT);
                     self.pill(c, rect(right - bw, y + s(31), bw, s(38)), "\u{E950}", "Rincian", Hit::Set(BUTTON, 2), false);
@@ -1910,31 +1950,26 @@ impl App {
 
         self.flat.set(true);
         self.last_row.set((i32::MIN, 0));
-        let mut f = Flow { x, w, y: y0 + s(96), first: true, words, ..Default::default() };
-        let (title, sub) = if finding {
+        let mut f = Flow { x, w, y: y0 + s(100), first: true, words, ..Default::default() };
+        let hero = rect(x, y0 - s(6), w, s(88));
+        let (title, sub, none) = if finding {
             for (i, (name, ..)) in SECTIONS.iter().enumerate() {
                 (f.place, f.sub, f.head) = (tr(name).into(), String::new(), Some(tr(name).into()));
                 self.paint_section(&c, buf, &mut f, i);
             }
+            let none = if f.found == 0 { tr("Tidak ada pengaturan dengan kata itu") } else { "" };
             if f.found == 0 {
-                self.empty(&c, rect(x, f.y, w, s(160)), "\u{E721}", tr("Tidak ada pengaturan dengan kata itu"));
-                f.y += s(160);
+                f.y = hero.top + s(SKY_H);
             }
-            (tr("Cari pengaturan").to_string(), trf("{} pengaturan cocok", &[&f.found]))
+            (tr("Cari pengaturan").to_string(), trf("{} pengaturan cocok", &[&f.found]), none)
         } else {
             self.paint_section(&c, buf, &mut f, sec);
-            (tr(SECTIONS[sec].0).to_string(), tr(SECTIONS[sec].1).to_string())
+            (tr(SECTIONS[sec].0).to_string(), tr(SECTIONS[sec].1).to_string(), "")
         };
         self.flat.set(false);
         self.last_row.set((i32::MIN, 0));
 
-        // title, with a planet at the far end
-        let hill = if w >= s(480) { s(200) } else { 0 };
-        c.text(&title, &rect(x, y0, w - hill, s(40)), &self.fonts.head, k.text, LEFT);
-        c.text(&sub, &rect(x, y0 + s(40), w - hill, s(24)), &self.fonts.ui, k.dim, LEFT);
-        if hill > 0 {
-            c.planet(&RECT { left: x + w - hill, top: y0 + s(4), right: x + w, bottom: y0 + s(68) }, op(lerp(k.page, ga, 0.24)), op(gb));
-        }
+        self.hero(&c, buf, hero, &title, &sub, 0, if finding { Orb::Hole } else { ORBS[sec] }, none);
         self.scroll_max = (f.y + self.scroll + s(28) - area.bottom).max(0);
 
         // the menu and the search box, drawn last so that they are always on top
@@ -1977,22 +2012,43 @@ impl App {
         self.paint_seek_box(&c, self.find_rect(), "Cari pengaturan");
     }
 
-    /// Gradient title ribbon, 88 high, with a planet. `taken` = width used by buttons at the right end.
-    pub(super) fn hero(&self, c: &Canvas, r: RECT, title: &str, sub: &str, taken: i32) {
-        let s = |v: i32| self.s(v);
-        let (a, b) = self.grad();
-        let (a, b) = (a & 0xffffff, b & 0xffffff);
-        // Darker behind the title, so that white stays readable in every theme.
-        let (d0, d1) = (op(lerp(a, 0, 0.22)), op(lerp(a, 0, 0.18)));
-        c.ribbon(&r, s(16), &[(d0, 0.0), (d0, 0.12), (d1, 0.26), (op(lerp(a, b, 0.28)), 0.62), (op(b), 1.0)]);
-        let mut right = r.right - s(20) - taken;
-        if right - r.left >= s(560) {
-            c.planet(&RECT { left: right - s(240), top: r.top + s(10), right, bottom: r.bottom }, look::GLOBE, op(b));
-            right -= s(240);
+    /// A piece of the night sky with round corners, with a celestial body of this `size` at `mid`, counted from the corner
+    /// of `r`. It is painted once and kept.
+    fn sky(&self, c: &Canvas, buf: &Surface, r: &RECT, orb: Orb, mid: (i32, i32), size: i32) {
+        let (w, h, page) = (r.right - r.left, r.bottom - r.top, self.col().page);
+        let ground = h > self.s(200);
+        // The body of a strip stays at its far end, so a narrow window shows less of the same picture.
+        let full = if ground { w } else { w.max(self.s(860)) };
+        let x = mid.0 + full - w;
+        let want = orbs::Sky { orb, w: full, h, mid: (side_x(x, 0, full), mid.1), size, scale: self.dpi as f32 / 96.0, tint: self.grad().0 & 0xffffff, ground };
+        let mut kept = self.sky.borrow_mut();
+        if kept.as_ref().is_none_or(|k| k.0 != want) {
+            *kept = Some((want, Surface::from_pixels(buf.dc, &orbs::render(want), full, h)));
         }
-        let w = right - r.left - s(36);
-        c.text(title, &rect(r.left + s(24), r.top + s(13), w, s(38)), &self.fonts.head, 0xffffff, LEFT);
-        c.text(sub, &rect(r.left + s(24), r.top + s(50), w, s(22)), &self.fonts.bold, 0xffffff, LEFT);
+        if let Some((_, sf)) = &*kept {
+            sf.place(buf, r.right - full, r.top);
+        }
+        c.fill(&RECT { left: r.right - full, right: r.left, ..*r }, page);
+        c.corners(r, self.s(16), op(page));
+    }
+
+    /// The title of a page on a strip of sky, 88 high. `taken` = width used by buttons at its far end. When there is
+    /// nothing to list, `none` says so, and the sky opens up to a height of `SKY_H`.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn hero(&self, c: &Canvas, buf: &Surface, r: RECT, title: &str, sub: &str, taken: i32, orb: Orb, none: &str) {
+        let s = |v: i32| self.s(v);
+        let mut w = r.right - r.left - s(20) - taken;
+        if none.is_empty() {
+            let roomy = w >= s(440);
+            self.sky(c, buf, &r, orb, (w - s(104), s(44)), if roomy { s(31) } else { 0 });
+            w -= if roomy { s(214) } else { 0 };
+        } else {
+            let wide = r.right - r.left;
+            self.sky(c, buf, &RECT { bottom: r.top + s(SKY_H), ..r }, orb, (wide / 2, s(172)), s(50));
+            c.text(none, &rect(r.left + s(24), r.top + s(262), wide - s(48), s(28)), &self.fonts.bold, 0xffffff, CENTER);
+        }
+        c.text(title, &rect(r.left + s(24), r.top + s(13), w - s(24), s(38)), &self.fonts.head, 0xffffff, LEFT);
+        c.text(sub, &rect(r.left + s(24), r.top + s(50), w - s(24), s(22)), &self.fonts.ui, look::SOFT, LEFT);
     }
 
     /// One key of a shortcut, drawn as a key cap.
@@ -2003,19 +2059,11 @@ impl App {
         c.text(name, &r, font, k.text, CENTER);
     }
 
-    /// Card for a list that is still empty.
-    pub(super) fn empty(&self, c: &Canvas, r: RECT, glyph: &str, text: &str) {
-        let s = |v: i32| self.s(v);
-        self.card(c, &r, 0.0);
-        self.chip(c, (r.left + r.right) / 2 - s(26), r.top + s(56), s(52), glyph);
-        c.text(text, &rect(r.left + s(16), r.top + s(94), r.right - r.left - s(32), s(32)), &self.fonts.bold, self.col().dim, CENTER);
-    }
-
     /// Thumbnails of every theme, rebuilt when their size changes.
     pub(super) fn make_thumbs(&mut self, dc: HDC, w: i32, h: i32) {
         if self.thumbs.first().is_none_or(|t| t.w != w || t.h != h) {
             self.thumbs = (0..scene::NAMES.len())
-                .map(|i| Surface::from_pixels(dc, &scene::render(i, 0.5, 3, w as usize, h as usize), w, h))
+                .map(|i| Surface::from_pixels(dc, &scene::render(i, 0.5, 3, 0.0, w as usize, h as usize), w, h))
                 .collect();
         }
     }
@@ -2171,28 +2219,31 @@ impl App {
 
     // ---- error page ----
 
-    fn paint_error(&mut self, c: &Canvas, title: &str, sub: &str) {
-        let k = self.col();
+    fn paint_error(&mut self, buf: &Surface, title: &str, sub: &str) {
+        let c = &Canvas::new(buf);
         let dpi = self.dpi;
         let s = move |v: i32| v * dpi / 96;
         let a = self.content;
-        c.fill(&a, k.page);
-        let w = s(620).min(a.right - s(40));
+        c.fill(&a, self.col().page);
+        let w = s(720).min(a.right - s(40));
         let x = (a.right - w) / 2;
-        let y = ((a.top + a.bottom) / 2 - s(170)).max(a.top + s(16));
-        self.card(c, &rect(x, y, w, s(320)), 0.0);
-        let (ga, gb) = self.grad();
-        c.round2(&rect(a.right / 2 - s(40), y + s(30), s(80), s(80)), s(26), 0x38 << 24 | ga & 0xffffff, 0x38 << 24 | gb & 0xffffff);
-        c.logo(a.right / 2 - s(24), y + s(46), s(48));
-        c.text(tr(title), &rect(x + s(16), y + s(126), w - s(32), s(40)), &self.fonts.head, k.text, CENTER);
+        let y = ((a.top + a.bottom - s(440)) / 2).max(a.top + s(16));
+        let orb = match title {
+            "Alamat ini tidak ditemukan" => Orb::Hole,
+            "Situs ini terlalu lama menjawab" => Orb::Trails,
+            "Koneksi ke situs ini tidak aman" => Orb::Eclipse,
+            _ => Orb::Pulsar,
+        };
+        self.sky(c, buf, &rect(x, y, w, s(440)), orb, (w / 2, s(132)), s(64));
+        c.text(tr(title), &rect(x + s(16), y + s(234), w - s(32), s(40)), &self.fonts.head, 0xffffff, CENTER);
         let host = host_of(&self.tabs[self.active].url).to_string();
-        c.text(&host, &rect(x + s(16), y + s(166), w - s(32), s(24)), &self.fonts.semi, self.ac(), CENTER);
-        c.text(tr(sub), &rect(x + s(16), y + s(192), w - s(32), s(24)), &self.fonts.ui, k.dim, CENTER);
+        c.text(&host, &rect(x + s(16), y + s(275), w - s(32), s(24)), &self.fonts.semi, 0xffffff, CENTER);
+        c.text(tr(sub), &rect(x + s(16), y + s(300), w - s(32), s(24)), &self.fonts.ui, look::SOFT, CENTER);
         let bw = c.text_width(tr("Coba lagi"), &self.fonts.semi) + s(70);
         let dw = c.text_width(tr("Pilih DNS"), &self.fonts.semi) + s(70);
         let l = a.right / 2 - (bw + dw + s(10)) / 2;
-        self.pill(c, rect(l, y + s(242), bw, s(42)), "\u{E72C}", "Coba lagi", Hit::Reload, true);
-        self.pill(c, rect(l + bw + s(10), y + s(242), dw, s(42)), "\u{E774}", "Pilih DNS", Hit::PickDns, false);
+        self.pill(c, rect(l, y + s(354), bw, s(42)), "\u{E72C}", "Coba lagi", Hit::Reload, true);
+        self.pill(c, rect(l + bw + s(10), y + s(354), dw, s(42)), "\u{E774}", "Pilih DNS", Hit::PickDns, false);
     }
 
     pub(super) fn mode_row(&mut self, c: &Canvas, r: RECT) {
@@ -2404,7 +2455,6 @@ impl App {
         let dpi = self.dpi;
         let s = move |v: i32| v * dpi / 96;
         let area = self.content;
-        let (ga, gb) = self.grad();
         c.fill(&area, k.page);
         let page = self.tabs[self.active].page;
         let w = s(860).min(area.right - s(40));
@@ -2418,12 +2468,12 @@ impl App {
         self.scroll_max = (pin + s(130) + n as i32 * rh + s(20) - (area.bottom - area.top)).max(0);
         let y0 = area.top + pin + s(20) - self.scroll;
         let hero = rect(x, y0, w, s(88));
-        let (glyph, sub) = match page {
-            Page::Bookmarks if finding => ("\u{E721}", trf("{} bookmark cocok", &[&n])),
-            Page::History => ("\u{E81C}", trf("{} kunjungan tersimpan di komputer ini", &[&n])),
-            Page::Bookmarks if self.open_dir().is_empty() => ("\u{E735}", trf("{} situs tersimpan", &[&self.marks.len()])),
-            Page::Bookmarks => ("\u{E8B7}", trf("{} situs tersimpan", &[&(n - 1)])),
-            _ => ("\u{E950}", trf("Total {} MB  ·  diperbarui otomatis", &[&self.mem_total()])),
+        let (orb, sub) = match page {
+            Page::Bookmarks if finding => (Orb::Beacon, trf("{} bookmark cocok", &[&n])),
+            Page::History => (Orb::Trails, trf("{} kunjungan tersimpan di komputer ini", &[&n])),
+            Page::Bookmarks if self.open_dir().is_empty() => (Orb::Beacon, trf("{} situs tersimpan", &[&self.marks.len()])),
+            Page::Bookmarks => (Orb::Beacon, trf("{} situs tersimpan", &[&(n - 1)])),
+            _ => (Orb::Phases, trf("Total {} MB  ·  diperbarui otomatis", &[&self.mem_total()])),
         };
         let head = match page {
             Page::Bookmarks if !finding && !self.open_dir().is_empty() => self.open_dir().to_string(),
@@ -2435,16 +2485,21 @@ impl App {
             _ => "",
         };
         let bw = if button.is_empty() { 0 } else { c.text_width(button, &self.fonts.semi) + s(62) };
-        self.hero(&c, hero, &head, &sub, bw);
+        let none = match page {
+            _ if n > 0 => "",
+            Page::History => tr("Belum ada riwayat"),
+            _ if finding => tr("Tidak ada bookmark dengan judul atau alamat itu"),
+            _ => tr("Belum ada bookmark. Klik bintang di kotak alamat untuk menambah."),
+        };
+        self.hero(&c, buf, hero, &head, &sub, bw, orb, none);
         if page == Page::History && n > 0 {
             self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E74D}", "Hapus semua", Hit::ClearHistory, false);
         } else if page == Page::Bookmarks {
             self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E710}", "Tambah", Hit::AddMark, false);
         }
         let y1 = y0 + s(100);
-        if n == 0 {
-            let m = if page == Page::History { tr("Belum ada riwayat") } else if finding { tr("Tidak ada bookmark dengan judul atau alamat itu") } else { tr("Belum ada bookmark. Klik bintang di kotak alamat untuk menambah.") };
-            self.empty(&c, rect(x, y1, w, s(160)), glyph, m);
+        if page == Page::Memory {
+            return self.paint_sites(&c, y1, x, w);
         }
         let first = ((area.top - y1) / rh).max(0) as usize;
         for i in first..n {
@@ -2455,47 +2510,32 @@ impl App {
             let (title, sub, right, del) = self.row(i, &marks);
             let r = rect(x, y, w, rh - s(8));
             let g = self.glow(Hit::Row(i)).max(self.glow(Hit::RowDel(i)));
-            self.card(&c, &r, if page == Page::Memory { 0.0 } else { g });
-            if page != Page::Memory {
-                self.hits.push((r, Hit::Row(i)));
-            }
+            self.card(&c, &r, g);
+            self.hits.push((r, Hit::Row(i)));
             let cy = (r.top + r.bottom) / 2;
             let mut end = r.right - s(16);
             let mut l = x + s(18);
-            if page == Page::Memory {
-                self.chip(&c, l, cy, s(34), if i == 0 { "\u{ECAD}" } else { "\u{E950}" });
-                l += s(48);
-                let max = self.mem.iter().map(|m| m.1).max().unwrap_or(1).max(1);
-                let full = s(240).min(w / 3);
-                let bar = rect(end - s(84) - full, cy - s(4), full, s(8));
-                c.round(&bar, s(4), op(k.hover));
-                let bw = (full as u64 * self.mem[i].1 / max) as i32;
-                c.round2(&rect(bar.left, bar.top, bw.max(s(8)), s(8)), s(4), ga, gb);
-                c.text(&right, &rect(end - s(78), r.top, s(78), r.bottom - r.top), &self.fonts.semi, k.text, RIGHT);
-                end = bar.left - s(12);
-            } else {
-                match marks.get(i) {
-                    Some(e) => self.mark_badge(&c, *e, l, cy - s(13), s(26)),
-                    None => self.badge(&c, &sub, &title, l, cy - s(13), s(26), self.logo(host_of(&sub)).as_ref()),
+            match marks.get(i) {
+                Some(e) => self.mark_badge(&c, *e, l, cy - s(13), s(26)),
+                None => self.badge(&c, &sub, &title, l, cy - s(13), s(26), self.logo(host_of(&sub)).as_ref()),
+            }
+            l += s(42);
+            if del {
+                let d = rect(end - s(32), cy - s(16), s(32), s(32));
+                let v = self.glow(Hit::RowDel(i));
+                if v > 0.0 {
+                    c.round(&d, s(10), ((v * 255.0) as u32) << 24 | 0xe0263c);
                 }
-                l += s(42);
-                if del {
-                    let d = rect(end - s(32), cy - s(16), s(32), s(32));
-                    let v = self.glow(Hit::RowDel(i));
-                    if v > 0.0 {
-                        c.round(&d, s(10), ((v * 255.0) as u32) << 24 | 0xe0263c);
-                    }
-                    if g > 0.0 {
-                        c.text("\u{E74D}", &d, &self.fonts.icon, lerp(k.dim, 0xffffff, v), CENTER);
-                    }
-                    self.hits.push((d, Hit::RowDel(i)));
-                    end -= s(42);
+                if g > 0.0 {
+                    c.text("\u{E74D}", &d, &self.fonts.icon, lerp(k.dim, 0xffffff, v), CENTER);
                 }
-                if !right.is_empty() {
-                    let tw = c.text_width(&right, &self.fonts.small) + s(4);
-                    c.text(&right, &rect(end - tw, r.top, tw, r.bottom - r.top), &self.fonts.small, k.dim, RIGHT);
-                    end -= tw + s(12);
-                }
+                self.hits.push((d, Hit::RowDel(i)));
+                end -= s(42);
+            }
+            if !right.is_empty() {
+                let tw = c.text_width(&right, &self.fonts.small) + s(4);
+                c.text(&right, &rect(end - tw, r.top, tw, r.bottom - r.top), &self.fonts.small, k.dim, RIGHT);
+                end -= tw + s(12);
             }
             let title = if title.is_empty() { &sub } else { &title };
             if sub.is_empty() {
@@ -2507,6 +2547,60 @@ impl App {
         }
         if pin > 0 {
             self.paint_seek(&c, from);
+        }
+    }
+
+    /// The memory page: every site with its share, and whether its tabs are asleep.
+    fn paint_sites(&mut self, c: &Canvas, y1: i32, x: i32, w: i32) {
+        let k = self.col();
+        let dpi = self.dpi;
+        let s = move |v: i32| v * dpi / 96;
+        let (area, (ga, gb), rh) = (self.content, self.grad(), s(64));
+        let sites = self.mem_sites();
+        let max = sites.iter().map(|m| m.bytes).max().unwrap_or(1).max(1);
+        for (i, m) in sites.iter().enumerate() {
+            let r = rect(x, y1 + i as i32 * rh, w, rh - s(8));
+            if r.top > area.bottom {
+                break;
+            }
+            if r.bottom < area.top {
+                continue;
+            }
+            let (cy, end, shared) = ((r.top + r.bottom) / 2, r.right - s(16), m.url.is_empty());
+            let asleep = !shared && m.asleep == m.tabs;
+            self.card(c, &r, if shared { 0.0 } else { self.glow(Hit::Row(i)) });
+            let host = host_of(&m.url);
+            let (title, sub) = if shared {
+                self.chip(c, x + s(14), cy, s(34), "\u{E950}");
+                let own = self.mem.first().map_or(0.0, |m| m.bytes as f64 / 1048576.0);
+                (tr("Dipakai bersama semua tab"), trf("Aplikasi Gennium {} MB, sisanya mesin web", &[&format!("{own:.1}")]))
+            } else {
+                self.hits.push((r, Hit::Row(i)));
+                self.badge(c, &m.url, host, x + s(18), cy - s(13), s(26), self.logo(host).as_ref());
+                let state = match () {
+                    _ if m.tabs > 1 => trf("{} tab, {} tidur", &[&m.tabs, &m.asleep]),
+                    _ if asleep => tr("Tidur").to_string(),
+                    _ if m.always => tr("Selalu terjaga").to_string(),
+                    _ => tr("Terjaga").to_string(),
+                };
+                (host, state)
+            };
+            let full = s(240).min(w / 3);
+            let bar = rect(end - s(84) - full, cy - s(4), full, s(8));
+            c.round(&bar, s(4), op(k.hover));
+            if m.bytes > 0 {
+                c.round2(&RECT { right: bar.left + ((full as u64 * m.bytes / max) as i32).max(s(8)), ..bar }, s(4), ga, gb);
+            }
+            c.text(&format!("{:.0} MB", m.bytes as f64 / 1048576.0), &rect(end - s(78), r.top, s(78), r.bottom - r.top), &self.fonts.semi, if asleep { k.dim } else { k.text }, RIGHT);
+            let (l, right) = (x + s(60), bar.left - s(12));
+            c.text(title, &RECT { left: l, top: cy - s(21), right, bottom: cy + s(1) }, &self.fonts.bold, if asleep { k.dim } else { k.text }, LEFT);
+            // The same moon as on a tab that is asleep.
+            let mut from = l;
+            if m.asleep > 0 && !shared {
+                c.outline(&[mark::crescent(((l + s(6)) as f32, (cy + s(10)) as f32), dpi as f32 / 96.0 * 4.6)], op(self.ac()));
+                from += s(16);
+            }
+            c.text(&sub, &RECT { left: from, top: cy, right, bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
         }
     }
 
@@ -2620,6 +2714,33 @@ impl App {
                     }
                     v.extend([sep(), item("\u{E946}", "Cara menghitung", "", Some(Ev::Section(SPEED)))]);
                     self.open_menu(v, 320, 21, Some(Hit::Carbon));
+                }
+                Modal::Site(id, may) => {
+                    let Some(t) = self.index(id).map(|i| &self.tabs[i]) else { continue };
+                    let (safe, url) = (t.url.starts_with("https://"), t.url.clone());
+                    let line = if safe { "Koneksi terenkripsi" } else { "Koneksi tidak terenkripsi" };
+                    let n = t.view.as_ref().map_or(0, |v| v.stopped());
+                    let mut v = vec![Item { look: Look::Site, on: safe, key: tr(line).into(), ..item(if safe { "\u{E72E}" } else { "\u{E7BA}" }, host_of(&url), "", None) }];
+                    if !safe {
+                        v.push(Item { look: Look::Info, ..item("\u{E8D7}", "Jangan mengisi kata sandi di sini", "", None) });
+                    }
+                    v.push(sep());
+                    let ads = if self.set.adblock { trf("{} iklan dan pelacak diblokir", &[&n]) } else { tr("Pemblokir iklan mati").into() };
+                    v.push(item("\u{EA18}", &ads, "", Some(Ev::Section(PRIVACY))));
+                    v.push(sep());
+                    let mut line = |glyph, name, how: May, ev| {
+                        let word = tr(match how { May::Ask => "Bertanya dulu", May::Yes => "Diizinkan", May::No => "Ditolak", May::Live => "Sedang dipakai" });
+                        let one = item(glyph, name, word, (how != May::Ask).then_some(ev));
+                        v.push(if how == May::Ask { Item { look: Look::Info, ..one } } else { one });
+                    };
+                    for (i, (how, (glyph, name))) in may.into_iter().zip([("\u{E722}", "Kamera"), ("\u{E720}", "Mikrofon"), ("\u{E707}", "Lokasi")]).enumerate() {
+                        line(glyph, name, how, Ev::Revoke(id, i));
+                    }
+                    if let Some(o) = crate::note::origin(&url).map(String::from) {
+                        let how = if self.set.notes.contains(&o) { May::Yes } else { May::Ask };
+                        line("\u{EA8F}", "Notifikasi", how, Ev::NoteForget(o));
+                    }
+                    self.open_menu(v, 330, SITE_TAG, Some(Hit::Lock));
                 }
                 Modal::PageMenu(id, m) => {
                     let v = self.page_menu(id, m.ask, m.items, m.at, &m.link, &m.text);
@@ -3060,7 +3181,9 @@ impl App {
         unsafe {
             match a {
                 Some(r) => {
-                    p = POINT { x: side_x(r.right - w, w, self.client_w()), y: r.bottom + self.s(6) };
+                    // Below the end of its button, except for the panel about a site, which starts where the address does.
+                    let x = if tag == SITE_TAG { r.left - self.s(5) } else { r.right - w };
+                    p = POINT { x: side_x(x, w, self.client_w()), y: r.bottom + self.s(6) };
                     let _ = ClientToScreen(self.hwnd, &mut p);
                 }
                 None => {
@@ -3099,7 +3222,9 @@ impl App {
             let (r, h) = match it.look {
                 Look::Row if it.text.is_empty() => (rect(s(6), y, w - s(12), s(11)), s(11)),
                 Look::Row | Look::Off => (rect(s(6), y, w - s(12), s(38)), s(38)),
+                Look::Info => (rect(s(6), y, w - s(12), s(34)), s(34)),
                 Look::Banner => (rect(s(6), y, w - s(12), s(66)), s(74)),
+                Look::Site => (rect(s(6), y, w - s(12), s(56)), s(60)),
                 Look::Slim => (rect(s(6), y, w - s(12), s(32)), s(32)),
                 Look::Half => {
                     let cw = (w - s(12)) / 2;
@@ -3115,7 +3240,7 @@ impl App {
                 Look::Foot => (rect(w - s(6) - (n - at) * s(36), y + s(11), s(36), s(32)), s(43)),
             };
             out.push(r);
-            if at == n - 1 || matches!(it.look, Look::Row | Look::Off | Look::Slim) || it.look == Look::Half && at % 2 == 1 {
+            if at == n - 1 || matches!(it.look, Look::Row | Look::Off | Look::Info | Look::Slim) || it.look == Look::Half && at % 2 == 1 {
                 y += h;
             }
         }
@@ -3308,7 +3433,7 @@ impl App {
         if !keys::allowed(new) {
             *note = tr("Tidak bisa dipakai. Coba Ctrl atau Alt dengan satu huruf.").into();
         } else if let Some(other) = keys::taken(*act, new) {
-            *note = trf("{} sudah dipakai untuk {}", &[&keys::names(new).join("+"), &tr(other.label)]);
+            *note = trf("{} sudah dipakai untuk {}", &[&keys::label(new), &tr(other.label)]);
         } else {
             (*chord, *sel) = (new, 1);
             note.clear();
@@ -3404,7 +3529,7 @@ impl App {
             if at == 2 {
                 let main = keys::ACTS[i].main;
                 if let Some(other) = keys::taken(i, main) {
-                    *note = trf("{} sudah dipakai untuk {}", &[&keys::names(main).join("+"), &tr(other.label)]);
+                    *note = trf("{} sudah dipakai untuk {}", &[&keys::label(main), &tr(other.label)]);
                 } else {
                     *chord = main;
                     note.clear();
@@ -3625,6 +3750,19 @@ impl App {
         self.swap_size();
     }
 
+    /// Where the lock is, and what the open menu looks like, for the pictures the tests make.
+    #[cfg(all(test, windows))]
+    pub fn lock_at(&self) -> Option<(i32, i32)> {
+        self.hits.iter().find(|h| h.1 == Hit::Lock).map(|(r, _)| ((r.left + r.right) / 2, (r.top + r.bottom) / 2))
+    }
+    #[cfg(all(test, windows))]
+    pub fn menu_picture(&self) -> Option<Surface> {
+        let p = self.pop.as_ref()?;
+        let s = Surface::new(unsafe { GetDC(None) }, p.w, p.h);
+        self.paint_menu(s.dc);
+        Some(s)
+    }
+
     fn paint_menu(&self, dc: HDC) {
         let Some(p) = &self.pop else { return };
         let buf = Surface::new(dc, p.w, p.h);
@@ -3706,6 +3844,21 @@ impl App {
                             c.text(text, &RECT { left: r.left + s(41), ..r }, &self.fonts.ui, k.text, LEFT);
                             continue;
                         }
+                        Look::Site => {
+                            let color = if it.on { self.ac() } else { 0xffb03a };
+                            c.round(&rect(r.left + s(8), r.top + s(9), s(38), s(38)), s(12), 0x30 << 24 | color & 0xffffff);
+                            c.text(it.glyph, &rect(r.left + s(8), r.top + s(9), s(38), s(38)), &self.fonts.icon, color, CENTER);
+                            c.text(&it.text, &RECT { left: r.left + s(58), top: r.top + s(6), right: r.right - s(8), bottom: r.top + s(30) }, &self.fonts.title, k.text, LEFT);
+                            c.text(&it.key, &RECT { left: r.left + s(58), top: r.top + s(29), right: r.right - s(8), bottom: r.top + s(49) }, &self.fonts.small, k.dim, LEFT);
+                            continue;
+                        }
+                        Look::Info => {
+                            c.text(it.glyph, &rect(r.left + s(7), r.top + s(3), s(28), s(28)), &self.fonts.icon, k.dim, CENTER);
+                            let kw = c.text_width(&it.key, &self.fonts.small) + s(18);
+                            c.text(&it.text, &RECT { left: r.left + s(44), right: r.right - kw, ..r }, &self.fonts.ui, k.text, LEFT);
+                            c.text(&it.key, &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
+                            continue;
+                        }
                         Look::Off => {
                             let fg = lerp(k.bar, k.dim, 0.5);
                             c.text(it.glyph, &rect(r.left + s(7), r.top + s(5), s(28), s(28)), &self.fonts.icon, fg, CENTER);
@@ -3741,9 +3894,11 @@ impl App {
                         Some(Ev::OpenMark(u)) => self.badge(&c, u, &it.text, g.left + s(5), g.top + s(5), s(18), self.logo(host_of(u)).as_ref()),
                         _ => c.text(it.glyph, &g, &self.fonts.icon, fg, CENTER),
                     }
-                    let kw = if it.key.is_empty() { s(12) } else { c.text_width(&keys::shown(&it.key), &self.fonts.small) + s(18) };
+                    // A permission says what pressing it does.
+                    let key = if on && p.tag == SITE_TAG && matches!(it.ev, Some(Ev::Revoke(..) | Ev::NoteForget(_))) { tr("Cabut").into() } else { keys::shown(&it.key) };
+                    let kw = if key.is_empty() { s(12) } else { c.text_width(&key, &self.fonts.small) + s(18) };
                     c.text(&it.text, &RECT { left: r.left + s(44), top: r.top, right: r.right - kw, bottom: r.bottom }, &self.fonts.ui, k.text, LEFT);
-                    c.text(&keys::shown(&it.key), &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
+                    c.text(&key, &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
                     if it.on {
                         c.text("\u{E73E}", &rect(r.right - s(34), r.top, s(22), s(38)), &self.fonts.icon, self.ac(), CENTER);
                     }

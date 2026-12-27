@@ -1,6 +1,6 @@
 //! The web engine: Windows' built-in WebView2, controlled through COM. Callbacks here never touch the application
 //! state directly; everything goes through `post`.
-use crate::app::{key_to_cmd, post, Cmd, Ev, ExtEv};
+use crate::app::{key_to_cmd, post, Cmd, Ev, ExtEv, May, Share};
 use crate::gfx::Image;
 use crate::keys;
 use crate::store::{host_of, is_ad_script, is_blocked, AD_SCRIPTS, BLOCKED};
@@ -526,6 +526,16 @@ pub struct View {
     unlit: Slot,
     /// The next navigation was asked for by Gennium itself: the address box, a bookmark, a new tab.
     ours: std::rc::Rc<Cell<bool>>,
+    /// Ads and trackers stopped on this page.
+    stopped: Count,
+}
+
+type Count = std::rc::Rc<Cell<u64>>;
+
+/// Count what was stopped: for this page, and since Gennium was opened.
+fn stop(page: &Cell<u64>, n: u64) {
+    page.set(page.get() + n);
+    BLOCK_COUNT.set(BLOCK_COUNT.get() + n);
 }
 
 type Slot = std::rc::Rc<std::cell::RefCell<String>>;
@@ -537,7 +547,7 @@ fn darken(web: &ICoreWebView2, on: bool) {
 
 /// The engine does not tell what the ad blocker package stopped, so the requests of a loaded page are counted afterwards.
 /// Private windows are left out: their blocked requests are counted one by one.
-fn tally(web: &ICoreWebView2) {
+fn tally(web: &ICoreWebView2, stopped: &Count) {
     let private = web.cast::<ICoreWebView2_13>().and_then(|w| unsafe { w.Profile() }).is_ok_and(|p| flag(|b| unsafe { p.IsInPrivateModeEnabled(b) }));
     if !ADBLOCK.get() || private {
         return;
@@ -545,11 +555,12 @@ fn tally(web: &ICoreWebView2) {
     let page = read(|p| unsafe { web.Source(p) });
     let js = "performance.getEntriesByType('resource').map(e=>e.name.split('/')[2]||'').filter(h=>h&&h!==location.host).join(' ')";
     let ask = serde_json::json!({ "expression": js, "returnByValue": true });
+    let stopped = stopped.clone();
     devtools(web, "", "Runtime.evaluate", ask, move |r| {
         let Some(hosts) = r.and_then(|r| r["result"]["value"].as_str().map(str::to_string)) else { return };
         let hosts: Vec<&str> = hosts.split(' ').filter(|h| !h.is_empty()).collect();
         if !hosts.is_empty() {
-            BLOCK_COUNT.set(BLOCK_COUNT.get() + crate::blocker::count_ads(&hosts, &page));
+            stop(&stopped, crate::blocker::count_ads(&hosts, &page));
         }
     });
 }
@@ -587,7 +598,7 @@ impl Drop for View {
 impl View {
     pub fn new(ctl: ICoreWebView2Controller, env: &Env, id: u64) -> Res<Self> {
         let web = unsafe { ctl.CoreWebView2()? };
-        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default() };
+        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default(), stopped: Default::default() };
         v.hook(env, id)?;
         let _ = v.identity();
         if id != POP_ID && TR_CFG.with(|c| c.borrow().1) {
@@ -627,6 +638,7 @@ impl View {
             let (ours, trusted, shady) = (self.ours.clone(), Cell::new(false), std::rc::Rc::new(Cell::new(false)));
             // Scripts of an ad network that takes over tabs were found on this page.
             let (found, clean) = (shady.clone(), shady.clone());
+            let (stopped, tallied) = (self.stopped.clone(), self.stopped.clone());
             web.add_NavigationStarting(
                 &NavigationStartingEventHandler::create(Box::new(move |w, a| {
                     let (Some(w), Some(a)) = (w, a) else { return Ok(()) };
@@ -642,10 +654,11 @@ impl View {
                         let (to, from, asked) = (read(|p| a.Uri(p)), read(|p| w.Source(p)), flag(|p| a.IsUserInitiated(p)));
                         let away = crate::blocker::base(host_of(&to)) != crate::blocker::base(host_of(&from));
                         if shady.get() && !asked && away && from.starts_with("http") || crate::blocker::is_ad_page(&to, &from, asked) {
-                            BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+                            stop(&stopped, 1);
                             return a.SetCancel(true);
                         }
                     }
+                    stopped.set(0);
                     post(Ev::Loading(id));
                     Ok(())
                 })),
@@ -661,7 +674,7 @@ impl View {
                     });
                     post(Ev::Loaded(id, ok, code.0));
                     if let (Some(w), true) = (w, ok && id != POP_ID) {
-                        tally(&w);
+                        tally(&w, &tallied);
                         judge(&w, &unlit);
                     }
                     Ok(())
@@ -769,6 +782,7 @@ impl View {
             let pressed = behind.clone();
             // When Ctrl+S was last pressed on this page. A message from the page alone does not open the dialog.
             let saving: std::rc::Rc<std::cell::Cell<Option<std::time::Instant>>> = Default::default();
+            let stopped = self.stopped.clone();
             web.add_NewWindowRequested(
                 &NewWindowRequestedEventHandler::create(Box::new(move |w, a| {
                     let Some(a) = a else { return Ok(()) };
@@ -777,7 +791,7 @@ impl View {
                     }
                     if let (Some(w), true) = (w, ADBLOCK.get()) {
                         if crate::blocker::is_ad_page(&read(|p| a.Uri(p)), &read(|p| w.Source(p)), true) {
-                            BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+                            stop(&stopped, 1);
                             return a.SetHandled(true);
                         }
                     }
@@ -922,7 +936,7 @@ impl View {
                 }
             }
             let env = env.clone();
-            let (names, frames) = (self.armed.clone(), self.frames.clone());
+            let (names, frames, stopped) = (self.armed.clone(), self.frames.clone(), self.stopped.clone());
             web.add_WebResourceRequested(
                 &WebResourceRequestedEventHandler::create(Box::new(move |w, a| {
                     let Some(a) = a else { return Ok(()) };
@@ -962,7 +976,7 @@ impl View {
                         if script && is_ad_script(&url, &page) {
                             found.set(true);
                         }
-                        BLOCK_COUNT.set(BLOCK_COUNT.get() + 1);
+                        stop(&stopped, 1);
                         return Ok(());
                     }
                     let media = ctx == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_MEDIA;
@@ -1622,15 +1636,54 @@ impl View {
         Ok(())
     }
 
+    fn profile(&self) -> Res<ICoreWebView2Profile4> {
+        unsafe { self.web.cast::<ICoreWebView2_13>()?.Profile()?.cast() }
+    }
+    fn reset(&self, what: COREWEBVIEW2_PERMISSION_KIND, origin: &str) {
+        let done = SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(())));
+        let _ = self.profile().and_then(|p| unsafe { p.SetPermissionState(what, &HSTRING::from(origin), COREWEBVIEW2_PERMISSION_STATE_DEFAULT, &done) });
+    }
     /// Forget that a site may show notifications; it has to ask again.
     pub fn forget_notes(&self, origin: &str) {
-        let done = SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(())));
-        let _ = unsafe {
-            self.web
-                .cast::<ICoreWebView2_13>()
-                .and_then(|w| w.Profile()?.cast::<ICoreWebView2Profile4>())
-                .and_then(|p| p.SetPermissionState(COREWEBVIEW2_PERMISSION_KIND_NOTIFICATIONS, &HSTRING::from(origin), COREWEBVIEW2_PERMISSION_STATE_DEFAULT, &done))
-        };
+        self.reset(COREWEBVIEW2_PERMISSION_KIND_NOTIFICATIONS, origin);
+    }
+    /// The same for what `permits` lists.
+    pub fn revoke(&self, what: usize, origin: &str) {
+        self.reset(PERMITS[what], origin);
+    }
+    /// Whether the site at `origin` may use the camera, the microphone, and the location. The answer is `Ev::Site`.
+    pub fn permits(&self, id: u64, origin: &str) {
+        let origin = origin.to_string();
+        let done = GetNonDefaultPermissionSettingsCompletedHandler::create(Box::new(move |_, list| {
+            let mut all = PERMITS.map(|_| May::Ask).to_vec();
+            if let Some(list) = list {
+                let mut n = 0;
+                unsafe { list.Count(&mut n)? };
+                for i in 0..n {
+                    let one = unsafe { list.GetValueAtIndex(i)? };
+                    let (mut kind, mut state) = (Default::default(), Default::default());
+                    unsafe { (one.PermissionKind(&mut kind)?, one.PermissionState(&mut state)?) };
+                    if let (Some(at), true) = (PERMITS.iter().position(|p| *p == kind), read(|p| unsafe { one.PermissionOrigin(p) }).trim_end_matches('/') == origin) {
+                        all[at] = if state == COREWEBVIEW2_PERMISSION_STATE_ALLOW { May::Yes } else { May::No };
+                    }
+                }
+            }
+            post(Ev::Site(id, all));
+            Ok(())
+        }));
+        if self.profile().and_then(|p| unsafe { p.GetNonDefaultPermissionSettings(&done) }).is_err() {
+            post(Ev::Site(id, PERMITS.map(|_| May::Ask).to_vec()));
+        }
+    }
+    /// Ads and trackers stopped on this page.
+    pub fn stopped(&self) -> u64 {
+        self.stopped.get()
+    }
+    /// The number of this page in `Share::pages`: that of its main frame. 0: none.
+    pub fn place(&self) -> u64 {
+        let mut n = 0;
+        let _ = self.web.cast::<ICoreWebView2_20>().and_then(|w| unsafe { w.FrameId(&mut n) });
+        n as u64
     }
 
     /// Give open DevTools windows Gennium's colors.
@@ -2040,33 +2093,73 @@ fn private_bytes(pid: u32) -> Option<u64> {
     }
 }
 
-/// Process names and their private memory (the same number as the Memory column in Task Manager).
-pub fn memory_report(env: Option<&Env>) -> Vec<(String, u64)> {
-    let mut out = vec![("Aplikasi Gennium (Rust)".to_string(), private_bytes(std::process::id()).unwrap_or(0))];
-    let Some(list) = env
-        .and_then(|e| e.cast::<ICoreWebView2Environment8>().ok())
-        .and_then(|e| unsafe { e.GetProcessInfos().ok() })
-    else {
-        return out;
-    };
+/// What a site may use, in the order `View::permits` reports it.
+const PERMITS: [COREWEBVIEW2_PERMISSION_KIND; 3] = [COREWEBVIEW2_PERMISSION_KIND_CAMERA, COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION];
+
+thread_local! {
+    /// The pages each process of the engine works for, as `trace` last heard.
+    static WORKS: std::cell::RefCell<std::collections::HashMap<i32, Vec<u64>>> = Default::default();
+}
+
+/// Ask which process shows which page. Only the engine knows, and it answers later, with `Ev::Traced`.
+pub fn trace(env: Option<&Env>) {
+    let Some(e) = env.and_then(|e| e.cast::<ICoreWebView2Environment13>().ok()) else { return };
+    let done = GetProcessExtendedInfosCompletedHandler::create(Box::new(|_, list| {
+        let Some(list) = list else { return Ok(()) };
+        let mut all = std::collections::HashMap::new();
+        unsafe {
+            let mut n = 0;
+            list.Count(&mut n)?;
+            for i in 0..n {
+                let p = list.GetValueAtIndex(i)?;
+                let mut pid = 0;
+                p.ProcessInfo()?.ProcessId(&mut pid)?;
+                let mut pages: Vec<u64> = Vec::new();
+                let at = p.AssociatedFrameInfos()?.GetIterator()?;
+                while flag(|b| at.HasCurrent(b)) {
+                    if let Some(f) = page_of(at.GetCurrent()?).filter(|f| !pages.contains(f)) {
+                        pages.push(f);
+                    }
+                    if !flag(|b| at.MoveNext(b)) {
+                        break;
+                    }
+                }
+                all.insert(pid, pages);
+            }
+        }
+        if WORKS.replace(all.clone()) != all {
+            post(Ev::Traced);
+        }
+        Ok(())
+    }));
+    let _ = unsafe { e.GetProcessExtendedInfos(&done) };
+}
+
+/// The main frame of the page a frame belongs to.
+fn page_of(f: ICoreWebView2FrameInfo) -> Option<u64> {
+    let mut f = f.cast::<ICoreWebView2FrameInfo2>().ok()?;
+    while let Ok(up) = unsafe { f.ParentFrameInfo() } {
+        f = up.cast().ok()?;
+    }
+    let mut id = 0;
+    unsafe { f.FrameId(&mut id) }.ok()?;
+    Some(id as u64)
+}
+
+/// Private memory of Gennium itself, and then of each process of the engine (the same number as the Memory column in
+/// Task Manager).
+pub fn memory_report(env: Option<&Env>) -> Vec<Share> {
+    let mut out = vec![Share { bytes: private_bytes(std::process::id()).unwrap_or(0), pages: vec![] }];
+    let Some(list) = env.and_then(|e| e.cast::<ICoreWebView2Environment8>().ok()).and_then(|e| unsafe { e.GetProcessInfos().ok() }) else { return out };
     let mut n = 0;
     let _ = unsafe { list.Count(&mut n) };
     for i in 0..n {
         let Ok(p) = (unsafe { list.GetValueAtIndex(i) }) else { continue };
-        let (mut pid, mut kind) = (0, COREWEBVIEW2_PROCESS_KIND::default());
+        let mut pid = 0;
         let _ = unsafe { p.ProcessId(&mut pid) };
-        let _ = unsafe { p.Kind(&mut kind) };
-        let name = match kind {
-            COREWEBVIEW2_PROCESS_KIND_BROWSER => "Mesin web: induk",
-            COREWEBVIEW2_PROCESS_KIND_RENDERER => "Mesin web: halaman",
-            COREWEBVIEW2_PROCESS_KIND_GPU => "Mesin web: grafis (GPU)",
-            COREWEBVIEW2_PROCESS_KIND_UTILITY => "Mesin web: jaringan/audio/penyimpanan",
-            _ => "Mesin web: lainnya",
-        };
-        if let Some(b) = private_bytes(pid as u32) {
-            out.push((name.to_string(), b));
+        if let Some(bytes) = private_bytes(pid as u32) {
+            out.push(Share { bytes, pages: WORKS.with_borrow(|w| w.get(&pid).cloned().unwrap_or_default()) });
         }
     }
-    out[1..].sort_by_key(|x| std::cmp::Reverse(x.1));
     out
 }

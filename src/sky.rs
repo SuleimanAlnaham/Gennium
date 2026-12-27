@@ -16,8 +16,9 @@ const SKY: [[u32; 5]; 4] = [
 ];
 
 /// The universe over dark hills: the Milky Way, and a planet with rings beside the search box.
-/// `heat` (0 to 1) makes the planet and the band of stars glow, `phase` is the time of day.
-pub fn semesta(x: f32, y: f32, ar: f32, heat: f32, phase: usize) -> Rgb {
+/// `heat` (0 to 1) makes the planet and the band of stars glow, `phase` is the time of day. In a narrow window the planet
+/// is smaller and moves to the right, so that its rings leave `room` for the time and date in the middle.
+pub fn semesta(x: f32, y: f32, ar: f32, heat: f32, phase: usize, room: f32) -> Rgb {
     let power = 0.45 + heat * 1.1; // 1 at medium heat
     let night = [0.30, 0.10, 0.62, 1.0][phase.min(3)];
     let mut c = ramp(&SKY[phase.min(3)], (y / 0.88).powf(1.45));
@@ -37,9 +38,10 @@ pub fn semesta(x: f32, y: f32, ar: f32, heat: f32, phase: usize) -> Rgb {
     c = add(c, [0.85, 0.97, 0.95], stars(x * 1.9 + 4.0, y * 1.9 + 1.0, 0.10 + 0.34 * band) * dim * 0.7);
     c = add(c, [0.95, 1.0, 1.0], stars(x * 3.1 + 1.0, y * 3.1 + 7.0, 0.30 * band) * dim * 0.5);
 
-    // three falling stars
-    for (sx, sy, len) in [(0.20, 0.13, 0.17), (0.47, 0.055, 0.10), (0.36, 0.30, 0.07)] {
-        let (px, py) = (x - ar * sx, y - sy);
+    // three falling stars, the last one beside the date
+    let beside = if room > 0.0 { (ar * 0.36).min(ar / 2.0 - room - 0.09) } else { ar * 0.36 };
+    for (sx, sy, len) in [(ar * 0.20, 0.13, 0.17), (ar * 0.47, 0.055, 0.10), (beside, 0.30, 0.07)] {
+        let (px, py) = (x - sx, y - sy);
         let t = (px * 0.86 + py * 0.51) / len; // 0 at the tail, 1 at the head
         let d = (py * 0.86 - px * 0.51).abs();
         if (0.0..=1.0).contains(&t) {
@@ -48,7 +50,9 @@ pub fn semesta(x: f32, y: f32, ar: f32, heat: f32, phase: usize) -> Rgb {
     }
 
     // the planet: its glow, the far half of the rings, the globe, and the near half
-    let (r, dx, dy) = (0.155, x - ar * 0.785, y - 0.385);
+    let r = if room > 0.0 { 0.155 * smooth(0.7, 1.8, ar).max(0.55) } else { 0.155 };
+    let at = if room > 0.0 { (ar * 0.785).max(ar / 2.0 + room + r * 2.2) } else { ar * 0.785 };
+    let (dx, dy) = (x - at, y - 0.385);
     let far = dx.hypot(dy);
     c = add(c, hex(MIST), (-(far - r).max(0.0) * 9.0 / power).exp() * 0.30 * power);
     let (rx, ry) = (dx * 0.94 + dy * 0.34, dy * 0.94 - dx * 0.34); // tilted
@@ -81,7 +85,7 @@ pub fn semesta(x: f32, y: f32, ar: f32, heat: f32, phase: usize) -> Rgb {
     }
 
     // a small moon
-    let (mx, my) = (x - ar * 0.625, y - 0.165);
+    let (mx, my) = (x - at + if room > 0.0 { r * 1.84 } else { ar * 0.16 }, y - 0.165);
     let m = mx.hypot(my);
     if m < 0.024 {
         let nz = (1.0 - (m / 0.024).powi(2)).max(0.0).sqrt();

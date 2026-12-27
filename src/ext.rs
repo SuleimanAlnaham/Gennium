@@ -1,6 +1,7 @@
 //! Extensions in the application: the list, toolbar buttons, small windows, and the Extensions page.
 use super::ui::*;
 use super::*;
+use crate::orbs::Orb;
 use crate::crx::{self, Info};
 use crate::engine::POP_ID;
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
@@ -610,7 +611,12 @@ impl App {
         let lw = c.text_width(tr("Muat ekstensi"), &self.fonts.semi) + s(62);
         let roomy = w - s(32) - bw - lw > s(290);
         let load = if self.private { 0 } else { s(12) + if roomy { lw } else { s(34) } };
-        self.hero(&c, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), bw + load);
+        let none = match () {
+            _ if !list.is_empty() => "",
+            _ if self.private => tr("Ekstensi tidak berjalan di jendela privat."),
+            _ => tr("Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Gennium."),
+        };
+        self.hero(&c, buf, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), bw + load, Orb::Moons, none);
         self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
         // It has to be here: the puzzle icon only appears on the toolbar once an extension is installed.
         if !self.private {
@@ -622,10 +628,6 @@ impl App {
             }
         }
         let y1 = y0 + s(100);
-        if list.is_empty() {
-            let m = if self.private { "Ekstensi tidak berjalan di jendela privat." } else { "Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Gennium." };
-            self.empty(&c, rect(x, y1, w, s(160)), "\u{EA86}", tr(m));
-        }
         for (at, i) in list.into_iter().enumerate() {
             let r = rect(x, y1 + at as i32 * rh, w, rh - s(10));
             if r.top > area.bottom {

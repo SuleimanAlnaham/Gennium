@@ -558,7 +558,7 @@ fn main() {
             let mut order: Vec<usize> = (0..LEVELS).collect();
             order.sort_by_key(|i| i.abs_diff(first));
             for i in order {
-                let px = scene::render(0, i as f32 / (LEVELS - 1) as f32, 3, w as usize, h as usize);
+                let px = scene::render(0, i as f32 / (LEVELS - 1) as f32, 3, 0.0, w as usize, h as usize);
                 if sky.send(Note::Sky(i, px)).is_err() {
                     return;
                 }
@@ -617,7 +617,7 @@ mod tests {
             (s.page, s.shown, s.choosing) = (page, part, name == "bahasa");
             let heat = 0.15 + 0.85 * part;
             for i in 0..LEVELS {
-                s.sky[i] = Some(Surface::from_pixels(screen, &scene::render(0, heat, 3, W as usize, H as usize), W, H));
+                s.sky[i] = Some(Surface::from_pixels(screen, &scene::render(0, heat, 3, 0.0, W as usize, H as usize), W, H));
             }
             let to_ = Surface::new(screen, W, H);
             s.paint(to_.dc);
