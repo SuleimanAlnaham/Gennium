@@ -3,6 +3,7 @@
 //! WebView2 only starts when a site is opened.
 mod app;
 mod blocker;
+mod carbon;
 mod crx;
 mod engine;
 mod gfx;

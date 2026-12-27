@@ -269,6 +269,23 @@ fn watch_frames(web: &ICoreWebView2, session: &str) {
     devtools(web, session, "Target.setAutoAttach", args, |_| ());
 }
 
+/// Bytes loaded by all pages and downloads since Gennium started.
+static TRAFFIC: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub fn add_traffic(bytes: u64) {
+    TRAFFIC.fetch_add(bytes, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Bytes, and joules used by the processor; Windows does not tell ordinary programs the latter.
+pub fn traffic(_env: Option<&Env>, _soon: bool) -> (u64, f64) {
+    (TRAFFIC.load(std::sync::atomic::Ordering::Relaxed), 0.0)
+}
+
+/// Have the engine tell the size of everything that `session` loads. It must not keep the contents for DevTools.
+fn count_loads(web: &ICoreWebView2, session: &str) {
+    devtools(web, session, "Network.enable", serde_json::json!({ "maxTotalBufferSize": 0, "maxResourceBufferSize": 0 }), |_| ());
+}
+
 /// Name of the function through which a site's background worker hands over its notifications.
 const TELL: &str = "genniumKabar";
 
@@ -497,6 +514,10 @@ pub struct View {
     workers: Cell<bool>,
     /// DevTools sessions of frames from other sites, which live in their own process.
     frames: Shared,
+    /// Those frames are followed; see `follow_frames`.
+    follows: Cell<bool>,
+    /// What this tab loads is counted for the carbon footprint.
+    counts: std::rc::Rc<Cell<bool>>,
     /// Number of the installed quick translation script, so that it can be removed.
     quick: Slot,
     /// The same, for the script that holds back autoplay.
@@ -566,7 +587,7 @@ impl Drop for View {
 impl View {
     pub fn new(ctl: ICoreWebView2Controller, env: &Env, id: u64) -> Res<Self> {
         let web = unsafe { ctl.CoreWebView2()? };
-        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default() };
+        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default() };
         v.hook(env, id)?;
         let _ = v.identity();
         if id != POP_ID && TR_CFG.with(|c| c.borrow().1) {
@@ -1422,13 +1443,43 @@ impl View {
         self.armed.borrow_mut().extend(new.clone());
         if first {
             let _ = self.hear_scripts();
-            if self.workers.get() {
-                self.hear_workers(0); // already listening: this only adds the frames
-            } else {
-                watch_frames(&self.web, "");
-            }
+            self.follow_frames();
         }
         bind_scripts(&self.web, "", &new);
+        self.frames.borrow().iter().for_each(|s| bind_scripts(&self.web, s, &new));
+    }
+
+    /// Count what this tab loads from now on.
+    pub fn count_traffic(&self) {
+        if self.counts.replace(true) {
+            return;
+        }
+        let done = DevToolsProtocolEventReceivedEventHandler::create(Box::new(|_, a| {
+            if let Some(a) = a {
+                let v: serde_json::Value = serde_json::from_str(&unsafe { read(|p| a.ParameterObjectAsJson(p)) }).unwrap_or_default();
+                // As it came over the network: compressed, with headers, and nothing for what was still in the cache.
+                add_traffic(v["encodedDataLength"].as_f64().unwrap_or(0.0).max(0.0) as u64);
+            }
+            Ok(())
+        }));
+        let heard = unsafe { self.web.GetDevToolsProtocolEventReceiver(windows::core::w!("Network.loadingFinished")).and_then(|r| r.add_DevToolsProtocolEventReceived(&done, &mut 0)) };
+        if heard.is_ok() {
+            count_loads(&self.web, "");
+            self.frames.borrow().iter().for_each(|s| count_loads(&self.web, s));
+            self.follow_frames();
+        }
+    }
+
+    /// Keep a list of the frames from other sites, which are reached one by one.
+    fn follow_frames(&self) {
+        if self.follows.replace(true) || self.hear_frames().is_err() {
+            return;
+        }
+        if self.workers.get() {
+            self.hear_workers(0); // already listening: this only adds the frames
+        } else {
+            watch_frames(&self.web, "");
+        }
     }
 
     /// Take over the notifications of the open site's background workers, now and when they start again.
@@ -1437,7 +1488,7 @@ impl View {
             return;
         }
         let mut kinds = vec![serde_json::json!({ "type": "service_worker" })];
-        if !self.armed.borrow().is_empty() {
+        if self.follows.get() {
             kinds.push(serde_json::json!({ "type": "iframe" }));
         }
         let args = serde_json::json!({ "autoAttach": true, "waitForDebuggerOnStart": false, "flatten": true, "filter": kinds });
@@ -1526,8 +1577,15 @@ impl View {
                 })),
                 &mut t,
             )?;
+        }
+        Ok(())
+    }
+
+    fn hear_frames(&self) -> Res<()> {
+        let mut t = 0i64;
+        unsafe {
             // Frames from other sites live in their own process, so they are prepared one by one as they appear.
-            let (names, frames) = (self.armed.clone(), self.frames.clone());
+            let (names, frames, counts) = (self.armed.clone(), self.frames.clone(), self.counts.clone());
             let sub = self.web.GetDevToolsProtocolEventReceiver(windows::core::w!("Target.attachedToTarget"))?;
             sub.add_DevToolsProtocolEventReceived(
                 &DevToolsProtocolEventReceivedEventHandler::create(Box::new(move |w, a| {
@@ -1539,6 +1597,9 @@ impl View {
                             frames.borrow_mut().push(s.into());
                             watch_frames(&w, s);
                             bind_scripts(&w, s, &names.borrow());
+                            if counts.get() {
+                                count_loads(&w, s);
+                            }
                         }
                     }
                     Ok(())

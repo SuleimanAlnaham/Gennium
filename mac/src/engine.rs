@@ -1991,6 +1991,8 @@ impl View {
             fetch_rules(&env, &store, home, which, &name);
         }
     }
+    /// WebKit does not tell how much a page loads; `traffic` reads it from the system instead.
+    pub fn count_traffic(&self) {}
     /// User script managers work through WebKit's own `userScripts`.
     pub fn arm_scripts(&self, _names: &[String]) {}
     /// Notifications of background workers do not exist in programs that embed WebKit.
@@ -2167,37 +2169,111 @@ fn footprint(pid: i32) -> Option<u64> {
     (unsafe { proc_pid_rusage(pid, 2, b.as_mut_ptr() as _) } == 0).then_some(b[2 + 7])
 }
 
-/// Gennium itself, and the processes WebKit started for it.
-pub fn memory_report(env: Option<&Env>) -> Vec<(String, u64)> {
+/// The processes WebKit started for Gennium: number and name.
+fn helpers() -> Vec<(i32, String)> {
     let me = std::process::id() as i32;
-    let mut out = vec![("Aplikasi Gennium (Rust)".to_string(), footprint(me).unwrap_or(0))];
-    if env.is_none() {
-        return out;
-    }
     let mut pids = vec![0i32; 8192];
     // SAFETY: the sizes are those of the buffers.
     unsafe {
         let n = proc_listallpids(pids.as_mut_ptr() as _, pids.len() as i32 * 4).max(0) as usize;
-        for pid in pids.into_iter().take(n).filter(|p| *p > 0 && *p != me) {
-            let mut b = [0u8; 128];
-            let k = proc_name(pid, b.as_mut_ptr() as _, 128).max(0) as usize;
-            let name = String::from_utf8_lossy(&b[..k]);
-            if !name.starts_with("com.apple.WebKit") || responsibility_get_pid_responsible_for_pid(pid) != me {
-                continue;
-            }
-            let kind = match &*name {
-                n if n.contains("WebContent") => "Mesin web: halaman",
-                n if n.contains("GPU") => "Mesin web: grafis (GPU)",
-                n if n.contains("Networking") => "Mesin web: jaringan/audio/penyimpanan",
-                _ => "Mesin web: lainnya",
-            };
-            if let Some(m) = footprint(pid) {
-                out.push((kind.into(), m));
-            }
+        pids.truncate(n);
+        pids.into_iter()
+            .filter(|p| *p > 0 && *p != me)
+            .filter_map(|pid| {
+                let mut b = [0u8; 128];
+                let k = proc_name(pid, b.as_mut_ptr() as _, 128).max(0) as usize;
+                let name = String::from_utf8_lossy(&b[..k]);
+                (name.starts_with("com.apple.WebKit") && responsibility_get_pid_responsible_for_pid(pid) == me).then(|| (pid, name.into_owned()))
+            })
+            .collect()
+    }
+}
+
+/// Gennium itself, and the processes WebKit started for it.
+pub fn memory_report(env: Option<&Env>) -> Vec<(String, u64)> {
+    let mut out = vec![("Aplikasi Gennium (Rust)".to_string(), footprint(std::process::id() as i32).unwrap_or(0))];
+    if env.is_none() {
+        return out;
+    }
+    for (pid, name) in helpers() {
+        let kind = match &*name {
+            n if n.contains("WebContent") => "Mesin web: halaman",
+            n if n.contains("GPU") => "Mesin web: grafis (GPU)",
+            n if n.contains("Networking") => "Mesin web: jaringan/audio/penyimpanan",
+            _ => "Mesin web: lainnya",
+        };
+        if let Some(m) = footprint(pid) {
+            out.push((kind.into(), m));
         }
     }
     out[1..].sort_by_key(|x| std::cmp::Reverse(x.1));
     out
+}
+
+// ---- traffic and electricity ----
+
+/// Electricity a process has used on the processor, in billionths of a joule, as macOS measures it.
+fn energy(pid: i32) -> Option<u64> {
+    // `rusage_info_v6`: an id of 16 bytes, then numbers of which the forty-first is `ri_energy_nj`.
+    let mut b = [0u64; 64];
+    // SAFETY: larger than the structure asked for.
+    (unsafe { proc_pid_rusage(pid, 6, b.as_mut_ptr() as _) } == 0).then_some(b[2 + 40])
+}
+
+/// The connections in a table of `nettop`, each with the bytes it has received and sent. Those inside this Mac are left
+/// out, such as the ones between WebKit and the proxy for encrypted DNS.
+fn connections(table: &str) -> HashMap<String, u64> {
+    table
+        .lines()
+        .filter_map(|l| {
+            let mut p = l.split(',');
+            let (name, got, sent) = (p.next()?, p.next()?, p.next()?);
+            let far = name.split_once("<->")?.1;
+            (!["127.", "::1.", "localhost"].iter().any(|h| far.starts_with(h))).then(|| Some((name.to_string(), got.parse::<u64>().ok()? + sent.parse::<u64>().ok()?)))?
+        })
+        .collect()
+}
+
+/// Bytes that Gennium and WebKit moved over the network, and joules their processes used, since Gennium started.
+/// Only `nettop` of macOS sees all connections of WebKit, so it is asked for one short look now and then, on another
+/// thread: often while pages load (`soon`), hardly ever while nothing moves. What it sees counts at the next call.
+pub fn traffic(env: Option<&Env>, soon: bool) -> (u64, f64) {
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+    static BYTES: AtomicU64 = AtomicU64::new(0);
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    /// Seconds until the next look.
+    static PAUSE: AtomicU64 = AtomicU64::new(0);
+    static OPEN: std::sync::Mutex<Option<HashMap<String, u64>>> = std::sync::Mutex::new(None);
+    #[derive(Default)]
+    struct Count { used: HashMap<i32, u64>, nano: u64, looked: Option<std::time::Instant> }
+    thread_local!(static COUNT: RefCell<Count> = RefCell::default());
+    let mut pids = vec![(std::process::id() as i32, String::new())];
+    if env.is_some() {
+        pids.extend(helpers());
+    }
+    COUNT.with_borrow_mut(|c| {
+        let used: HashMap<i32, u64> = pids.iter().filter_map(|p| Some((p.0, energy(p.0)?))).collect();
+        c.nano += used.iter().map(|(p, e)| e.saturating_sub(c.used.get(p).copied().unwrap_or(0))).sum::<u64>();
+        c.used = used;
+        let due = soon || c.looked.is_none_or(|t| t.elapsed().as_secs() >= PAUSE.load(Relaxed));
+        if env.is_some() && due && !BUSY.swap(true, Relaxed) {
+            c.looked = Some(std::time::Instant::now());
+            let who: Vec<String> = pids.iter().filter(|p| p.1.is_empty() || p.1.contains("Networking")).flat_map(|p| ["-p".into(), p.0.to_string()]).collect();
+            std::thread::spawn(move || {
+                let r = std::process::Command::new("/usr/bin/nettop").args(["-n", "-x", "-L", "1", "-s", "1", "-J", "bytes_in,bytes_out"]).args(who).stdin(std::process::Stdio::null()).output();
+                if let (Ok(r), Ok(mut open)) = (r, OPEN.lock()) {
+                    let now = connections(&String::from_utf8_lossy(&r.stdout));
+                    let old = open.get_or_insert_default();
+                    let new: u64 = now.iter().map(|(k, b)| b.saturating_sub(old.get(k).copied().unwrap_or(0))).sum();
+                    BYTES.fetch_add(new, Relaxed);
+                    PAUSE.store(if new > 20_000 { 8 } else { (PAUSE.load(Relaxed) * 2).clamp(8, 60) }, Relaxed);
+                    *old = now;
+                }
+                BUSY.store(false, Relaxed);
+            });
+        }
+        (BYTES.load(Relaxed), c.nano as f64 / 1e9)
+    })
 }
 
 #[cfg(test)]
@@ -2208,6 +2284,18 @@ mod tests {
     fn memori_sendiri() {
         let m = footprint(std::process::id() as i32).unwrap();
         assert!(m > 1 << 20 && m < 4 << 30, "{m}");
+    }
+
+    #[test]
+    fn lalu_lintas_dan_listrik() {
+        let c = connections(
+            ",bytes_in,bytes_out,\ncom.apple.WebKi.1038,2698624,528825,\ntcp4 192.168.1.7:52806<->148.222.164.59:443,1039026,26261,\n\
+             quic6 2404:c0::7.52059<->2607:f8b0::54.443,226759,12258,\ntcp4 127.0.0.1:60001<->127.0.0.1:8953,900,900,\ntcp6 ::1.60002<->::1.8953,900,900,\nrusak<->x,,\n",
+        );
+        assert!(c.len() == 2 && c.values().sum::<u64>() == 1_039_026 + 26_261 + 226_759 + 12_258, "{c:?}");
+        // Without web engine nobody is asked about connections, but the processor has worked for this test.
+        let (bytes, joules) = traffic(None, true);
+        assert!(bytes == 0 && joules > 0.0 && joules < 10_000.0, "{bytes} {joules}");
     }
 
     #[test]

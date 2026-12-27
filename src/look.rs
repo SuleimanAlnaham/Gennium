@@ -52,6 +52,10 @@ pub fn ink(theme: usize) -> u32 {
     if theme == 0 { INK } else { 0xffffff }
 }
 
+/// The icon for the carbon footprint. No icon font of Windows has a leaf, so this number is free there and Gennium draws
+/// it; macOS has a symbol for it.
+pub const LEAF: &str = "\u{EFFF}";
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -564,3 +564,10 @@ Berbayar, ada masa coba gratis|Paid, with a free trial|De pago, con prueba gratu
 Badai|Storm|Tormenta|风暴|عاصفة|Giông bão|Буря
 Semesta|Universe|Universo|宇宙|الكون|Vũ trụ|Вселенная
 Batik Langit|Sky Batik|Batik del cielo|天空蜡染|باتيك السماء|Batik bầu trời|Небесный батик
+Jejak karbon|Carbon footprint|Huella de carbono|碳足迹|البصمة الكربونية|Dấu chân carbon|Углеродный след
+{} CO₂e hari ini, dari {} data|{} CO₂e today, from {} of data|{} de CO₂e hoy, por {} de datos|今天 {} CO₂e，来自 {} 数据|‎{} CO₂e اليوم، من {} من البيانات|{} CO₂e hôm nay, từ {} dữ liệu|{} CO₂e сегодня, данных: {}
+{} CO₂e dalam 30 hari terakhir|{} CO₂e in the last 30 days|{} de CO₂e en los últimos 30 días|最近 30 天 {} CO₂e|‎{} CO₂e في آخر 30 يومًا|{} CO₂e trong 30 ngày qua|{} CO₂e за последние 30 дней
+Listrik prosesor hari ini {}|Processor electricity today: {}|Electricidad del procesador hoy: {}|今天处理器用电 {}|كهرباء المعالج اليوم: {}|Điện của bộ xử lý hôm nay: {}|Энергия процессора сегодня: {}
+Cara menghitung|How it is calculated|Cómo se calcula|计算方法|طريقة الحساب|Cách tính|Как это считается
+Perkiraan: {} g CO₂e tiap GB data, untuk pusat data, jaringan, dan perangkat|Estimate: {} g CO₂e per GB of data, for data centers, networks, and devices|Estimación: {} g de CO₂e por GB de datos, para centros de datos, redes y dispositivos|估算：每 GB 数据 {} g CO₂e，包括数据中心、网络和设备|تقدير: {} g CO₂e لكل GB من البيانات، لمراكز البيانات والشبكات والأجهزة|Ước tính: {} g CO₂e mỗi GB dữ liệu, cho trung tâm dữ liệu, mạng và thiết bị|Оценка: {} г CO₂e на ГБ данных для дата-центров, сетей и устройств
+Metode|Method|Método|方法|الطريقة|Phương pháp|Метод

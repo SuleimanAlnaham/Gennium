@@ -102,10 +102,10 @@ pub(super) const ENGINE: u8 = 5;
 const TOGGLE: u8 = 6;
 pub(super) const BUTTON: u8 = 7;
 /// Toolbar buttons that can be hidden: icon and name. `Settings::tools` depends on this order, so do not change it.
-pub(super) const TOOLS: [(&str, &str); 12] = [
+pub(super) const TOOLS: [(&str, &str); 13] = [
     ("\u{E72A}", "Maju"), ("\u{E72C}", "Muat ulang"), ("\u{E80F}", "Home page"), ("\u{F2B7}", "Terjemahkan halaman"), ("\u{E734}", "Simpan bookmark"),
     ("\u{ECAD}", "Pemakaian memori"), ("\u{EA86}", "Ekstensi"), ("\u{E81C}", "Riwayat"), ("\u{E8A4}", "Halaman bookmark"), ("\u{E896}", "Unduhan"),
-    ("\u{E71B}", "Salin alamat"), ("\u{E714}", "Unduh media"),
+    ("\u{E71B}", "Salin alamat"), ("\u{E714}", "Unduh media"), (look::LEAF, "Jejak karbon"),
 ];
 /// Parts of the start page that can be hidden. `Settings::home` depends on this order, so do not change it.
 const HOMES: [(&str, &str); 5] = [("\u{E823}", "Jam"), ("\u{E916}", "Format 12 jam"), ("\u{E77B}", "Sapaan dan tanggal"), ("\u{E734}", "Bookmark"), ("\u{E700}", "Tombol di bawah")];
@@ -126,6 +126,8 @@ pub(super) const MARKS: usize = 8;
 const LOADS: usize = 9;
 /// Shown unless its bit is set, so that it also appears for people who chose their buttons earlier.
 const MEDIA: usize = 11;
+/// The same.
+pub(super) const CARBON: usize = 12;
 /// Special number for restoring the default choices.
 pub(super) const LINK: usize = 10;
 pub(super) const TOOL_RESET: u8 = 99;
@@ -361,7 +363,7 @@ impl App {
 
     /// Whether this toolbar button was chosen to be visible.
     pub(super) fn tool(&self, i: usize) -> bool {
-        (self.set.tools & 1 << i != 0) != (i == MEDIA)
+        (self.set.tools & 1 << i != 0) != matches!(i, MEDIA | CARBON)
     }
     /// Whether this part of the start page was chosen to be visible.
     fn part(&self, i: usize) -> bool {
@@ -371,8 +373,7 @@ impl App {
     fn extra_tools(&self, w: i32) -> Vec<usize> {
         let mut v: Vec<usize> = [LINK, HISTORY, MARKS, LOADS].into_iter().filter(|i| self.tool(*i)).collect();
         if w < self.s(760) {
-            let meter = if self.tool(METER) { self.s(108) } else { 0 };
-            let free = w - self.omni_x() - self.s(44 + 10 + 200) - meter - self.dl_pill_w(w) - self.ext_w();
+            let free = w - self.omni_x() - self.s(44 + 10 + 200) - self.meters_w(w) - self.dl_pill_w(w) - self.ext_w();
             let n = (free.max(0) / self.s(37)) as usize;
             v.drain(..v.len().saturating_sub(n)); // the last ones are used the most
         }
@@ -383,9 +384,17 @@ impl App {
         let left = [FORWARD, RELOAD, HOME].into_iter().filter(|i| self.tool(*i)).count() as i32;
         self.s(55 + 37 * (left + self.set.side_tabs as i32)) + if self.set.side_tabs { self.lead() } else { 0 }
     }
-    /// Width of the toolbar's right end: menu, additional buttons, and memory meter.
+    /// The carbon footprint gives way in a narrow window.
+    fn carbon_shown(&self, w: i32) -> bool {
+        self.tool(CARBON) && w >= self.s(820)
+    }
+    /// Width of the memory meter and the carbon footprint.
+    fn meters_w(&self, w: i32) -> i32 {
+        self.s(if self.tool(METER) { 108 } else { 0 } + if self.carbon_shown(w) { 120 } else { 0 })
+    }
+    /// Width of the toolbar's right end: menu, additional buttons, memory meter, and carbon footprint.
     fn tail_w(&self, w: i32) -> i32 {
-        self.s(44) + self.extra_tools(w).len() as i32 * self.s(37) + if self.tool(METER) { self.s(108) } else { 0 }
+        self.s(44) + self.extra_tools(w).len() as i32 * self.s(37) + self.meters_w(w)
     }
     /// Whether the address bar shows the media button.
     fn has_media(&self) -> bool {
@@ -430,6 +439,19 @@ impl App {
         };
         c.text(&label, &rect(m.left + s(32), m.top, s(64), s(32)), &self.fonts.small, k.text, LEFT);
         self.hits.push((m, Hit::Meter));
+    }
+
+    /// Grams of CO2 for what was loaded today.
+    fn paint_carbon(&mut self, c: &Canvas, m: RECT) {
+        let (k, g) = (self.col(), self.glow(Hit::Carbon));
+        if g > 0.0 {
+            c.round(&m, self.s(16), ((g * 255.0) as u32) << 24 | k.hover);
+        }
+        let green = if self.dark { 0x3cc98a } else { lerp(0x3cc98a, 0, 0.45) };
+        c.text(look::LEAF, &rect(m.left + self.s(7), m.top + self.s(6), self.s(20), self.s(20)), &self.fonts.icon, green, CENTER);
+        let label = format!("{} CO₂", carbon::weight(self.carbon.today().0));
+        c.text(&label, &rect(m.left + self.s(32), m.top, self.s(78), self.s(32)), &self.fonts.small, k.text, LEFT);
+        self.hits.push((m, Hit::Carbon));
     }
 
     pub(super) fn button(&mut self, c: &Canvas, r: RECT, glyph: &str, h: Hit, enabled: bool, color: Option<u32>) {
@@ -955,6 +977,9 @@ impl App {
         }
         if self.tool(METER) {
             self.paint_meter(&c, rect(w - tail, y + s(1), s(98), s(32)));
+        }
+        if self.carbon_shown(w) {
+            self.paint_carbon(&c, rect(w - tail + self.meters_w(w) - s(120), y + s(1), s(112), s(32)));
         }
         for (n, i) in self.extra_tools(w).into_iter().rev().enumerate() {
             self.button(&c, rect(w - s(44) - s(37) * (n as i32 + 1), y, s(34), s(34)), if i == LINK && self.copied { "\u{E73E}" } else { TOOLS[i].0 }, Hit::Tool(i as u8), true, None);
@@ -1706,6 +1731,8 @@ impl App {
                 }
                 let sel = LIMITS.iter().position(|v| *v == self.set.mem_limit).unwrap_or(2);
                 self.set_pick(c, f, "Batas memori", "Lewat batas, tab lain langsung ditidurkan", &["Mati", "500 MB", "800 MB", "1.5 GB"], sel, LIMIT);
+                let about = trf("Perkiraan: {} g CO₂e tiap GB data, untuk pusat data, jaringan, dan perangkat", &[&format!("{:.0}", carbon::PER_GB)]);
+                self.set_button(c, f, "Jejak karbon", &about, "Metode", 20, false);
                 // WebKit decides both by itself.
                 if cfg!(windows) {
                     self.set_toggle(c, f, "Kurangi penulisan ke SSD", "Cache web hanya di memori. Halaman yang pernah dibuka bisa dimuat lebih lama", 6);
@@ -2294,6 +2321,7 @@ impl App {
                 }
                 14 => self.modals.push(Modal::DownloadDir),
                 10 => self.modals.push(Modal::ExportMarks),
+                20 => self.open_new(carbon::METHOD),
                 18 => self.walls_all = !self.walls_all,
                 19 => self.modals.push(Modal::PickImage),
                 17 => {
@@ -2528,6 +2556,18 @@ impl App {
                         item("\u{E713}", "Atur batas memori", "", Some(Ev::Section(SPEED))),
                     ];
                     self.open_menu(v, 280, 2, Some(Hit::Meter));
+                }
+                Modal::Carbon => {
+                    let (g, bytes, joules) = self.carbon.today();
+                    let mut v = vec![
+                        item("", &trf("{} CO₂e hari ini, dari {} data", &[&carbon::weight(g), &super::dl::size(bytes as f64)]), "", None),
+                        item("", &trf("{} CO₂e dalam 30 hari terakhir", &[&carbon::weight(self.carbon.month())]), "", None),
+                    ];
+                    if joules > 0.0 {
+                        v.push(item("", &trf("Listrik prosesor hari ini {}", &[&carbon::power(joules)]), "", None));
+                    }
+                    v.extend([sep(), item("\u{E946}", "Cara menghitung", "", Some(Ev::Section(SPEED)))]);
+                    self.open_menu(v, 320, 21, Some(Hit::Carbon));
                 }
                 Modal::PageMenu(id, m) => {
                     let v = self.page_menu(id, m.ask, m.items, m.at, &m.link, &m.text);
@@ -3362,11 +3402,11 @@ impl App {
         };
         if let Some(ev) = tool {
             self.handle(ev);
-            let (set, home) = (self.set.tools, self.set.home);
+            let (on, home): (Vec<bool>, _) = ((0..TOOLS.len()).map(|i| self.tool(i)).collect(), self.set.home);
             if let Some(Kind::Menu(v)) = self.pop.as_mut().map(|p| &mut p.kind) {
                 for i in v {
                     match i.ev {
-                        Some(Ev::Tool(t @ 0..TOOL_RESET)) => i.on = set & 1 << t != 0,
+                        Some(Ev::Tool(t @ 0..TOOL_RESET)) => i.on = on[t as usize],
                         Some(Ev::HomePart(t @ 0..TOOL_RESET)) => i.on = home & 1 << t != 0,
                         _ => {}
                     }

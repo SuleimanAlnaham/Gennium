@@ -122,6 +122,9 @@ impl Dl {
         if r.got != self.got || self.marks.is_empty() {
             self.marks.push_back((now, r.got));
         }
+        // On macOS the connections themselves are counted.
+        #[cfg(windows)]
+        engine::add_traffic((r.got - self.got).max(0) as u64);
         self.got = r.got;
         self.total = r.total;
         while self.marks.len() > 2 && now.duration_since(self.marks[0].0) > Duration::from_secs(3) {

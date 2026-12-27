@@ -730,7 +730,7 @@ const MORE: [(char, &str, &str); 5] = [
     ('\u{EA3B}', "circle.fill", ""), ('\u{EA86}', "puzzlepiece.extension", ""), ('\u{EA8F}', "bell", ""),
     ('\u{EC4A}', "gauge.with.dots.needle.67percent", "speedometer"), ('\u{ECAD}', "flame", ""),
 ];
-const LAST: [(char, &str, &str); 1] = [('\u{F2B7}', "translate", "character.bubble")];
+const LAST: [(char, &str, &str); 2] = [('\u{EFFF}', "leaf", ""), ('\u{F2B7}', "translate", "character.bubble")];
 
 /// Symbol of macOS for an icon number of Windows.
 fn named(g: char) -> Option<Retained<NSImage>> {
@@ -782,6 +782,7 @@ fn mask(g: char, px: f64) -> Option<CFRetained<CGImage>> {
 
 #[cfg(test)]
 #[path = "../../src/mark.rs"]
+#[allow(dead_code)] // the leaf is a symbol of macOS here
 mod mark;
 
 #[cfg(test)]

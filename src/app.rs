@@ -3,6 +3,7 @@
 //! The important rule: every event enters a queue and is handled one at a time in `drain`. Menus and dialogs (which
 //! run their own message loop) run as a `Modal` after the borrow of `APP` is released, so it is never borrowed
 //! twice.
+use crate::carbon;
 use crate::engine::{self, Env, View};
 use crate::gfx::*;
 use crate::google::Account;
@@ -353,6 +354,7 @@ pub enum Modal {
     AskExtRestart(String),
     AskExtGone(String),
     Meter,
+    Carbon,
     PickImage,
     LoadCrx,
     LoadFolder,
@@ -378,7 +380,7 @@ pub const SEEK_ID: i32 = 2;
 enum Hit {
     Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Tool(u8),
     Mark(usize), Folder(usize), MoreMarks(usize), Wall, Row(usize), RowDel(usize), ClearHistory, AddMark, Seek, SeekClear, Bar,
-    Close, Max, Min, Meter, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
+    Close, Max, Min, Meter, Carbon, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
     Downloads, PickDns, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8), Login, Logout,
 }
 
@@ -663,6 +665,9 @@ pub struct App {
     own_thumb: Option<(String, Surface)>,
     /// Memory before dousing, MB saved (once measured), and start time.
     doused: Option<(u64, Option<u64>, Instant)>,
+    /// What was loaded per day, for the carbon footprint.
+    carbon: carbon::Log,
+    carbon_saved: Instant,
     /// How strongly the planet of the first wallpaper glows, 0 to 4.
     glow_at: i32,
     /// The bar is shown temporarily in full screen because the cursor touched the top edge.
@@ -781,6 +786,7 @@ impl App {
                 .map(|(t, u)| Bookmark { url: u.into(), title: t.into(), ..Default::default() })
                 .to_vec()
         });
+        let days = if private { vec![] } else { load(&dir, "karbon.json").unwrap_or_default() };
         let tog = ui::toggles(&set).map(|b| b as u8 as f32);
         let size = scaled(dpi as i32, set.scale);
         let (ext_tx, ext_rx) = std::sync::mpsc::channel();
@@ -870,6 +876,8 @@ impl App {
             thumbs: vec![],
             own_thumb: None,
             doused: None,
+            carbon: carbon::Log::new(days),
+            carbon_saved: Instant::now(),
             glow_at: 0,
             peek: false,
             timers: (false, false),
@@ -1606,7 +1614,9 @@ impl App {
             self.modals.push(Modal::ConfirmQuit);
         } else {
             self.dl_guard(None);
+            self.count_carbon(false);
             self.save_all();
+            self.save_carbon();
             self.modals.push(Modal::Destroy);
         }
     }
@@ -1666,6 +1676,26 @@ impl App {
         let mut old: Vec<Option<Tab>> = self.tabs.drain(..).map(Some).collect();
         self.tabs = order.into_iter().map(|i| old[i].take().unwrap()).collect();
         self.active = self.index(aid).unwrap_or(0);
+    }
+
+    /// Bytes loaded since the last time join those of today. `true` when the toolbar shows another number.
+    fn count_carbon(&mut self, soon: bool) -> bool {
+        if !self.tool(ui::CARBON) {
+            return false;
+        }
+        let t = unsafe { GetLocalTime() };
+        let changed = self.carbon.add(carbon::day_number(t.wYear as i32, t.wMonth as i32, t.wDay as i32), engine::traffic(self.env.as_ref(), soon));
+        if self.carbon.dirty && self.carbon_saved.elapsed() > Duration::from_secs(60) {
+            self.save_carbon();
+        }
+        changed
+    }
+
+    fn save_carbon(&mut self) {
+        if self.carbon.dirty && !self.private {
+            self.carbon.dirty = !Self::store(&self.dir, &mut self.save_warned, &mut self.modals, "karbon.json", &self.carbon.days);
+        }
+        self.carbon_saved = Instant::now();
     }
 
     fn save_all(&mut self) {
@@ -1862,6 +1892,7 @@ impl App {
             }
             Ev::Loaded(engine::POP_ID, ..) => self.ext_loaded(),
             Ev::Loaded(id, ok, code) => {
+                self.count_carbon(true);
                 if let Some(i) = self.index(id) {
                     self.tabs[i].loading = false;
                     self.tabs[i].zoom_due = false;
@@ -2282,7 +2313,10 @@ impl App {
                 }
                 paint = false;
             }
-            Ev::Save => self.save_all(),
+            Ev::Save => {
+                self.save_all();
+                self.save_carbon();
+            }
             Ev::Tick => {
                 self.ask_update();
                 self.refresh_exts();
@@ -2526,6 +2560,9 @@ impl App {
             Ev::MediaTo(item, cookie, keep, dir) => self.dl_media(item, cookie, keep, Some(dir)),
             Ev::Tool(i) => {
                 self.set.tools = if i == ui::TOOL_RESET { store::TOOLS_DEFAULT } else { self.set.tools ^ 1 << i };
+                if self.tool(ui::CARBON) {
+                    self.tabs.iter().filter_map(|t| t.view.as_ref()).for_each(|v| v.count_traffic());
+                }
                 self.save_settings();
             }
             Ev::HomePart(i) => {
@@ -2815,6 +2852,9 @@ impl App {
                     self.sync_exts();
                 }
                 self.arm_scripts();
+                if self.tool(ui::CARBON) {
+                    self.tabs.iter().filter_map(|t| t.view.as_ref()).for_each(|v| v.count_traffic());
+                }
                 let fresh = self.blocker.take().and_then(|b| b.join().ok()).flatten() == Some(true);
                 let t = &mut self.tabs[i];
                 if let Some(v) = &t.view {
@@ -3035,6 +3075,7 @@ impl App {
             self.mem = engine::memory_report(self.env.as_ref());
             changed |= before != self.mem_total();
         }
+        changed |= self.count_carbon(false);
         // The glow only changes on a clear shift, so that the wallpaper is not repainted back and forth.
         let level = self.heat() * 4.0;
         if (level - self.glow_at as f32).abs() > 0.65 {
@@ -3658,7 +3699,7 @@ impl App {
             },
             (2, Some(Hit::Row(i) | Hit::RowDel(i))) => self.modals.push(Modal::RowMenu(i)),
             (2, Some(Hit::Ext(i, ext::OPEN))) => self.modals.push(Modal::ExtOne(i)),
-            (2, Some(Hit::Side | Hit::Back | Hit::Forward | Hit::Reload | Hit::Home | Hit::Star | Hit::Translate | Hit::Media | Hit::Menu | Hit::Meter | Hit::Tool(_) | Hit::Ext(0, ext::PUZZLE))) => self.modals.push(Modal::ToolMenu),
+            (2, Some(Hit::Side | Hit::Back | Hit::Forward | Hit::Reload | Hit::Home | Hit::Star | Hit::Translate | Hit::Media | Hit::Menu | Hit::Meter | Hit::Carbon | Hit::Tool(_) | Hit::Ext(0, ext::PUZZLE))) => self.modals.push(Modal::ToolMenu),
             (2, None) if (self.tool_y()..self.base_h()).contains(&y) && !self.bar_hidden() => self.modals.push(Modal::ToolMenu),
             (2, None) if y >= self.content.top && self.cur().page == Page::Home => self.modals.push(Modal::HomeMenu),
             _ => {}
@@ -3724,6 +3765,7 @@ impl App {
                 let _ = ShowWindow(self.hwnd, how);
             },
             Hit::Meter => self.modals.push(Modal::Meter),
+            Hit::Carbon => self.modals.push(Modal::Carbon),
             Hit::Burn => self.command(Cmd::Burn),
             Hit::Shield => self.handle(Ev::Section(ui::PRIVACY)),
             Hit::Nav(i) => {

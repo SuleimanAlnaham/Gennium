@@ -7,6 +7,8 @@ mod app;
 #[allow(dead_code)] // some of it only has a use on Windows
 mod blocker;
 mod bundle;
+#[path = "../../src/carbon.rs"]
+mod carbon;
 #[path = "../../src/crx.rs"]
 mod crx;
 mod dialogs;

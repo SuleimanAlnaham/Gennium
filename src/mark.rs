@@ -69,3 +69,20 @@ pub fn comet() -> [Vec<Point>; 4] {
     let tail = |a, b| stick(a, b, T);
     [tail((0.52, 0.50), (0.96, 0.06)), tail((0.33, 0.40), (0.62, 0.11)), tail((0.62, 0.69), (0.91, 0.40)), band((0.29, 0.72), (0.20, 0.20), T, 0.0, 360.0)]
 }
+
+/// A leaf, on a grid of 1 x 1: both edges and the vein, as lines.
+pub fn leaf() -> Vec<Vec<Point>> {
+    const T: f32 = 0.088;
+    const STEPS: usize = 9;
+    let (foot, tip) = ((0.25, 0.75), (0.91, 0.09));
+    let mut p = vec![stick((0.08, 0.92), (0.60, 0.40), T)];
+    for bend in [(0.02, 0.10), (0.90, 0.98)] {
+        let at = |i: usize| {
+            let t = i as f32 / STEPS as f32;
+            let mix = |a: f32, b: f32, c: f32| a * (1.0 - t) * (1.0 - t) + 2.0 * b * t * (1.0 - t) + c * t * t;
+            (mix(foot.0, bend.0, tip.0), mix(foot.1, bend.1, tip.1))
+        };
+        p.extend((0..STEPS).map(|i| stick(at(i), at(i + 1), T)));
+    }
+    p
+}

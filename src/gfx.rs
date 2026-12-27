@@ -387,6 +387,12 @@ impl Canvas {
         self.plain(&mark::comet(), &|p| PointF { X: x + p.0 * k, Y: y + p.1 * k }, 0xff00_0000 | rgb);
     }
 
+    fn leaf(&self, r: &RECT, px: i32, rgb: u32) {
+        let k = px as f32;
+        let (x, y) = ((r.left + r.right) as f32 / 2.0 - k / 2.0, (r.top + r.bottom) as f32 / 2.0 - k / 2.0);
+        self.plain(&mark::leaf(), &|p| PointF { X: x + p.0 * k, Y: y + p.1 * k }, 0xff00_0000 | rgb);
+    }
+
     /// Whether what is painted here so far is dark.
     fn dark_at(&self, x: i32, y: i32) -> bool {
         // 0x00BBGGRR; all bits set outside the surface.
@@ -501,6 +507,9 @@ impl Canvas {
     pub fn text(&self, s: &str, r: &RECT, font: &Font, rgb: u32, align: DRAW_TEXT_FORMAT) {
         if s == "\u{ECAD}" {
             return self.comet(&self.at(r), self.text_width(s, font), rgb);
+        }
+        if s == "\u{EFFF}" {
+            return self.leaf(&self.at(r), self.text_width("\u{ECAD}", font), rgb);
         }
         let s = if self.flip == 0 { s } else { turned(s) };
         let marked = if reading(s) != DT_LEFT { crate::lang::hold_units(s) } else { String::new() };
