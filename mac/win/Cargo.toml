@@ -3,7 +3,7 @@ name = "gennium-win"
 version = "0.1.0"
 edition = "2021"
 description = "The part of the Win32 API that Gennium uses, on top of AppKit"
-license = "MIT"
+license = "Apache-2.0"
 
 [lib]
 name = "windows"

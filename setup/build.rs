@@ -9,7 +9,7 @@ fn main() {
     res.set("ProductName", "Gennium");
     res.set("FileDescription", "Gennium Setup");
     res.set("CompanyName", "Gennium");
-    res.set("LegalCopyright", "Copyright (C) 2026. MIT License.");
+    res.set("LegalCopyright", "Copyright (C) 2026. Apache License 2.0.");
     res.set("OriginalFilename", "Gennium-Setup.exe");
     // Without this manifest Windows assumes that "setup" needs admin rights; Gennium installs per user. The
     // supportedOS list also strengthens the file's identity, so that it is less easily misjudged.

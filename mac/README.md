@@ -78,4 +78,4 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 
 ## License
 
-[MIT](../LICENSE), like Gennium. Parts by others are listed in [THIRD-PARTY.md](../THIRD-PARTY.md).
+[Apache License 2.0](../LICENSE). Parts by others are listed in [THIRD-PARTY.md](../THIRD-PARTY.md).

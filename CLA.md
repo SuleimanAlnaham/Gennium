@@ -2,13 +2,13 @@
 
 Version 1.0
 
-This agreement is for people who contribute to Gennium. It does not change the license for people who use or copy the source code: that is the [MIT license](LICENSE).
+This agreement is for people who contribute to Gennium. It does not change the license for people who use or copy the source code: that is the [Apache License 2.0](LICENSE).
 
 "Gennium" means this project. "The maintainer" means the owner of the project. "You" means the person, or the company, that agrees to this document. A "contribution" is any code, text, translation, image, or other work that you submit to Gennium, for example in a pull request.
 
 1. **You keep your copyright.** This agreement gives permissions. It does not transfer ownership, and you may use your contribution anywhere else.
 
-2. **Copyright license.** You give the maintainer, and everyone who receives Gennium from the maintainer, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, copy, change, publish, sublicense, and distribute your contribution and works based on it. The maintainer may do this under the MIT license or under other license terms, including in later versions of Gennium.
+2. **Copyright license.** You give the maintainer, and everyone who receives Gennium from the maintainer, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, copy, change, publish, sublicense, and distribute your contribution and works based on it. The maintainer may do this under the Apache License 2.0 or under other license terms, including in later versions of Gennium.
 
 3. **Patent license.** You give the maintainer, and everyone who receives Gennium from the maintainer, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to make, use, sell, offer for sale, import, and otherwise transfer your contribution. It covers only the patent claims you can license that your contribution infringes, alone or together with the version of Gennium you submitted it to.
 

@@ -23,6 +23,8 @@ New-Item -ItemType Directory -Force "$portable\data" | Out-Null
 Copy-Item dist\Gennium.exe $portable
 Copy-Item assets\portable.txt "$portable\data\README.txt"
 Copy-Item LICENSE "$portable\LICENSE.txt"
+Copy-Item NOTICE "$portable\NOTICE.txt"
+Copy-Item THIRD-PARTY.md "$portable\THIRD-PARTY.txt"
 # The source code goes along: only files that Git tracks, so nothing private such as google.json can slip in.
 # In a copy without Git (an unpacked source folder) every file came from such a list, except what is built here.
 if (Test-Path .git) {

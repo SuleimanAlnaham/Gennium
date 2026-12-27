@@ -1,6 +1,6 @@
 # Contributing to Gennium
 
-Thanks for wanting to help. Bug fixes, features, translations, and documentation are all welcome. Gennium is licensed under the [MIT license](LICENSE). Contributors also agree to the [Contributor License Agreement](CLA.md) (CLA).
+Thanks for wanting to help. Bug fixes, features, translations, and documentation are all welcome. Gennium is licensed under the [Apache License 2.0](LICENSE). Contributors also agree to the [Contributor License Agreement](CLA.md) (CLA).
 
 ## Before you start
 

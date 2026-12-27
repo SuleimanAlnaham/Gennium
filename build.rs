@@ -7,7 +7,7 @@ fn main() {
     res.set("ProductName", "Gennium");
     res.set("FileDescription", "Gennium Browser");
     res.set("CompanyName", "Gennium");
-    res.set("LegalCopyright", "Copyright (C) 2026. MIT License.");
+    res.set("LegalCopyright", "Copyright (C) 2026. Apache License 2.0.");
     res.set("OriginalFilename", "Gennium.exe");
     // Application manifest: asInvoker (no admin prompt) plus the list of supported Windows versions. dpiAware is
     // not set here; DPI is still handled in code (main.rs) so that scaling behavior does not change.
@@ -17,7 +17,7 @@ fn main() {
 
 const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Gennium" version="1.0.0.0" processorArchitecture="*"/>
+  <assemblyIdentity type="win32" name="Gennium" version="1.1.0.0" processorArchitecture="*"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
     <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
   </requestedPrivileges></security></trustInfo>

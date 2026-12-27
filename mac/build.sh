@@ -36,7 +36,7 @@ fi
 sed "s/@VERSION@/$version/g" Info.plist > "$app/Contents/Info.plist"
 mkdir -p "$app/Contents/Resources/ekstensi"
 cp ekstensi/*.crx "$app/Contents/Resources/ekstensi/"
-cp ../LICENSE ../THIRD-PARTY.md "$app/Contents/Resources/"
+cp ../LICENSE ../NOTICE ../THIRD-PARTY.md "$app/Contents/Resources/"
 
 # The icon, in the sizes macOS asks for.
 set="$CARGO_TARGET_DIR/Gennium.iconset"

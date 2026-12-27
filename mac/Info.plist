@@ -20,7 +20,7 @@
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 	<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-	<key>NSHumanReadableCopyright</key><string>Copyright (C) 2026. MIT License.</string>
+	<key>NSHumanReadableCopyright</key><string>Copyright (C) 2026. Apache License 2.0.</string>
 	<!-- Websites may still use plain HTTP; the address box marks them. -->
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
