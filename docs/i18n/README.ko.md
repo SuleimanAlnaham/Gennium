@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: Rust로 작성된 가볍고 안전한 웹 브라우저." width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>Rust로 작성된 가볍고 안전한 웹 브라우저.</b><br>
+나만의 하늘과, 웹 탐색의 탄소 발자국을 보여 주는 계기를 갖추었습니다.</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>다운로드</b></a> ·
+  <a href="#demo"><b>데모</b></a> ·
+  <a href="#faq"><b>자주 묻는 질문</b></a> ·
+  <a href="#privacy"><b>개인정보 보호</b></a> ·
+  <a href="#development"><b>개발</b></a>
+</p>
+
+Gennium은 매일 쓰는 무료 오픈 소스 브라우저입니다. 빠르게 열리고, 첫 페이지부터 광고를 차단하며, 웹 탐색에 드는 비용을 도구 모음에 보여 줍니다. 컴퓨터의 메모리와 불러온 데이터의 CO₂입니다. 계정이 필요 없으며, Gennium은 사용자가 무엇을 하는지 보고하지 않습니다.
+
+- **가볍습니다.** 프로그램 자체는 약 4 MB입니다. 쓰지 않는 탭은 잠들고, Gennium이 쓸 수 있는 메모리는 직접 정합니다.
+- **안전합니다.** 광고와 추적기를 처음부터 차단하고, DNS를 암호화할 수 있으며, 어떤 서버도 사용자의 활동을 알지 못합니다.
+- **발자국을 압니다.** 메모리 계기 옆에서 오늘의 데이터가 몇 그램의 CO₂에 해당하는지 볼 수 있습니다.
+- **원할 때는 비공개로.** 유성 탭은 5~60분 뒤 스스로 닫히며 방문 기록과 쿠키도 함께 사라집니다.
+- **갖출 것은 다 있습니다.** 읽기 모드, 번역기, 작은 창 동영상, 일시 중지와 이어받기가 되는 다운로드, 프로필, Chrome Web Store 확장 프로그램.
+- **23개 언어 지원**, 오른쪽에서 왼쪽으로 쓰는 언어도 포함합니다.
+
+**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+macOS와 Windows용이 준비되어 있습니다. 다른 시스템도 뒤따를 예정입니다.
+
+<a id="demo"></a>
+
+## 데모
+
+### 1 · 시작 페이지
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS. 시각에 따라 달라지는 하늘 아래 시계, 검색창, 북마크가 있습니다."></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows. 같은 페이지입니다. Gennium이 메모리를 더 쓸수록 행성이 빛납니다."></td>
+</tr>
+<tr>
+<td><b>macOS.</b> 시각에 따라 달라지는 하늘 아래 시계, 검색창, 북마크가 있습니다.</td>
+<td><b>Windows.</b> 같은 페이지입니다. Gennium이 메모리를 더 쓸수록 행성이 빛납니다.</td>
+</tr>
+</table>
+
+### 2 · 행성 같은 탭
+
+<img src="../../docs/assets/readme/tabs.webp" alt="행성 같은 탭" width="100%">
+
+앞에 있는 탭은 고리를 두른 행성입니다. 페이지를 불러오는 동안 달이 고리를 따라 돕니다. 초승달은 잠들어 메모리를 아끼는 탭을 나타내고, 같은 그룹의 탭은 별자리처럼 이어집니다.
+
+### 3 · 탄소 발자국
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="탄소 발자국"></td>
+<td>도구 모음의 잎을 클릭하면 오늘, 최근 30일, 계산 방법을 볼 수 있습니다. 데이터는 추측이 아니라 실제로 센 값입니다. CO₂ 환산은 <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a>에 따른 추정치로, 기가바이트당 약 148그램입니다.</td>
+</tr>
+</table>
+
+### 4 · 취향대로
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="어두운 모드와 옆에 놓인 탭. 어두운 모드가 없는 사이트도 어둡게 할 수 있습니다."></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="열두 가지 테마와 여섯 가지 배경화면, 또는 내 이미지."></td>
+</tr>
+<tr>
+<td><b>어두운 모드와 옆에 놓인 탭.</b> 어두운 모드가 없는 사이트도 어둡게 할 수 있습니다.</td>
+<td><b>열두 가지 테마와 여섯 가지 배경화면</b>, 또는 내 이미지.</td>
+</tr>
+</table>
+
+### 5 · 내 언어로
+
+<img src="../../docs/assets/readme/languages.webp" alt="내 언어로" width="100%">
+
+Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. 번역기는 페이지와 선택한 글을 내 언어로 옮겨 줍니다.
+
+<a id="why"></a>
+
+## 왜 Gennium인가
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| 앱 크기 | 19 MB | 328 MB | 641 MB |
+| 여는 시간 | 0.34 s | 0.37 s | 0.47 s |
+| 사이트를 열지 않았을 때 메모리 | 86 MB | 598 MB | 183 MB |
+| 사이트 5개, 1분 뒤 메모리 | 901 MB | 881 MB | 1,125 MB |
+| 사이트 5개, 5분 뒤 메모리 | 730 MB | 849 MB | 1,090 MB |
+
+2026년 12월 27일, M5 Pro와 24 GB 메모리를 갖춘 Mac에서 한 번 측정했습니다. 각 브라우저는 빈 프로필로 단독 실행했습니다. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## 다운로드
+
+| 내 컴퓨터 | 파일 | 필요 사항 |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64비트 Windows 10 또는 11 |
+| **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
+
+<details>
+<summary><b>Mac에서 처음 열기</b></summary>
+
+디스크 이미지를 열고 Gennium을 응용 프로그램 폴더로 끌어다 놓으세요. 처음에는 Gennium이 Apple에 등록되지 않아 macOS가 개발자를 확인할 수 없다고 알립니다. 시스템 설정에서 개인정보 보호 및 보안을 열고 아래로 스크롤해 ‘그래도 열기’(Open Anyway)를 클릭하세요.
+
+</details>
+
+<details>
+<summary><b>Windows에서 처음 열기</b></summary>
+
+설치 프로그램을 열고 ‘지금 설치’를 클릭하세요. Windows가 파란색 경고를 표시하면 ‘추가 정보’(More info), ‘실행’(Run anyway)을 차례로 클릭하세요. 설치 프로그램에 유료 인증서가 없기 때문입니다. Windows 10에는 Microsoft의 무료 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)도 필요할 수 있습니다.
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows에서 처음 열기" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## 작동 방식
+
+창, 탭, 메뉴, 설정, 시작 페이지는 두 에디션이 함께 쓰는 Gennium 자체 Rust 코드가 그립니다. 웹페이지는 시스템의 엔진이 표시합니다. macOS에서는 WebKit, Windows에서는 Microsoft WebView2(Chromium)입니다. 그래서 브라우저에 엔진을 넣을 필요가 없습니다.
+
+<a id="development"></a>
+
+## 개발
+
+[Rust](https://rustup.rs/)가 필요합니다. 결과는 `dist/`에 저장됩니다.
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+프로젝트 구조와 변경 규칙은 [CONTRIBUTING.md](../../CONTRIBUTING.md)에 있습니다.
+
+<a id="faq"></a>
+
+## 자주 묻는 질문
+
+<details>
+<summary><b>무료인가요?</b></summary>
+
+네. 소스 코드도 Apache License 2.0으로 공개되어 있습니다.
+
+</details>
+
+<details>
+<summary><b>내 Chrome 확장 프로그램이 작동하나요?</b></summary>
+
+Windows에서는 Chromium 엔진에서 실행됩니다. Mac에서는 WebKit에서 실행되며, 많은 것이 작동하고 일부는 작동하지 않습니다.
+
+</details>
+
+<details>
+<summary><b>비밀번호는 어떻게 되나요?</b></summary>
+
+Windows에서는 Gennium이 저장하고 CSV 파일에서 가져옵니다. Mac에서는 확장 프로그램 형태의 비밀번호 관리자를 사용하세요. 처음 시작할 때 Bitwarden, 1Password, Dashlane을 제안합니다.
+
+</details>
+
+<details>
+<summary><b>새 버전은 어떻게 받나요?</b></summary>
+
+Windows에서는 Gennium이 알려 주고 동의하면 설치합니다. Mac에서는 새 디스크 이미지를 받아 앱을 교체하세요.
+
+</details>
+
+<details>
+<summary><b>어떻게 제거하나요?</b></summary>
+
+Windows에서는 설정의 앱에서 제거합니다. Mac에서는 Gennium을 휴지통으로 끌어다 놓으세요.
+
+</details>
+
+<a id="privacy"></a>
+
+## 개인정보 보호
+
+Gennium은 사용 데이터를 보내지 않습니다. 방문 기록, 북마크, 설정, 탄소 발자국 합계는 컴퓨터에 남습니다. 다른 서버에는 사용하는 기능에 필요할 때만 연결합니다. 열거나 북마크한 웹사이트, 검색 엔진, 번역기, 확장 프로그램 스토어, 선택한 DNS, 그리고 Windows에서 새 버전을 확인하는 GitHub입니다.
+
+<a id="license"></a>
+
+## 라이선스
+
+[Apache License 2.0](../../LICENSE). 다른 저작자의 구성 요소는 [THIRD-PARTY.md](../../THIRD-PARTY.md)에 있습니다.

@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: Ein leichter und sicherer Webbrowser, geschrieben in Rust." width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>Ein leichter und sicherer Webbrowser, geschrieben in Rust.</b><br>
+Mit einem eigenen Himmel und einer Anzeige für den CO₂-Fußabdruck deines Surfens.</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>Download</b></a> ·
+  <a href="#demo"><b>Demo</b></a> ·
+  <a href="#faq"><b>Häufige Fragen</b></a> ·
+  <a href="#privacy"><b>Datenschutz</b></a> ·
+  <a href="#development"><b>Entwicklung</b></a>
+</p>
+
+Gennium ist ein kostenloser Open-Source-Browser für jeden Tag. Er öffnet schnell, blockiert Werbung ab der ersten Seite und zeigt in der Symbolleiste, was dein Surfen kostet: den Speicher deines Computers und das CO₂ der geladenen Daten. Du brauchst kein Konto, und Gennium meldet niemandem, was du tust.
+
+- **Leicht.** Das Programm selbst ist etwa 4 MB groß. Unbenutzte Tabs schlafen ein, und du bestimmst, wie viel Speicher Gennium nutzen darf.
+- **Sicher.** Werbung und Tracker sind von Anfang an blockiert, DNS lässt sich verschlüsseln, und kein Server erfährt, was du tust.
+- **Mit Blick auf den Fußabdruck.** Neben der Speicheranzeige siehst du, für wie viele Gramm CO₂ die Daten von heute stehen.
+- **Privat, wenn du willst.** Ein Meteor-Tab schließt sich nach 5 bis 60 Minuten selbst und nimmt Verlauf und Cookies mit.
+- **Vollständig.** Lesemodus, Übersetzer, Video im kleinen Fenster, Downloads mit Pause und Fortsetzung, Profile und Erweiterungen aus dem Chrome Web Store.
+- **In 23 Sprachen**, auch von rechts nach links.
+
+**Holen:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, ohne Installation](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+macOS und Windows sind jetzt verfügbar. Weitere Systeme folgen.
+
+<a id="demo"></a>
+
+## Demo
+
+### 1 · Startseite
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS. Eine Uhr, ein Suchfeld und deine Lesezeichen unter einem Himmel, der sich mit der Tageszeit ändert."></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows. Dieselbe Seite. Der Planet leuchtet, wenn Gennium mehr Speicher nutzt."></td>
+</tr>
+<tr>
+<td><b>macOS.</b> Eine Uhr, ein Suchfeld und deine Lesezeichen unter einem Himmel, der sich mit der Tageszeit ändert.</td>
+<td><b>Windows.</b> Dieselbe Seite. Der Planet leuchtet, wenn Gennium mehr Speicher nutzt.</td>
+</tr>
+</table>
+
+### 2 · Tabs wie Planeten
+
+<img src="../../docs/assets/readme/tabs.webp" alt="Tabs wie Planeten" width="100%">
+
+Der vordere Tab ist ein Planet mit Ring. Während eine Seite lädt, läuft ein Mond über den Ring. Eine Mondsichel kennzeichnet schlafende Tabs, die Speicher sparen, und die Tabs einer Gruppe sind wie ein Sternbild verbunden.
+
+### 3 · CO₂-Fußabdruck
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="CO₂-Fußabdruck"></td>
+<td>Klicke auf das Blatt in der Symbolleiste, um heute, die letzten 30 Tage und den Rechenweg zu sehen. Die Daten werden gezählt, nicht geraten. Die Umrechnung in CO₂ ist eine Schätzung nach dem <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a>: etwa 148 Gramm pro Gigabyte.</td>
+</tr>
+</table>
+
+### 4 · Ganz nach deinem Geschmack
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="Dunkelmodus, mit den Tabs an der Seite. Auch Websites ohne Dunkelmodus lassen sich abdunkeln."></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="Zwölf Designs und sechs Hintergründe, oder ein eigenes Bild."></td>
+</tr>
+<tr>
+<td><b>Dunkelmodus, mit den Tabs an der Seite.</b> Auch Websites ohne Dunkelmodus lassen sich abdunkeln.</td>
+<td><b>Zwölf Designs und sechs Hintergründe</b>, oder ein eigenes Bild.</td>
+</tr>
+</table>
+
+### 5 · Deine Sprache
+
+<img src="../../docs/assets/readme/languages.webp" alt="Deine Sprache" width="100%">
+
+Gennium startet in der Sprache deines Systems, und du kannst sie jederzeit ändern. Der Übersetzer überträgt Seiten und ausgewählten Text in deine Sprache.
+
+<a id="why"></a>
+
+## Warum Gennium
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| Größe der App | 19 MB | 328 MB | 641 MB |
+| Zeit bis zum Öffnen | 0,34 s | 0,37 s | 0,47 s |
+| Speicher ohne Website | 86 MB | 598 MB | 183 MB |
+| Speicher mit fünf Websites, nach 1 Minute | 901 MB | 881 MB | 1.125 MB |
+| Speicher mit fünf Websites, nach 5 Minuten | 730 MB | 849 MB | 1.090 MB |
+
+Einmal gemessen, am 27. Dezember 2026, auf einem Mac mit M5 Pro und 24 GB Speicher. Jeder Browser lief allein mit einem leeren Profil. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## Download
+
+| Dein Computer | Datei | Voraussetzung |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 oder neuer, Apple silicon oder Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 oder 11, 64 Bit |
+| **Windows, ohne Installation** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Dasselbe; läuft aus jedem Ordner oder von einem USB-Stick |
+
+<details>
+<summary><b>Erster Start auf dem Mac</b></summary>
+
+Öffne das Image und ziehe Gennium in den Ordner Programme. Beim ersten Mal meldet macOS, dass der Entwickler nicht überprüft werden kann, weil Gennium nicht bei Apple registriert ist. Öffne die Systemeinstellungen, dann Datenschutz & Sicherheit, scrolle nach unten und klicke auf Dennoch öffnen (Open Anyway).
+
+</details>
+
+<details>
+<summary><b>Erster Start unter Windows</b></summary>
+
+Öffne das Installationsprogramm und klicke auf Jetzt installieren. Zeigt Windows eine blaue Warnung, klicke auf Weitere Informationen (More info) und dann auf Trotzdem ausführen (Run anyway): Das Programm hat kein kostenpflichtiges Zertifikat. Windows 10 braucht eventuell noch die kostenlose [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) von Microsoft.
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="Erster Start unter Windows" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## So funktioniert es
+
+Fenster, Tabs, Menüs, Einstellungen und Startseite zeichnet Genniums eigener Rust-Code, den beide Ausgaben teilen. Webseiten stellt die Engine des Systems dar: WebKit unter macOS und Microsoft WebView2 (Chromium) unter Windows. Der Browser muss also keine Engine mitbringen.
+
+<a id="development"></a>
+
+## Entwicklung
+
+Du brauchst [Rust](https://rustup.rs/). Die Ergebnisse landen in `dist/`.
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+Aufbau des Projekts und Regeln für Änderungen stehen in [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+<a id="faq"></a>
+
+## Häufige Fragen
+
+<details>
+<summary><b>Ist er kostenlos?</b></summary>
+
+Ja, und der Quellcode ist unter der Apache License 2.0 offen.
+
+</details>
+
+<details>
+<summary><b>Funktionieren meine Chrome-Erweiterungen?</b></summary>
+
+Unter Windows laufen sie in der Chromium-Engine. Auf dem Mac laufen sie in WebKit; viele funktionieren, einige nicht.
+
+</details>
+
+<details>
+<summary><b>Was ist mit meinen Passwörtern?</b></summary>
+
+Unter Windows speichert Gennium sie und importiert sie aus einer CSV-Datei. Auf dem Mac nutzt du einen Passwortmanager als Erweiterung; der erste Start bietet Bitwarden, 1Password und Dashlane an.
+
+</details>
+
+<details>
+<summary><b>Wie bekomme ich eine neue Version?</b></summary>
+
+Unter Windows meldet sich Gennium und installiert sie, wenn du zustimmst. Auf dem Mac lädst du das neue Image und ersetzt die App.
+
+</details>
+
+<details>
+<summary><b>Wie entferne ich ihn?</b></summary>
+
+Unter Windows über Einstellungen, Apps. Auf dem Mac ziehst du Gennium in den Papierkorb.
+
+</details>
+
+<a id="privacy"></a>
+
+## Datenschutz
+
+Gennium sendet keine Nutzungsdaten. Verlauf, Lesezeichen, Einstellungen und die Summen des CO₂-Fußabdrucks bleiben auf deinem Computer. Andere Server werden nur für das kontaktiert, was du nutzt: geöffnete oder gemerkte Websites, die Suchmaschine, den Übersetzer, den Erweiterungsladen, das gewählte DNS und GitHub für neue Versionen unter Windows.
+
+<a id="license"></a>
+
+## Lizenz
+
+[Apache License 2.0](../../LICENSE). Teile von anderen sind in [THIRD-PARTY.md](../../THIRD-PARTY.md) aufgeführt.

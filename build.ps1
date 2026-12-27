@@ -34,7 +34,7 @@ if (Test-Path .git) {
     $files = Get-ChildItem -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($PSScriptRoot.Length + 1).Replace('\', '/') } |
         Where-Object { $_ -notmatch '^(target|dist|data)/|^(Gennium\.exe|Gennium-lama\.exe|google\.json)$' }
 }
-foreach ($f in $files | Where-Object { $_ -notmatch '^(screenshot|store/screenshots)/' }) {
+foreach ($f in $files | Where-Object { $_ -notmatch '^(docs/assets|store/screenshots)/' }) {
     $to = "$portable\source\$f"
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     Copy-Item -LiteralPath $f $to

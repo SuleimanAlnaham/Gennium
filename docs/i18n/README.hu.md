@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: Könnyű és biztonságos webböngésző, Rust nyelven írva." width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>Könnyű és biztonságos webböngésző, Rust nyelven írva.</b><br>
+Saját égbolttal és a böngészésed szénlábnyomát mutató mérővel.</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <b>Magyar</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>Letöltés</b></a> ·
+  <a href="#demo"><b>Bemutató</b></a> ·
+  <a href="#faq"><b>Gyakori kérdések</b></a> ·
+  <a href="#privacy"><b>Adatvédelem</b></a> ·
+  <a href="#development"><b>Fejlesztés</b></a>
+</p>
+
+A Gennium ingyenes, nyílt forráskódú böngésző a mindennapokra. Gyorsan megnyílik, az első oldaltól letiltja a hirdetéseket, és az eszköztáron megmutatja, mibe kerül a böngészés: a számítógép memóriájába és a betöltött adatok CO₂-kibocsátásába. Nem kell hozzá fiók, és a Gennium senkinek sem jelenti, mit csinálsz.
+
+- **Könnyű.** Maga a program körülbelül 4 MB. A magukra hagyott lapok elalszanak, és te döntöd el, mennyi memóriát használhat a Gennium.
+- **Biztonságos.** A hirdetések és követők kezdettől le vannak tiltva, a DNS titkosítható, és egyetlen kiszolgáló sem tudja, mit csinálsz.
+- **Ismeri a lábnyomát.** A memóriamérő mellett látod, hány gramm CO₂-nek felelnek meg a mai adatok.
+- **Privát, amikor szeretnéd.** A Meteor lap 5–60 perc után magától bezárul, és viszi magával az előzményeit és a sütijeit.
+- **Teljes.** Olvasó mód, fordító, videó kis ablakban, szüneteltethető és folytatható letöltések, profilok, valamint bővítmények a Chrome Web Store-ból.
+- **23 nyelven**, jobbról balra írva is.
+
+**Szerezd be:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+A macOS és a Windows már elérhető. További rendszerek következnek.
+
+<a id="demo"></a>
+
+## Bemutató
+
+### 1 · Kezdőlap
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS. Óra, keresőmező és a könyvjelzőid egy égbolt alatt, amely a napszakkal változik."></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows. Ugyanaz az oldal. A bolygó izzik, ahogy a Gennium több memóriát használ."></td>
+</tr>
+<tr>
+<td><b>macOS.</b> Óra, keresőmező és a könyvjelzőid egy égbolt alatt, amely a napszakkal változik.</td>
+<td><b>Windows.</b> Ugyanaz az oldal. A bolygó izzik, ahogy a Gennium több memóriát használ.</td>
+</tr>
+</table>
+
+### 2 · Lapok, mint a bolygók
+
+<img src="../../docs/assets/readme/tabs.webp" alt="Lapok, mint a bolygók" width="100%">
+
+Az elöl lévő lap gyűrűs bolygó. Amíg egy oldal töltődik, hold kering a gyűrűn. A holdsarló a memóriát kímélő, alvó lapokat jelöli, egy csoport lapjait pedig csillagképként köti össze egy vonal.
+
+### 3 · Szénlábnyom
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="Szénlábnyom"></td>
+<td>Kattints az eszköztáron a levélre a mai nap, az elmúlt 30 nap és a számítás módja megtekintéséhez. Az adat mért, nem becsült. Az átváltás CO₂-re becslés a <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a> szerint: körülbelül 148 gramm gigabájtonként.</td>
+</tr>
+</table>
+
+### 4 · Igazítsd magadhoz
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="Sötét mód, oldalt lévő lapokkal. A sötét mód nélküli webhelyek is elsötétíthetők."></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="Tizenkét téma és hat háttérkép, vagy egy saját kép."></td>
+</tr>
+<tr>
+<td><b>Sötét mód, oldalt lévő lapokkal.</b> A sötét mód nélküli webhelyek is elsötétíthetők.</td>
+<td><b>Tizenkét téma és hat háttérkép</b>, vagy egy saját kép.</td>
+</tr>
+</table>
+
+### 5 · A te nyelved
+
+<img src="../../docs/assets/readme/languages.webp" alt="A te nyelved" width="100%">
+
+A Gennium a rendszered nyelvén indul, és a nyelv bármikor átállítható. A fordító az oldalakat és a kijelölt szöveget a te nyelvedre fordítja.
+
+<a id="why"></a>
+
+## Miért a Gennium
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| Az alkalmazás mérete | 19 MB | 328 MB | 641 MB |
+| Megnyitási idő | 0,34 s | 0,37 s | 0,47 s |
+| Memória webhely nélkül | 86 MB | 598 MB | 183 MB |
+| Memória öt webhellyel, 1 perc után | 901 MB | 881 MB | 1 125 MB |
+| Memória öt webhellyel, 5 perc után | 730 MB | 849 MB | 1 090 MB |
+
+Egyszer mérve, 2026. december 27-én, M5 Pro processzoros, 24 GB memóriás Macen. Minden böngésző egyedül futott, üres profillal. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## Letöltés
+
+| A számítógéped | Fájl | Szükséges |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 vagy újabb, Apple silicon vagy Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bites Windows 10 vagy 11 |
+| **Windows, telepítés nélkül** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Ugyanaz; bármely mappából vagy USB-meghajtóról fut |
+
+<details>
+<summary><b>Első indítás Macen</b></summary>
+
+Nyisd meg a lemezképet, és húzd a Genniumot az Alkalmazások mappába. Első alkalommal a macOS jelzi, hogy nem tudja ellenőrizni a fejlesztőt, mert a Gennium nincs regisztrálva az Apple-nél. Nyisd meg a Rendszerbeállításokat, majd az Adatvédelem és biztonság részt, görgess le, és kattints a Megnyitás mindenképp (Open Anyway) gombra.
+
+</details>
+
+<details>
+<summary><b>Első indítás Windowson</b></summary>
+
+Nyisd meg a telepítőt, és kattints a Telepítés gombra. Ha a Windows kék figyelmeztetést mutat, kattints a További információ (More info), majd a Futtatás mindenképpen (Run anyway) lehetőségre: a telepítőnek nincs fizetős tanúsítványa. A Windows 10-hez szükség lehet a Microsoft ingyenes [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) összetevőjére is.
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="Első indítás Windowson" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## Hogyan működik
+
+Az ablakot, a lapokat, a menüket, a beállításokat és a kezdőlapot a Gennium saját Rust-kódja rajzolja, amelyen a két kiadás osztozik. A weboldalakat a rendszer motorja jeleníti meg: macOS alatt a WebKit, Windows alatt a Microsoft WebView2 (Chromium). Így a böngészőnek nem kell motort magával hoznia.
+
+<a id="development"></a>
+
+## Fejlesztés
+
+Szükséged van a [Rust](https://rustup.rs/) eszközeire. Az eredmény a `dist/` mappába kerül.
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+A projekt felépítése és a módosítások szabályai a [CONTRIBUTING.md](../../CONTRIBUTING.md) fájlban vannak.
+
+<a id="faq"></a>
+
+## Gyakori kérdések
+
+<details>
+<summary><b>Ingyenes?</b></summary>
+
+Igen, és a forráskód az Apache License 2.0 alatt nyílt.
+
+</details>
+
+<details>
+<summary><b>Működnek a Chrome-bővítményeim?</b></summary>
+
+Windowson a Chromium motorjában futnak. Macen a WebKit futtatja őket, ahol sok működik, néhány nem.
+
+</details>
+
+<details>
+<summary><b>Mi lesz a jelszavaimmal?</b></summary>
+
+Windowson a Gennium menti őket, és CSV-fájlból importálja. Macen használj jelszókezelőt bővítményként; az első indítás a Bitwarden, az 1Password és a Dashlane közül kínál.
+
+</details>
+
+<details>
+<summary><b>Hogyan kapok új verziót?</b></summary>
+
+Windowson a Gennium szól, és a hozzájárulásoddal telepíti. Macen töltsd le az új lemezképet, és cseréld le az alkalmazást.
+
+</details>
+
+<details>
+<summary><b>Hogyan távolítom el?</b></summary>
+
+Windowson a Gépház, Alkalmazások részben. Macen húzd a Genniumot a Kukába.
+
+</details>
+
+<a id="privacy"></a>
+
+## Adatvédelem
+
+A Gennium nem küld használati adatokat. Az előzmények, a könyvjelzők, a beállítások és a szénlábnyom összegei a számítógépeden maradnak. Más kiszolgálókhoz csak azért fordul, amit használsz: a megnyitott vagy elmentett webhelyekért, a keresőért, a fordítóért, a bővítmények áruházáért, a választott DNS-ért és a GitHubért az új verziók miatt Windowson.
+
+<a id="license"></a>
+
+## Licenc
+
+[Apache License 2.0](../../LICENSE). A mások által készített részeket a [THIRD-PARTY.md](../../THIRD-PARTY.md) sorolja fel.

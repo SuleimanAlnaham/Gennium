@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: Rust ile yazılmış hafif ve güvenli bir web tarayıcısı." width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>Rust ile yazılmış hafif ve güvenli bir web tarayıcısı.</b><br>
+Kendi gökyüzü ve gezinmenizin karbon ayak izini gösteren bir ölçeriyle.</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <b>Türkçe</b> · <a href="README.ru.md">Русский</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>İndir</b></a> ·
+  <a href="#demo"><b>Tanıtım</b></a> ·
+  <a href="#faq"><b>Sık sorulanlar</b></a> ·
+  <a href="#privacy"><b>Gizlilik</b></a> ·
+  <a href="#development"><b>Geliştirme</b></a>
+</p>
+
+Gennium, her gün kullanım için ücretsiz ve açık kaynaklı bir tarayıcıdır. Hızlı açılır, reklamları ilk sayfadan itibaren engeller ve gezinmenizin bedelini araç çubuğunda gösterir: bilgisayarınızın belleği ve yüklediğiniz verinin CO₂ karşılığı. Hesap gerekmez ve Gennium ne yaptığınızı kimseye bildirmez.
+
+- **Hafif.** Programın kendisi yaklaşık 4 MB. Bıraktığınız sekmeler uyur ve Gennium’un ne kadar bellek kullanabileceğine siz karar verirsiniz.
+- **Güvenli.** Reklamlar ve izleyiciler baştan engellenir, DNS şifrelenebilir ve hiçbir sunucu ne yaptığınızı öğrenmez.
+- **Ayak izinin farkında.** Bellek ölçerin yanında bugünkü verinin kaç gram CO₂ ettiğini görürsünüz.
+- **İstediğinizde özel.** Meteor sekmesi 5 ila 60 dakika sonra kendini kapatır, geçmişini ve çerezlerini de götürür.
+- **Eksiksiz.** Okuyucu modu, çevirmen, küçük pencerede video, duraklatılıp sürdürülen indirmeler, profiller ve Chrome Web Store uzantıları.
+- **23 dilde**, sağdan sola yazılanlar dahil.
+
+**Edinin:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, kurulumsuz](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+macOS ve Windows şimdiden hazır. Başka sistemler de gelecek.
+
+<a id="demo"></a>
+
+## Tanıtım
+
+### 1 · Başlangıç sayfası
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS. Günün saatine göre değişen bir gökyüzünün altında saat, arama kutusu ve yer imleriniz."></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows. Aynı sayfa. Gennium daha çok bellek kullandıkça gezegen parlar."></td>
+</tr>
+<tr>
+<td><b>macOS.</b> Günün saatine göre değişen bir gökyüzünün altında saat, arama kutusu ve yer imleriniz.</td>
+<td><b>Windows.</b> Aynı sayfa. Gennium daha çok bellek kullandıkça gezegen parlar.</td>
+</tr>
+</table>
+
+### 2 · Gezegen gibi sekmeler
+
+<img src="../../docs/assets/readme/tabs.webp" alt="Gezegen gibi sekmeler" width="100%">
+
+Öndeki sekme halkalı bir gezegendir. Sayfa yüklenirken halkada bir ay dolaşır. Hilal, bellek tasarrufu için uyuyan sekmeleri gösterir; bir grubun sekmeleri ise takımyıldız gibi birbirine bağlanır.
+
+### 3 · Karbon ayak izi
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="Karbon ayak izi"></td>
+<td>Bugünü, son 30 günü ve hesabın nasıl yapıldığını görmek için araç çubuğundaki yaprağa tıklayın. Veri tahmin edilmez, sayılır. CO₂ karşılığı ise <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a> yöntemine göre bir tahmindir: gigabayt başına yaklaşık 148 gram.</td>
+</tr>
+</table>
+
+### 4 · Kendinize göre yapın
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="Koyu mod, sekmeler yanda. Koyu modu olmayan siteler de koyulaşabilir."></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="On iki tema ve altı duvar kâğıdı ya da kendi resminiz."></td>
+</tr>
+<tr>
+<td><b>Koyu mod, sekmeler yanda.</b> Koyu modu olmayan siteler de koyulaşabilir.</td>
+<td><b>On iki tema ve altı duvar kâğıdı</b> ya da kendi resminiz.</td>
+</tr>
+</table>
+
+### 5 · Sizin diliniz
+
+<img src="../../docs/assets/readme/languages.webp" alt="Sizin diliniz" width="100%">
+
+Gennium sisteminizin dilinde başlar ve dili istediğiniz an değiştirebilirsiniz. Çevirmen, sayfaları ve seçili metni dilinize çevirir.
+
+<a id="why"></a>
+
+## Neden Gennium
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| Uygulama boyutu | 19 MB | 328 MB | 641 MB |
+| Açılma süresi | 0,34 s | 0,37 s | 0,47 s |
+| Web sitesi yokken bellek | 86 MB | 598 MB | 183 MB |
+| Beş web sitesiyle bellek, 1 dakika sonra | 901 MB | 881 MB | 1.125 MB |
+| Beş web sitesiyle bellek, 5 dakika sonra | 730 MB | 849 MB | 1.090 MB |
+
+27 Aralık 2026’da, M5 Pro işlemcili ve 24 GB bellekli bir Mac’te bir kez ölçüldü. Her tarayıcı boş bir profille tek başına çalıştı. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## İndir
+
+| Bilgisayarınız | Dosya | Gerekenler |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 veya sonrası, Apple silicon veya Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bit Windows 10 veya 11 |
+| **Windows, kurulumsuz** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Aynısı; her klasörden veya USB bellekten çalışır |
+
+<details>
+<summary><b>Mac’te ilk açılış</b></summary>
+
+Disk görüntüsünü açın ve Gennium’u Uygulamalar klasörüne sürükleyin. İlk seferinde macOS, Gennium Apple’a kayıtlı olmadığı için geliştiriciyi denetleyemediğini söyler. Sistem Ayarları’nı, ardından Gizlilik ve Güvenlik’i açın, aşağı kaydırın ve Yine de Aç (Open Anyway) düğmesine tıklayın.
+
+</details>
+
+<details>
+<summary><b>Windows’ta ilk açılış</b></summary>
+
+Kurucuyu açın ve Şimdi kur düğmesine tıklayın. Windows mavi bir uyarı gösterirse Ek bilgi (More info), sonra Yine de çalıştır (Run anyway) seçeneğine tıklayın: kurucunun ücretli bir sertifikası yok. Windows 10 ayrıca Microsoft’un ücretsiz [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) bileşenini gerektirebilir.
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows’ta ilk açılış" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## Nasıl çalışır
+
+Pencereyi, sekmeleri, menüleri, ayarları ve başlangıç sayfasını, iki sürümün paylaştığı Gennium’un kendi Rust kodu çizer. Web sayfalarını sistemin motoru gösterir: macOS’ta WebKit, Windows’ta Microsoft WebView2 (Chromium). Bu yüzden tarayıcının bir motor taşıması gerekmez.
+
+<a id="development"></a>
+
+## Geliştirme
+
+[Rust](https://rustup.rs/) gerekir. Sonuçlar `dist/` klasörüne yazılır.
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+Proje düzeni ve değişiklik kuralları [CONTRIBUTING.md](../../CONTRIBUTING.md) dosyasındadır.
+
+<a id="faq"></a>
+
+## Sık sorulanlar
+
+<details>
+<summary><b>Ücretsiz mi?</b></summary>
+
+Evet, kaynak kodu da Apache License 2.0 ile açıktır.
+
+</details>
+
+<details>
+<summary><b>Chrome uzantılarım çalışır mı?</b></summary>
+
+Windows’ta Chromium motorunda çalışırlar. Mac’te WebKit içinde çalışırlar; çoğu çalışır, bazıları çalışmaz.
+
+</details>
+
+<details>
+<summary><b>Parolalarım ne olacak?</b></summary>
+
+Windows’ta Gennium onları saklar ve CSV dosyasından içe aktarır. Mac’te uzantı olarak bir parola yöneticisi kullanın; ilk açılış Bitwarden, 1Password ve Dashlane önerir.
+
+</details>
+
+<details>
+<summary><b>Yeni sürümü nasıl alırım?</b></summary>
+
+Windows’ta Gennium haber verir ve onayınızla kurar. Mac’te yeni disk görüntüsünü indirip uygulamayı değiştirin.
+
+</details>
+
+<details>
+<summary><b>Nasıl kaldırırım?</b></summary>
+
+Windows’ta Ayarlar, Uygulamalar bölümünden. Mac’te Gennium’u Çöp Sepeti’ne sürükleyin.
+
+</details>
+
+<a id="privacy"></a>
+
+## Gizlilik
+
+Gennium kullanım verisi göndermez. Geçmiş, yer imleri, ayarlar ve karbon ayak izi toplamları bilgisayarınızda kalır. Diğer sunuculara yalnızca kullandıklarınız için bağlanır: açtığınız veya kaydettiğiniz siteler, arama motoru, çevirmen, uzantı mağazası, seçtiğiniz DNS ve Windows’ta yeni sürümler için GitHub.
+
+<a id="license"></a>
+
+## Lisans
+
+[Apache License 2.0](../../LICENSE). Başkalarına ait bölümler [THIRD-PARTY.md](../../THIRD-PARTY.md) dosyasında listelenir.

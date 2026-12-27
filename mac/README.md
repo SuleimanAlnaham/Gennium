@@ -6,7 +6,7 @@ A light and safe web browser for macOS with the night sky in place of a start pa
 
 Needs macOS 15.4 or later, on Apple silicon or Intel.
 
-![Start page of Gennium on macOS](../screenshot/mac-start.png)
+![Start page of Gennium on macOS](../docs/assets/readme/start-macos.webp)
 
 ## Build
 

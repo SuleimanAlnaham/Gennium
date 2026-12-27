@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: Browser web yang ringan dan aman, ditulis dengan Rust." width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>Browser web yang ringan dan aman, ditulis dengan Rust.</b><br>
+Dengan langitnya sendiri dan pengukur jejak karbon dari kegiatan berselancar Anda.</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <b>Bahasa Indonesia</b> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>Unduh</b></a> ·
+  <a href="#demo"><b>Demo</b></a> ·
+  <a href="#faq"><b>Tanya jawab</b></a> ·
+  <a href="#privacy"><b>Privasi</b></a> ·
+  <a href="#development"><b>Pengembangan</b></a>
+</p>
+
+Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia terbuka dengan cepat, memblokir iklan sejak halaman pertama, dan menampilkan di toolbar apa yang dipakai saat Anda berselancar: memori komputer dan CO₂ dari data yang dimuat. Anda tidak memerlukan akun, dan Gennium tidak melaporkan kegiatan Anda.
+
+- **Ringan.** Programnya sendiri sekitar 4 MB. Tab yang ditinggalkan akan tidur, dan Anda yang menentukan seberapa banyak memori boleh dipakai Gennium.
+- **Aman.** Iklan dan pelacak diblokir sejak awal, DNS dapat dienkripsi, dan tidak ada server yang mengetahui kegiatan Anda.
+- **Sadar jejak karbon.** Di sebelah meter memori terlihat berapa gram CO₂ yang diwakili data hari ini.
+- **Privat saat diperlukan.** Tab Meteor menutup sendiri setelah 5 sampai 60 menit beserta riwayat dan cookie-nya.
+- **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.
+- **Dalam 23 bahasa**, termasuk yang ditulis dari kanan ke kiri.
+
+**Dapatkan:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+macOS dan Windows sudah tersedia sekarang. Sistem lain akan menyusul.
+
+<a id="demo"></a>
+
+## Demo
+
+### 1 · Halaman awal
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS. Jam, kotak pencarian, dan bookmark Anda di bawah langit yang berubah mengikuti waktu."></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows. Halaman yang sama. Planetnya makin bercahaya saat Gennium memakai lebih banyak memori."></td>
+</tr>
+<tr>
+<td><b>macOS.</b> Jam, kotak pencarian, dan bookmark Anda di bawah langit yang berubah mengikuti waktu.</td>
+<td><b>Windows.</b> Halaman yang sama. Planetnya makin bercahaya saat Gennium memakai lebih banyak memori.</td>
+</tr>
+</table>
+
+### 2 · Tab seperti planet
+
+<img src="../../docs/assets/readme/tabs.webp" alt="Tab seperti planet" width="100%">
+
+Tab yang sedang dibuka adalah planet bercincin. Saat halaman dimuat, sebuah bulan mengitari cincinnya. Bulan sabit menandai tab yang tidur dan menghemat memori, dan tab dalam satu grup terhubung seperti rasi bintang.
+
+### 3 · Jejak karbon
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="Jejak karbon"></td>
+<td>Klik daun di toolbar untuk melihat hari ini, 30 hari terakhir, dan cara menghitungnya. Datanya dihitung sungguhan. Pengubahannya menjadi CO₂ adalah perkiraan menurut <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a>: sekitar 148 gram untuk tiap gigabita.</td>
+</tr>
+</table>
+
+### 4 · Sesuaikan dengan selera
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="Mode gelap, dengan tab di samping. Situs tanpa mode gelap juga dapat digelapkan."></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="Dua belas tema dan enam wallpaper, atau gambar Anda sendiri."></td>
+</tr>
+<tr>
+<td><b>Mode gelap, dengan tab di samping.</b> Situs tanpa mode gelap juga dapat digelapkan.</td>
+<td><b>Dua belas tema dan enam wallpaper</b>, atau gambar Anda sendiri.</td>
+</tr>
+</table>
+
+### 5 · Bahasa Anda
+
+<img src="../../docs/assets/readme/languages.webp" alt="Bahasa Anda" width="100%">
+
+Gennium dimulai dalam bahasa sistem Anda, dan bahasanya dapat diganti kapan saja. Penerjemah mengubah halaman dan teks yang dipilih ke bahasa Anda.
+
+<a id="why"></a>
+
+## Mengapa Gennium
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| Ukuran aplikasi | 19 MB | 328 MB | 641 MB |
+| Waktu buka | 0,34 s | 0,37 s | 0,47 s |
+| Memori tanpa situs | 86 MB | 598 MB | 183 MB |
+| Memori dengan lima situs, setelah 1 menit | 901 MB | 881 MB | 1.125 MB |
+| Memori dengan lima situs, setelah 5 menit | 730 MB | 849 MB | 1.090 MB |
+
+Diukur satu kali pada 27 Desember 2026 di Mac dengan M5 Pro dan memori 24 GB. Setiap browser dijalankan sendiri dengan profil kosong. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## Unduh
+
+| Komputer Anda | Berkas | Kebutuhan |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baru, Apple silicon atau Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 atau 11 versi 64-bit |
+| **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; dapat dijalankan dari folder mana pun atau dari USB |
+
+<details>
+<summary><b>Pertama kali dibuka di Mac</b></summary>
+
+Buka image disk, lalu seret Gennium ke folder Aplikasi. Pada pembukaan pertama, macOS memberi tahu bahwa pengembangnya tidak dapat diperiksa, karena Gennium tidak terdaftar di Apple. Buka Pengaturan Sistem, lalu Privasi & Keamanan (Privacy & Security), gulir ke bawah, dan klik tombol untuk tetap membuka (Open Anyway).
+
+</details>
+
+<details>
+<summary><b>Pertama kali dibuka di Windows</b></summary>
+
+Buka pemasangnya, lalu klik Pasang sekarang. Jika Windows menampilkan peringatan biru, klik Info selengkapnya (More info), lalu Tetap jalankan (Run anyway): pemasangnya tidak memiliki sertifikat berbayar. Windows 10 mungkin juga memerlukan [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gratis dari Microsoft.
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="Pertama kali dibuka di Windows" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## Cara kerja
+
+Jendela, tab, menu, pengaturan, dan halaman awal digambar oleh kode Rust milik Gennium yang dipakai bersama oleh kedua edisi. Halaman web ditampilkan oleh mesin milik sistem: WebKit di macOS dan Microsoft WebView2 (Chromium) di Windows. Karena itu browser ini tidak perlu membawa mesin sendiri.
+
+<a id="development"></a>
+
+## Pengembangan
+
+Anda memerlukan [Rust](https://rustup.rs/). Hasilnya ditulis ke `dist/`.
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+Susunan proyek dan aturan perubahan ada di [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+<a id="faq"></a>
+
+## Tanya jawab
+
+<details>
+<summary><b>Apakah gratis?</b></summary>
+
+Ya, dan kode sumbernya terbuka dengan Apache License 2.0.
+
+</details>
+
+<details>
+<summary><b>Apakah ekstensi Chrome saya berjalan?</b></summary>
+
+Di Windows, ekstensi berjalan di mesin Chromium. Di Mac, ekstensi berjalan di WebKit; banyak yang berjalan dan beberapa tidak.
+
+</details>
+
+<details>
+<summary><b>Bagaimana dengan kata sandi saya?</b></summary>
+
+Di Windows, Gennium menyimpannya dan mengimpornya dari berkas CSV. Di Mac, gunakan pengelola sandi berupa ekstensi; pembukaan pertama menawarkan Bitwarden, 1Password, dan Dashlane.
+
+</details>
+
+<details>
+<summary><b>Bagaimana mendapatkan versi baru?</b></summary>
+
+Di Windows, Gennium memberi tahu dan memasangnya setelah Anda setuju. Di Mac, unduh image disk yang baru lalu ganti aplikasinya.
+
+</details>
+
+<details>
+<summary><b>Bagaimana menghapusnya?</b></summary>
+
+Di Windows melalui Setelan, lalu Aplikasi. Di Mac, seret Gennium ke Tong Sampah.
+
+</details>
+
+<a id="privacy"></a>
+
+## Privasi
+
+Gennium tidak mengirim data pemakaian. Riwayat, bookmark, pengaturan, dan jumlah jejak karbon tetap di komputer Anda. Server lain dihubungi hanya untuk yang Anda pakai: situs yang dibuka atau ditandai, mesin pencari, penerjemah, toko ekstensi, DNS pilihan Anda, dan GitHub untuk versi baru di Windows.
+
+<a id="license"></a>
+
+## Lisensi
+
+[Apache License 2.0](../../LICENSE). Bagian karya pihak lain tercantum di [THIRD-PARTY.md](../../THIRD-PARTY.md).

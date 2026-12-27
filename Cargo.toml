@@ -2,7 +2,7 @@
 name = "gennium"
 version = "1.1.0"
 edition = "2021"
-description = "A light web browser for Windows, written in Rust"
+description = "A light and safe web browser, written in Rust"
 repository = "https://github.com/mubaroqadb/Gennium"
 
 [workspace]

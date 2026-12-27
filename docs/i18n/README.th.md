@@ -1,0 +1,204 @@
+<p align="center">
+  <picture>
+    <source srcset="../../docs/assets/readme/hero-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../../docs/assets/readme/hero.webp" alt="Gennium: เว็บเบราว์เซอร์ที่เบาและปลอดภัย เขียนด้วย Rust" width="100%">
+  </picture>
+</p>
+
+<h1 align="center">Gennium</h1>
+
+<p align="center"><b>เว็บเบราว์เซอร์ที่เบาและปลอดภัย เขียนด้วย Rust</b><br>
+มีท้องฟ้าเป็นของตัวเอง และมาตรวัดคาร์บอนฟุตพรินต์ของการท่องเว็บ</p>
+
+<p align="center">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/mubaroqadb/Gennium" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases/latest"><img src="https://img.shields.io/github/v/release/mubaroqadb/Gennium" alt="Latest release"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/releases"><img src="https://img.shields.io/github/downloads/mubaroqadb/Gennium/total" alt="Downloads"></a>
+  <a href="https://github.com/mubaroqadb/Gennium/stargazers"><img src="https://img.shields.io/github/stars/mubaroqadb/Gennium?style=flat" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>ไทย</b> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a></p>
+
+<p align="center">
+  <a href="#download"><b>ดาวน์โหลด</b></a> ·
+  <a href="#demo"><b>ตัวอย่าง</b></a> ·
+  <a href="#faq"><b>คำถามที่พบบ่อย</b></a> ·
+  <a href="#privacy"><b>ความเป็นส่วนตัว</b></a> ·
+  <a href="#development"><b>การพัฒนา</b></a>
+</p>
+
+Gennium เป็นเบราว์เซอร์โอเพนซอร์สที่ใช้ฟรีสำหรับทุกวัน เปิดได้เร็ว บล็อกโฆษณาตั้งแต่หน้าแรก และแสดงบนแถบเครื่องมือว่าการท่องเว็บใช้อะไรไปบ้าง ทั้งหน่วยความจำของคอมพิวเตอร์และ CO₂ ของข้อมูลที่โหลด คุณไม่ต้องมีบัญชี และ Gennium ไม่รายงานว่าคุณทำอะไร
+
+- **เบา** ตัวโปรแกรมมีขนาดประมาณ 4 MB แท็บที่ปล่อยไว้จะหลับ และคุณเป็นผู้กำหนดว่า Gennium ใช้หน่วยความจำได้เท่าไร
+- **ปลอดภัย** บล็อกโฆษณาและตัวติดตามตั้งแต่ต้น เข้ารหัส DNS ได้ และไม่มีเซิร์ฟเวอร์ใดรู้ว่าคุณทำอะไร
+- **รู้ฟุตพรินต์ของตัวเอง** ข้างมาตรวัดหน่วยความจำ คุณจะเห็นว่าข้อมูลของวันนี้เทียบเท่า CO₂ กี่กรัม
+- **เป็นส่วนตัวเมื่อต้องการ** แท็บดาวตกจะปิดตัวเองหลัง 5 ถึง 60 นาที พร้อมประวัติและคุกกี้ของมัน
+- **ครบถ้วน** โหมดผู้อ่าน ตัวแปลภาษา วิดีโอในหน้าต่างเล็ก ดาวน์โหลดที่หยุดชั่วคราวและทำต่อได้ โปรไฟล์ และส่วนขยายจาก Chrome Web Store
+- **รองรับ 23 ภาษา** รวมถึงภาษาที่เขียนจากขวาไปซ้าย
+
+**รับได้ที่:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
+macOS และ Windows พร้อมใช้แล้ว ระบบอื่นจะตามมา
+
+<a id="demo"></a>
+
+## ตัวอย่าง
+
+### 1 · หน้าเริ่มต้น
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/start-macos.webp" alt="macOS นาฬิกา ช่องค้นหา และบุ๊กมาร์กของคุณใต้ท้องฟ้าที่เปลี่ยนไปตามเวลา"></td>
+<td width="46%"><img src="../../docs/assets/readme/start-windows.webp" alt="Windows หน้าเดียวกัน ดาวเคราะห์จะสว่างขึ้นเมื่อ Gennium ใช้หน่วยความจำมากขึ้น"></td>
+</tr>
+<tr>
+<td><b>macOS</b> นาฬิกา ช่องค้นหา และบุ๊กมาร์กของคุณใต้ท้องฟ้าที่เปลี่ยนไปตามเวลา</td>
+<td><b>Windows</b> หน้าเดียวกัน ดาวเคราะห์จะสว่างขึ้นเมื่อ Gennium ใช้หน่วยความจำมากขึ้น</td>
+</tr>
+</table>
+
+### 2 · แท็บเหมือนดาวเคราะห์
+
+<img src="../../docs/assets/readme/tabs.webp" alt="แท็บเหมือนดาวเคราะห์" width="100%">
+
+แท็บที่เปิดอยู่คือดาวเคราะห์มีวงแหวน ขณะโหลดหน้า ดวงจันทร์จะวิ่งไปตามวงแหวน จันทร์เสี้ยวบอกแท็บที่หลับและประหยัดหน่วยความจำ ส่วนแท็บในกลุ่มเดียวกันจะเชื่อมกันเหมือนกลุ่มดาว
+
+### 3 · คาร์บอนฟุตพรินต์
+
+<table>
+<tr>
+<td width="46%"><img src="../../docs/assets/readme/footprint.webp" alt="คาร์บอนฟุตพรินต์"></td>
+<td>คลิกใบไม้บนแถบเครื่องมือเพื่อดูวันนี้ 30 วันที่ผ่านมา และวิธีคำนวณ ข้อมูลนับจริง ไม่ใช่การเดา ส่วนการแปลงเป็น CO₂ เป็นค่าประมาณตาม <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model</a> ประมาณ 148 กรัมต่อกิกะไบต์</td>
+</tr>
+</table>
+
+### 4 · ปรับให้เป็นของคุณ
+
+<table>
+<tr>
+<td width="54%"><img src="../../docs/assets/readme/dark-side.webp" alt="โหมดมืด พร้อมแท็บด้านข้าง เว็บไซต์ที่ไม่มีโหมดมืดก็ทำให้มืดได้"></td>
+<td width="46%"><img src="../../docs/assets/readme/settings-windows.webp" alt="ธีมสิบสองแบบและวอลเปเปอร์หกแบบ หรือรูปภาพของคุณเอง"></td>
+</tr>
+<tr>
+<td><b>โหมดมืด พร้อมแท็บด้านข้าง</b> เว็บไซต์ที่ไม่มีโหมดมืดก็ทำให้มืดได้</td>
+<td><b>ธีมสิบสองแบบและวอลเปเปอร์หกแบบ</b> หรือรูปภาพของคุณเอง</td>
+</tr>
+</table>
+
+### 5 · ภาษาของคุณ
+
+<img src="../../docs/assets/readme/languages.webp" alt="ภาษาของคุณ" width="100%">
+
+Gennium เริ่มด้วยภาษาของระบบ และเปลี่ยนได้ทุกเมื่อ ตัวแปลภาษาจะแปลหน้าเว็บและข้อความที่เลือกเป็นภาษาของคุณ
+
+<a id="why"></a>
+
+## ทำไมต้อง Gennium
+
+| | Gennium | Helium | Brave |
+| --- | ---: | ---: | ---: |
+| ขนาดแอป | 19 MB | 328 MB | 641 MB |
+| เวลาเปิด | 0.34 s | 0.37 s | 0.47 s |
+| หน่วยความจำเมื่อไม่มีเว็บไซต์ | 86 MB | 598 MB | 183 MB |
+| หน่วยความจำกับห้าเว็บไซต์ หลัง 1 นาที | 901 MB | 881 MB | 1,125 MB |
+| หน่วยความจำกับห้าเว็บไซต์ หลัง 5 นาที | 730 MB | 849 MB | 1,090 MB |
+
+วัดหนึ่งครั้งเมื่อวันที่ 27 ธันวาคม 2026 บน Mac ที่ใช้ M5 Pro และหน่วยความจำ 24 GB แต่ละเบราว์เซอร์ทำงานลำพังด้วยโปรไฟล์ว่าง [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+
+<a id="download"></a>
+
+## ดาวน์โหลด
+
+| คอมพิวเตอร์ของคุณ | ไฟล์ | สิ่งที่ต้องมี |
+| --- | --- | --- |
+| **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ขึ้นไป, Apple silicon หรือ Intel |
+| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 หรือ 11 แบบ 64 บิต |
+| **Windows แบบไม่ต้องติดตั้ง** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | เหมือนกัน เรียกใช้จากโฟลเดอร์ใดก็ได้หรือจากไดรฟ์ USB |
+
+<details>
+<summary><b>เปิดครั้งแรกบน Mac</b></summary>
+
+เปิดดิสก์อิมเมจแล้วลาก Gennium ไปที่โฟลเดอร์แอปพลิเคชัน ครั้งแรก macOS จะแจ้งว่าตรวจสอบผู้พัฒนาไม่ได้ เพราะ Gennium ไม่ได้ลงทะเบียนกับ Apple ให้เปิดการตั้งค่าระบบ ไปที่ความเป็นส่วนตัวและความปลอดภัย เลื่อนลง แล้วคลิกปุ่มเพื่อเปิดต่อไป (Open Anyway)
+
+</details>
+
+<details>
+<summary><b>เปิดครั้งแรกบน Windows</b></summary>
+
+เปิดตัวติดตั้งแล้วคลิกติดตั้งเลย หาก Windows แสดงคำเตือนสีน้ำเงิน ให้คลิกข้อมูลเพิ่มเติม (More info) แล้วเรียกใช้ต่อไป (Run anyway) เพราะตัวติดตั้งไม่มีใบรับรองแบบเสียเงิน Windows 10 อาจต้องใช้ [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) ฟรีของ Microsoft ด้วย
+
+<img src="../../docs/assets/readme/setup-windows.webp" alt="เปิดครั้งแรกบน Windows" width="100%">
+
+</details>
+
+<a id="how"></a>
+
+## วิธีทำงาน
+
+หน้าต่าง แท็บ เมนู การตั้งค่า และหน้าเริ่มต้นวาดด้วยโค้ด Rust ของ Gennium เอง ซึ่งทั้งสองรุ่นใช้ร่วมกัน ส่วนหน้าเว็บแสดงด้วยเอนจินของระบบ คือ WebKit บน macOS และ Microsoft WebView2 (Chromium) บน Windows เบราว์เซอร์จึงไม่ต้องมีเอนจินติดมาด้วย
+
+<a id="development"></a>
+
+## การพัฒนา
+
+คุณต้องมี [Rust](https://rustup.rs/) ผลลัพธ์จะเขียนไว้ใน `dist/`
+
+```sh
+mac/build.sh --test --dmg    # macOS
+```
+
+```powershell
+.\build.ps1 -Test            # Windows
+```
+
+โครงสร้างโปรเจกต์และกฎการแก้ไขอยู่ใน [CONTRIBUTING.md](../../CONTRIBUTING.md)
+
+<a id="faq"></a>
+
+## คำถามที่พบบ่อย
+
+<details>
+<summary><b>ใช้ฟรีหรือไม่</b></summary>
+
+ฟรี และซอร์สโค้ดเปิดเผยภายใต้ Apache License 2.0
+
+</details>
+
+<details>
+<summary><b>ส่วนขยาย Chrome ของฉันใช้ได้ไหม</b></summary>
+
+บน Windows ส่วนขยายทำงานในเอนจิน Chromium ส่วนบน Mac ทำงานใน WebKit ซึ่งหลายตัวใช้ได้และบางตัวใช้ไม่ได้
+
+</details>
+
+<details>
+<summary><b>แล้วรหัสผ่านของฉันล่ะ</b></summary>
+
+บน Windows นั้น Gennium จะบันทึกและนำเข้าจากไฟล์ CSV ส่วนบน Mac ให้ใช้โปรแกรมจัดการรหัสผ่านแบบส่วนขยาย การเปิดครั้งแรกมี Bitwarden, 1Password และ Dashlane ให้เลือก
+
+</details>
+
+<details>
+<summary><b>จะรับเวอร์ชันใหม่ได้อย่างไร</b></summary>
+
+บน Windows นั้น Gennium จะแจ้งและติดตั้งเมื่อคุณยินยอม ส่วนบน Mac ให้ดาวน์โหลดดิสก์อิมเมจใหม่แล้วแทนที่แอป
+
+</details>
+
+<details>
+<summary><b>จะลบออกอย่างไร</b></summary>
+
+บน Windows ไปที่การตั้งค่า แล้วแอป ส่วนบน Mac ลาก Gennium ไปที่ถังขยะ
+
+</details>
+
+<a id="privacy"></a>
+
+## ความเป็นส่วนตัว
+
+Gennium ไม่ส่งข้อมูลการใช้งาน ประวัติ บุ๊กมาร์ก การตั้งค่า และผลรวมคาร์บอนฟุตพรินต์อยู่ในคอมพิวเตอร์ของคุณ และติดต่อเซิร์ฟเวอร์อื่นเฉพาะสิ่งที่คุณใช้ ได้แก่ เว็บไซต์ที่เปิดหรือบุ๊กมาร์ก เครื่องมือค้นหา ตัวแปลภาษา ร้านส่วนขยาย DNS ที่เลือก และ GitHub สำหรับเวอร์ชันใหม่บน Windows
+
+<a id="license"></a>
+
+## สัญญาอนุญาต
+
+[Apache License 2.0](../../LICENSE). ส่วนที่เป็นของผู้อื่นแสดงไว้ใน [THIRD-PARTY.md](../../THIRD-PARTY.md)
