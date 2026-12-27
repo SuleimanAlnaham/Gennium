@@ -954,7 +954,7 @@ mod tests {
         let Some(to) = std::env::var_os("GENNIUM_PRATINJAU").map(PathBuf::from) else { return };
         let dir = std::env::temp_dir().join(format!("gennium-halaman-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("pengaturan.json"), r#"{"welcomed":true,"lang":1,"updates":false,"restore":false}"#).unwrap();
+        std::fs::write(dir.join("pengaturan.json"), r#"{"welcomed":true,"lang":0,"updates":false,"restore":false}"#).unwrap();
         // Handle what was posted; the wallpaper is painted by another thread and arrives as a message.
         let settle = |ms: u64| unsafe {
             let end = std::time::Instant::now() + std::time::Duration::from_millis(ms);

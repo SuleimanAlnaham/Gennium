@@ -2,9 +2,11 @@
 
 <img src="icon.png" width="128" alt="Gennium icon">
 
-A light web browser for macOS with the night sky in place of a start page. The window, tabs, menus, settings, and home page are drawn by the same Rust code as in the edition for Windows, in colors of their own. Web pages are rendered by WebKit, which is part of macOS.
+A light and safe web browser for macOS with the night sky in place of a start page. The window, tabs, menus, settings, and home page are drawn by the same Rust code as in the edition for Windows, in the same colors. Web pages are rendered by WebKit, which is part of macOS.
 
 Needs macOS 15.4 or later, on Apple silicon or Intel.
+
+![Start page of Gennium on macOS](../screenshot/mac-start.png)
 
 ## Build
 

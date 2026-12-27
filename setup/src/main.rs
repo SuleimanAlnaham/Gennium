@@ -584,13 +584,13 @@ mod tests {
     #[test]
     fn halaman() {
         let Some(to) = std::env::var_os("GENNIUM_PRATINJAU").map(PathBuf::from) else { return };
-        lang::set(1);
+        lang::set(0);
         startup();
         let (tx, rx) = channel();
         let ago = |s: u64| Instant::now() - std::time::Duration::from_secs(s);
         let f = |px: i32, weight: i32, icon: bool| Font::new(px, weight, icon);
         let mut s = Setup {
-            hwnd: HWND::default(), dpi: 96, mode: Mode::Install, page: Page::Ready, target: None, lang: 1,
+            hwnd: HWND::default(), dpi: 96, mode: Mode::Install, page: Page::Ready, target: None, lang: 0,
             opts: [true; 2],
             born: ago(6), since: ago(6), goal: 0.0, shown: 0.0, end: None, exe: None, old: None, rx, tx,
             sky: (0..LEVELS).map(|_| None).collect(), hits: vec![], hover: None, glow: 0.0,
