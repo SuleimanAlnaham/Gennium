@@ -1,0 +1,32 @@
+# Words for the menu bar of macOS, and texts that are different there. Same columns as assets/lang.txt; an eighth one replaces the Indonesian text.
+Tidak bisa dipakai. Coba Ctrl atau Alt dengan satu huruf.|This cannot be used. Try Command with one letter.|No se puede usar. Prueba Comando con una letra.|无法使用。请尝试 Command 加一个字母。|لا يمكن استخدامه. جرّب Command مع حرف واحد.|Không dùng được. Hãy thử Command với một chữ cái.|Нельзя использовать. Попробуйте Command с одной буквой.|Tidak bisa dipakai. Coba Command dengan satu huruf.
+Berkas|File|Archivo|文件|ملف|Tệp|Файл
+Sunting|Edit|Edición|编辑|تحرير|Sửa|Правка
+Lihat|View|Visualización|显示|عرض|Xem|Вид
+Tentang Gennium|About Gennium|Acerca de Gennium|关于 Gennium|حول Gennium|Giới thiệu Gennium|О программе Gennium
+Pengaturan…|Settings…|Ajustes…|设置…|الإعدادات…|Cài đặt…|Настройки…
+Sembunyikan Gennium|Hide Gennium|Ocultar Gennium|隐藏 Gennium|إخفاء Gennium|Ẩn Gennium|Скрыть Gennium
+Sembunyikan yang lain|Hide Others|Ocultar otros|隐藏其他|إخفاء الآخرين|Ẩn ứng dụng khác|Скрыть остальные
+Tampilkan semua|Show All|Mostrar todo|全部显示|إظهار الكل|Hiện tất cả|Показать все
+Keluar dari Gennium|Quit Gennium|Salir de Gennium|退出 Gennium|إنهاء Gennium|Thoát Gennium|Завершить Gennium
+Urungkan|Undo|Deshacer|撤销|تراجع|Hoàn tác|Отменить
+Ulangi|Redo|Rehacer|重做|إعادة|Làm lại|Повторить
+Cari berikutnya|Find Next|Buscar siguiente|查找下一个|بحث عن التالي|Tìm tiếp|Найти далее
+Cari sebelumnya|Find Previous|Buscar anterior|查找上一个|بحث عن السابق|Tìm trước đó|Найти ранее
+Perbesar|Zoom In|Ampliar|放大|تكبير|Phóng to|Увеличить
+Perkecil|Zoom Out|Reducir|缩小|تصغير|Thu nhỏ|Уменьшить
+Ukuran asli|Actual Size|Tamaño real|实际大小|الحجم الأصلي|Kích thước thật|Исходный размер
+Kecilkan|Minimize|Minimizar|最小化|تصغير النافذة|Thu nhỏ cửa sổ|Свернуть
+Tidak ditemukan|Not found|No encontrado|未找到|غير موجود|Không tìm thấy|Не найдено
+Buka gambar di tab baru|Open Image in New Tab|Abrir imagen en pestaña nueva|在新标签页中打开图片|فتح الصورة في علامة جديدة|Mở hình ảnh trong tab mới|Открыть изображение в новой вкладке
+Masuk ke {}|Sign in to {}|Iniciar sesión en {}|登录 {}|تسجيل الدخول إلى {}|Đăng nhập vào {}|Вход на {}
+Nama pengguna|User name|Usuario|用户名|اسم المستخدم|Tên người dùng|Имя пользователя
+Kata sandi|Password|Contraseña|密码|كلمة المرور|Mật khẩu|Пароль
+Masuk|Sign in|Iniciar sesión|登录|تسجيل الدخول|Đăng nhập|Войти
+{} meminta izin tambahan: {}|{} asks for more access: {}|{} pide más acceso: {}|{} 请求更多权限：{}|{} يطلب أذونات إضافية: {}|{} yêu cầu thêm quyền: {}|{} запрашивает дополнительные разрешения: {}
+Lewat batas, tab lain langsung ditidurkan|Past the limit, other tabs go to sleep, then the oldest leave memory|Al superarlo, las demás pestañas se duermen y las más antiguas salen de la memoria|超过上限时休眠其他标签页，并从内存中释放最久未用的|عند تجاوز الحد تنام العلامات الأخرى ثم تُحرَّر الأقدم من الذاكرة|Vượt giới hạn sẽ cho ngủ các tab khác, rồi giải phóng tab cũ nhất khỏi bộ nhớ|При превышении лимита другие вкладки засыпают, затем самые старые выгружаются из памяти|Lewat batas, tab lain ditidurkan, lalu yang terlama dilepas dari memori
+Paling hemat, tapi isian formulir hilang|Saves the most. Tabs with unsent form input stay|Ahorra más. Las pestañas con formularios sin enviar se quedan|最省内存。含未提交表单内容的标签页会保留|الأكثر توفيرًا. تبقى العلامات التي فيها نماذج لم تُرسل|Tiết kiệm nhất. Tab có biểu mẫu chưa gửi được giữ lại|Экономит больше всего. Вкладки с неотправленными формами остаются|Paling hemat. Tab dengan isian yang belum dikirim tidak dilepas
+{} ingin membuka {}|{} wants to open {}|{} quiere abrir {}|{} 想要打开 {}|يريد {} فتح {}|{} muốn mở {}|{} хочет открыть {}
+Buka {}?|Open {}?|¿Abrir {}?|打开 {}？|هل تريد فتح {}؟|Mở {}?|Открыть {}?
+Jangan tampilkan dialog lagi dari situs ini|Do not show more dialogs from this site|No mostrar más diálogos de este sitio|不再显示此网站的对话框|عدم عرض المزيد من مربعات الحوار من هذا الموقع|Không hiện thêm hộp thoại từ trang web này|Больше не показывать окна этого сайта
+Buka pengaturan Windows, lalu pilih Gennium|macOS asks you to confirm|macOS te pedirá confirmación|macOS 会请你确认|سيطلب منك macOS التأكيد|macOS sẽ hỏi bạn xác nhận|macOS попросит подтверждения|macOS akan minta persetujuanmu dulu

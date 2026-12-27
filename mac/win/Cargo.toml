@@ -1,0 +1,17 @@
+[package]
+name = "gennium-win"
+version = "0.1.0"
+edition = "2021"
+description = "The part of the Win32 API that Gennium uses, on top of AppKit"
+license = "MIT"
+
+[lib]
+name = "windows"
+
+[dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"

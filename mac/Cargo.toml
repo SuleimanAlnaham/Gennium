@@ -1,0 +1,109 @@
+[package]
+name = "gennium"
+version = "1.2.3"
+edition = "2021"
+description = "Gennium, a light web browser for macOS: the shared code on AppKit and WebKit"
+license = "MIT"
+build = "build.rs"
+
+# A workspace of its own, so that the Windows build and its lock file stay as they are.
+[workspace]
+members = ["win"]
+
+[[bin]]
+name = "Gennium"
+path = "src/main.rs"
+
+[features]
+# Lets a script use the interface; see src/uji.rs. Never part of a release.
+uji = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The part of the Win32 API that the shared code uses, written on top of AppKit.
+windows = { path = "win", package = "gennium-win" }
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["objc2-uniform-type-identifiers"] }
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-text = "0.3"
+objc2-foundation = "0.3"
+objc2-image-io = "0.3"
+# Everything except the parts that need JavaScriptCore.
+objc2-web-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "bitflags",
+    "block2",
+    "objc2-app-kit",
+    "objc2-core-foundation",
+    "objc2-security",
+    "NSAttributedString",
+    "WKBackForwardList",
+    "WKBackForwardListItem",
+    "WKContentRuleList",
+    "WKContentRuleListStore",
+    "WKContentWorld",
+    "WKContextMenuElementInfo",
+    "WKDataDetectorTypes",
+    "WKDownload",
+    "WKDownloadDelegate",
+    "WKError",
+    "WKFindConfiguration",
+    "WKFindResult",
+    "WKFoundation",
+    "WKFrameInfo",
+    "WKHTTPCookieStore",
+    "WKNavigation",
+    "WKNavigationAction",
+    "WKNavigationDelegate",
+    "WKNavigationResponse",
+    "WKOpenPanelParameters",
+    "WKPDFConfiguration",
+    "WKPreferences",
+    "WKPreviewActionItem",
+    "WKPreviewActionItemIdentifiers",
+    "WKPreviewElementInfo",
+    "WKProcessPool",
+    "WKScriptMessage",
+    "WKScriptMessageHandler",
+    "WKScriptMessageHandlerWithReply",
+    "WKSecurityOrigin",
+    "WKSnapshotConfiguration",
+    "WKUIDelegate",
+    "WKURLSchemeHandler",
+    "WKURLSchemeTask",
+    "WKUserContentController",
+    "WKUserScript",
+    "WKWebExtension",
+    "WKWebExtensionAction",
+    "WKWebExtensionCommand",
+    "WKWebExtensionContext",
+    "WKWebExtensionController",
+    "WKWebExtensionControllerConfiguration",
+    "WKWebExtensionControllerDelegate",
+    "WKWebExtensionDataRecord",
+    "WKWebExtensionDataType",
+    "WKWebExtensionMatchPattern",
+    "WKWebExtensionMessagePort",
+    "WKWebExtensionPermission",
+    "WKWebExtensionTab",
+    "WKWebExtensionTabConfiguration",
+    "WKWebExtensionWindow",
+    "WKWebExtensionWindowConfiguration",
+    "WKWebView",
+    "WKWebViewConfiguration",
+    "WKWebpagePreferences",
+    "WKWebsiteDataRecord",
+    "WKWebsiteDataStore",
+    "WKWindowFeatures",
+] }
+objc2-uniform-type-identifiers = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true
