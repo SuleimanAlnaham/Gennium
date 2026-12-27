@@ -1,9 +1,9 @@
 [package]
 name = "gennium"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Gennium, a light web browser for macOS: the shared code on AppKit and WebKit"
-license = "MIT"
+license = "Apache-2.0"
 build = "build.rs"
 
 # A workspace of its own, so that the Windows build and its lock file stay as they are.
