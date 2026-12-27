@@ -777,7 +777,7 @@ impl App {
         engine::STILL.set(set.no_autoplay);
         engine::ASK.set(set.ask_dl);
         let marks = load(&dir, "bookmark.json").unwrap_or_else(|| {
-            [("Google", "https://www.google.com/"), ("YouTube", "https://www.youtube.com/"), ("Gmail", "https://mail.google.com/")]
+            [("Wikipedia", "https://www.wikipedia.org/"), ("OpenStreetMap", "https://www.openstreetmap.org/"), ("Internet Archive", "https://archive.org/")]
                 .map(|(t, u)| Bookmark { url: u.into(), title: t.into(), ..Default::default() })
                 .to_vec()
         });
