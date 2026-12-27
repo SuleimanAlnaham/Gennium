@@ -34,8 +34,6 @@ pub const RISE: u32 = 0x042631;
 /// The planet on title ribbons, and the square behind the logo in the profile menu.
 pub const GLOBE: u32 = 0xd104_1420;
 pub const PLATE: u32 = 0xf004_1420;
-/// The tab that closes itself: its fuse, and the spark at the end.
-pub const FUSE: (u32, u32, u32) = (0xff4b_7273, 0xffcf_d6d6, 0xffff_ffff);
 
 /// Colors of the default theme that are not mixed from its tint.
 pub fn base(theme: usize, dark: bool, black: bool) -> Option<[u32; 6]> {

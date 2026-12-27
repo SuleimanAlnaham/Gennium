@@ -390,7 +390,33 @@ impl App {
     }
     /// Width of the memory meter and the carbon footprint.
     fn meters_w(&self, w: i32) -> i32 {
-        self.s(if self.tool(METER) { 108 } else { 0 } + if self.carbon_shown(w) { 120 } else { 0 })
+        let gap = self.s(2);
+        (if self.tool(METER) { self.meters.1.0 + gap } else { 0 }) + if self.carbon_shown(w) { self.meters.1.1 + gap } else { 0 }
+    }
+    /// Both are as wide as what they say now. Digits have one width, so the toolbar only moves when there is one more.
+    pub(super) fn fit_meters(&mut self) {
+        let same = |t: String| -> String { t.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect() };
+        let now = (same(self.memory_label()), same(self.carbon_label()), self.dpi, self.set.scale);
+        if self.meters.0 != now {
+            let dc = unsafe { GetDC(Some(self.hwnd)) };
+            let c = Canvas::measure(dc);
+            let wide = |t: &str| self.s(42) + c.text_width(t, &self.fonts.small);
+            let sizes = (wide(&now.0), wide(&now.1));
+            drop(c);
+            unsafe { ReleaseDC(Some(self.hwnd), dc) };
+            self.meters = (now, sizes);
+        }
+    }
+    fn memory_label(&self) -> String {
+        match &self.doused {
+            Some((_, Some(mb), _)) if *mb > 0 => format!("−{mb} MB"),
+            Some((_, Some(_), _)) => tr("Sudah hemat").into(),
+            Some(_) => tr("Padam…").into(),
+            None => format!("{} MB", self.mem_total()),
+        }
+    }
+    fn carbon_label(&self) -> String {
+        format!("{} CO₂", carbon::weight(self.carbon.today().0))
     }
     /// Width of the toolbar's right end: menu, additional buttons, memory meter, and carbon footprint.
     fn tail_w(&self, w: i32) -> i32 {
@@ -431,13 +457,7 @@ impl App {
         }
         let d = rect(m.left + s(7), m.top + s(6), s(20), s(20));
         c.text("\u{ECAD}", &d, &self.fonts.icon, self.comet(), CENTER);
-        let label = match &self.doused {
-            Some((_, Some(mb), _)) if *mb > 0 => format!("−{mb} MB"),
-            Some((_, Some(_), _)) => tr("Sudah hemat").into(),
-            Some(_) => tr("Padam…").into(),
-            None => format!("{} MB", self.mem_total()),
-        };
-        c.text(&label, &rect(m.left + s(32), m.top, s(64), s(32)), &self.fonts.small, k.text, LEFT);
+        c.text(&self.memory_label(), &RECT { left: m.left + s(32), ..m }, &self.fonts.small, k.text, LEFT);
         self.hits.push((m, Hit::Meter));
     }
 
@@ -449,8 +469,7 @@ impl App {
         }
         let green = if self.dark { 0x3cc98a } else { lerp(0x3cc98a, 0, 0.45) };
         c.text(look::LEAF, &rect(m.left + self.s(7), m.top + self.s(6), self.s(20), self.s(20)), &self.fonts.icon, green, CENTER);
-        let label = format!("{} CO₂", carbon::weight(self.carbon.today().0));
-        c.text(&label, &rect(m.left + self.s(32), m.top, self.s(78), self.s(32)), &self.fonts.small, k.text, LEFT);
+        c.text(&self.carbon_label(), &RECT { left: m.left + self.s(32), ..m }, &self.fonts.small, k.text, LEFT);
         self.hits.push((m, Hit::Carbon));
     }
 
@@ -976,10 +995,11 @@ impl App {
             self.paint_dl_pill(&c, rect(w - tail - pw, y + s(1), pw - s(8), s(32)));
         }
         if self.tool(METER) {
-            self.paint_meter(&c, rect(w - tail, y + s(1), s(98), s(32)));
+            self.paint_meter(&c, rect(w - tail, y + s(1), self.meters.1.0, s(32)));
         }
         if self.carbon_shown(w) {
-            self.paint_carbon(&c, rect(w - tail + self.meters_w(w) - s(120), y + s(1), s(112), s(32)));
+            let wide = self.meters.1.1;
+            self.paint_carbon(&c, rect(w - tail + self.meters_w(w) - wide - s(2), y + s(1), wide, s(32)));
         }
         for (n, i) in self.extra_tools(w).into_iter().rev().enumerate() {
             self.button(&c, rect(w - s(44) - s(37) * (n as i32 + 1), y, s(34), s(34)), if i == LINK && self.copied { "\u{E73E}" } else { TOOLS[i].0 }, Hit::Tool(i as u8), true, None);
@@ -1055,8 +1075,17 @@ impl App {
         let k = self.col();
         let Some(col) = self.groups.get(g as usize - 1).map(|g| Self::GROUP_COLS[(g.color as usize - 1) % 6]) else { return };
         let label = self.group_label(g);
-        c.round(&r, s(9), 0x3300_0000 | (col & 0xff_ffff));
-        c.round(&rect(r.left + s(9), r.top + s(12), s(9), s(9)), s(4), 0xff00_0000 | col);
+        let v = self.glow(Hit::Group(g));
+        if v > 0.0 {
+            c.round(&r, (r.bottom - r.top) / 2, ((v * 150.0) as u32) << 24 | k.field);
+        }
+        // A star, from which a line runs to the tabs of the group: together they are a constellation.
+        let star = (r.left as f32 + s(13) as f32, (r.top + r.bottom) as f32 / 2.0);
+        c.outline(&[mark::star(star, s(7) as f32)], op(col));
+        let open = self.groups.get(g as usize - 1).is_some_and(|g| !g.collapsed);
+        if open && dy == 0 {
+            c.round(&rect(r.left + s(24), r.bottom - s(2), r.right - r.left - s(24), s(1).max(1)), 0, 0xb0 << 24 | col & 0xff_ffff);
+        }
         c.text(&label, &RECT { left: r.left + s(24), top: r.top, right: r.right - s(6), bottom: r.bottom }, &self.fonts.ui, k.text, LEFT);
         self.hits.push((RECT { top: if dy == 0 { 0 } else { r.top + dy }, bottom: r.bottom + dy, ..r }, Hit::Group(g)));
     }
@@ -1076,43 +1105,59 @@ impl App {
         let t = &self.tabs[i];
         let (id, on) = (t.id, i == self.active);
         let v = self.glow(Hit::Tab(id)).max(self.glow(Hit::TabClose(id))).max(self.glow(Hit::TabAudio(id)));
+        let rad = (r.bottom - r.top) / 2;
         if on {
-            c.round(&r, s(11), op(lerp(k.hover, ac, 0.22)));
-            c.round(&inset(&r, 1), s(10), op(k.hover));
+            // Lit from the side of its planet.
+            c.round(&r, rad, op(k.field));
+            c.round2(&r, rad, 0x66 << 24 | ga & 0xff_ffff, gb & 0xff_ffff);
         } else if v > 0.0 {
-            c.round(&r, s(11), ((v * 255.0) as u32) << 24 | k.field);
-        } else if dy == 0 && i + 1 < self.tabs.len() && i + 1 != self.active {
-            c.fill(&rect(r.right + s(1), r.top + s(10), 1, s(13)), k.hover);
+            c.round(&r, rad, ((v * 150.0) as u32) << 24 | k.field);
         }
-        if let Some(end) = t.burn {
-            // the fuse of a Meteor tab: shortens until the tab burns out
-            let total = (self.set.burn_min * 60).max(1) as f32;
-            let left = (end.saturating_duration_since(Instant::now()).as_secs_f32() / total).clamp(0.0, 1.0);
-            let full = r.right - r.left - s(20);
-            let len = ((full as f32 * left) as i32).max(s(4));
-            c.round(&rect(r.left + s(10), r.bottom - s(3), full, s(2)), s(1), op(k.field));
-            c.round2(&rect(r.left + s(10), r.bottom - s(3), len, s(2)), s(1), look::FUSE.0, look::FUSE.1);
-            c.round(&rect(r.left + s(8) + len, r.bottom - s(5), s(6), s(6)), s(3), look::FUSE.2);
-        } else if on {
-            let (m, half) = ((r.left + r.right) / 2, s(32).min(tw / 4));
-            c.round2(&rect(m - half, r.bottom - s(3), half * 2, s(3)), s(2), ga, gb);
-        }
-        if t.group != 0 {
-            if let Some(col) = self.groups.get(t.group as usize - 1).map(|g| g.color) {
-                let gc = 0xff00_0000 | Self::GROUP_COLS[(col as usize - 1) % 6];
-                c.round(&rect(r.left + s(7), r.top + s(2), (r.right - r.left - s(14)).max(s(4)), s(3)), s(2), gc);
+        // The icon of the site is the planet of its tab.
+        let mid = ((r.left + s(20)) as f32, (r.top + r.bottom) as f32 / 2.0);
+        if let Some(col) = (t.group != 0).then(|| self.groups.get(t.group as usize - 1)).flatten().map(|g| Self::GROUP_COLS[(g.color as usize - 1) % 6]) {
+            // The line of the constellation, with a small star at every tab.
+            let (line, dot) = (0xb0 << 24 | col & 0xff_ffff, s(3) as f32);
+            if dy == 0 {
+                c.round(&rect(r.left - s(4), r.bottom - s(2), r.right - r.left + s(4), s(1).max(1)), 0, line);
+                c.outline(&[mark::star((mid.0, r.bottom as f32 - s(1) as f32), dot)], op(col));
+            } else {
+                c.round(&rect(r.left + s(1), r.top - s(4), s(1).max(1), r.bottom - r.top + s(4)), 0, line);
+                c.outline(&[mark::star((r.left as f32 + s(1) as f32, mid.1), dot)], op(col));
             }
         }
         // On the top tab bar, the screen's top edge belongs to the tab: a cursor pushed all the way up still hits
         // it.
         self.hits.push((if dy == 0 { RECT { top: 0, ..r } } else { down(r) }, Hit::Tab(id)));
-        let mut x = r.left + s(11);
-        let mut right = r.right - s(6);
+        let sleeping = t.page == Page::Web && t.view.as_ref().is_none_or(|v| v.suspended) && !t.creating;
+        let mut x = r.left + s(12);
+        let mut right = r.right - s(8);
         if tw >= s(40) {
-            let iy = r.top + s(8);
+            let iy = (r.top + r.bottom - s(16)) / 2;
             let ir = rect(x, iy, s(16), s(16));
-            if t.loading {
-                c.arc(&ir, s(2), op(ac), self.spin, 260.0);
+            // The ring of the tab in front. While a page loads, a moon runs along it.
+            let (wide, thick) = (s(15) as f32, (dpi as f32 / 64.0).max(1.2));
+            let ring = |near: bool| {
+                if t.burn.is_some() || !(on || t.loading) {
+                    return;
+                }
+                c.outline(&[mark::orbit(mid, wide, thick, near)], if t.loading { 0x80 << 24 | ac & 0xff_ffff } else { op(ac) });
+                if t.loading && near == (self.spin < 180.0) {
+                    c.outline(&[mark::disc(mark::on_orbit(mid, wide, self.spin), s(3) as f32)], op(ac));
+                }
+            };
+            ring(false);
+            if let Some(end) = t.burn {
+                // What is left of a Meteor tab: the ring burns down.
+                let total = (self.set.burn_min * 60).max(1) as f32;
+                let left = (end.saturating_duration_since(Instant::now()).as_secs_f32() / total).clamp(0.0, 1.0);
+                let o = inset(&ir, -s(5));
+                c.arc(&o, s(2), op(lerp(k.bar, k.dim, 0.35)), 0.0, 360.0);
+                c.arc(&o, s(2), op(ac), -90.0, (360.0 * left).clamp(4.0, 359.9));
+            }
+            if on && t.burn.is_none() && t.page != Page::Web {
+                // Gennium's own pages have no icon of a site; in front they are a planet of their own.
+                c.round2(&inset(&ir, s(1)), s(7), ga, gb);
             } else if t.burn.is_some() && t.page != Page::Web {
                 c.text("\u{ECAD}", &ir, &self.fonts.icon, ac, CENTER);
             } else if t.page == Page::Web {
@@ -1133,17 +1178,24 @@ impl App {
                     c.text(g, &ir, &self.fonts.icon, ac, CENTER);
                 }
             }
-            x += s(25);
+            if sleeping && !on && !t.loading {
+                // Its page is asleep and takes little memory: the icon is dim, with a moon beside it.
+                c.round(&inset(&ir, -s(1)), s(4), 0x80 << 24 | if v > 0.0 { lerp(k.bar, k.field, v * 0.6) } else { k.bar });
+                let moon = ((ir.right - s(1)) as f32, (ir.bottom - s(2)) as f32);
+                c.outline(&[mark::disc(moon, s(6) as f32)], op(k.bar));
+                c.outline(&[mark::crescent(moon, dpi as f32 / 96.0 * 4.6)], op(k.dim));
+            }
+            ring(true);
+            x += s(27);
         }
         let close = tw >= s(90) || (on && tw >= s(64));
-        let sleeping = t.page == Page::Web && t.view.as_ref().is_none_or(|v| v.suspended) && !t.creating;
         let audio = (t.audio || t.muted).then_some(t.muted);
         if close {
-            let cr = rect(right - s(21), r.top + s(6), s(21), s(21));
+            let cr = rect(right - s(21), (r.top + r.bottom - s(21)) / 2, s(21), s(21));
             if on || v > 0.0 {
                 let g = self.glow(Hit::TabClose(id));
                 if g > 0.0 {
-                    c.round(&cr, s(7), ((g * 255.0) as u32) << 24 | 0xe0263c);
+                    c.round(&cr, s(11), ((g * 255.0) as u32) << 24 | 0xe0263c);
                 }
                 c.text("\u{E8BB}", &cr, &self.fonts.tiny, lerp(k.dim, 0xffffff, g), CENTER);
             }
@@ -1158,7 +1210,7 @@ impl App {
         }
         if right > x + s(12) {
             let fg = if on { k.text } else if sleeping { lerp(k.bar, k.dim, 0.6) } else { lerp(k.dim, k.text, v) };
-            c.text(t.label(), &RECT { left: x, top: r.top, right, bottom: r.bottom - s(1) }, &self.fonts.ui, fg, LEFT);
+            c.text(t.label(), &RECT { left: x, top: r.top, right, bottom: r.bottom - s(1) }, if on { &self.fonts.semi } else { &self.fonts.ui }, fg, LEFT);
         }
     }
 

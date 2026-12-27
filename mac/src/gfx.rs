@@ -394,6 +394,20 @@ impl Canvas {
         self.clipped(|c| c.add_round(r, radius), |c| c.blend(&stops, (r.left as f64, 0.0), (r.right as f64, 0.0)));
     }
 
+    /// Outlines in pixels, in one color.
+    pub fn outline(&self, all: &[Vec<(f32, f32)>], argb: u32) {
+        self.ink(argb);
+        let c = self.c();
+        for one in all {
+            CGContext::begin_path(c);
+            for (i, p) in one.iter().enumerate() {
+                let x = if self.flip == 0 { p.0 as f64 } else { self.flip as f64 - p.0 as f64 };
+                if i == 0 { CGContext::move_to_point(c, x, p.1 as f64) } else { CGContext::add_line_to_point(c, x, p.1 as f64) }
+            }
+            CGContext::fill_path(c);
+        }
+    }
+
     /// A planet with rings and a few stars. `argb` is the globe, `light` the rings and stars, and `r` the area they
     /// stand in.
     pub fn planet(&self, r: &RECT, argb: u32, light: u32) {
@@ -780,10 +794,9 @@ fn mask(g: char, px: f64) -> Option<CFRetained<CGImage>> {
     made
 }
 
-#[cfg(test)]
 #[path = "../../src/mark.rs"]
-#[allow(dead_code)] // the leaf is a symbol of macOS here
-mod mark;
+#[allow(dead_code)] // what macOS draws with curves of its own is only for the test
+pub mod mark;
 
 #[cfg(test)]
 mod tests {

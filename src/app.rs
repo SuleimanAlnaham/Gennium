@@ -668,6 +668,8 @@ pub struct App {
     /// What was loaded per day, for the carbon footprint.
     carbon: carbon::Log,
     carbon_saved: Instant,
+    /// What the two meters in the toolbar say, the size of the interface, and how wide that makes them.
+    meters: ((String, String, i32, u32), (i32, i32)),
     /// How strongly the planet of the first wallpaper glows, 0 to 4.
     glow_at: i32,
     /// The bar is shown temporarily in full screen because the cursor touched the top edge.
@@ -878,6 +880,7 @@ impl App {
             doused: None,
             carbon: carbon::Log::new(days),
             carbon_saved: Instant::now(),
+            meters: Default::default(),
             glow_at: 0,
             peek: false,
             timers: (false, false),
@@ -3317,6 +3320,7 @@ impl App {
     fn sync(&mut self) {
         self.apply_fullscreen();
         FULL.set(self.user_full);
+        self.fit_meters();
         let mut r = RECT::default();
         let _ = unsafe { GetClientRect(self.hwnd, &mut r) };
         let top = self.chrome_h();

@@ -1,5 +1,5 @@
 //! The shapes of Gennium's marks as outlines: the letter G with its moon, the planet, and the comet. GDI+ fills them on
-//! Windows. macOS draws the same shapes with curves of its own, and a test there compares the two.
+//! Windows. macOS draws the logo, the planet, and the comet with curves of its own, and a test there compares the two.
 pub type Point = (f32, f32);
 
 /// Points along an oval around `c`, moved outward by `out`; angles in degrees, 0 = right, clockwise.
@@ -85,4 +85,47 @@ pub fn leaf() -> Vec<Vec<Point>> {
         p.extend((0..STEPS).map(|i| stick(at(i), at(i + 1), T)));
     }
     p
+}
+
+/// How far the orbit around the icon of a tab leans, and how flat it looks from the side.
+const LEAN: f32 = -0.42;
+const FLAT: f32 = 0.31;
+
+/// Half of that orbit, `t` thick: the one in front of the icon, or the one behind it. In pixels, like what follows.
+pub fn orbit(c: Point, r: f32, t: f32, near: bool) -> Vec<Point> {
+    let from = if near { 0.0 } else { 180.0 };
+    let (sin, cos) = LEAN.sin_cos();
+    band((0.0, 0.0), (r, r * FLAT), t, from, from + 180.0).into_iter().map(|(x, y)| (c.0 + x * cos - y * sin, c.1 + x * sin + y * cos)).collect()
+}
+
+/// Where a moon stands on it; from 0 to 180 degrees it is in front of the icon.
+pub fn on_orbit(c: Point, r: f32, turn: f32) -> Point {
+    let ((s, k), (sin, cos)) = (turn.to_radians().sin_cos(), LEAN.sin_cos());
+    let (x, y) = (r * k, r * FLAT * s);
+    (c.0 + x * cos - y * sin, c.1 + x * sin + y * cos)
+}
+
+/// A waning moon, for what is asleep.
+pub fn crescent(c: Point, r: f32) -> Vec<Point> {
+    // Two circles that meet at the tips: the edge of the moon, and the shadow on it.
+    let mut p = along(c, (r, r), 0.0, 40.0, 290.0);
+    let (a, b) = (p[p.len() - 1], p[0]);
+    let mid = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+    for i in 1..12 {
+        let t = i as f32 / 12.0;
+        let pull = 1.6 * t * (1.0 - t);
+        let (x, y) = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+        p.push((x + (c.0 - mid.0) * pull, y + (c.1 - mid.1) * pull));
+    }
+    p
+}
+
+/// A star with four points.
+pub fn star(c: Point, r: f32) -> Vec<Point> {
+    (0..8)
+        .map(|i| {
+            let ((sin, cos), r) = ((i as f32 * 45.0).to_radians().sin_cos(), if i % 2 == 0 { r } else { r * 0.36 });
+            (c.0 + r * cos, c.1 + r * sin)
+        })
+        .collect()
 }

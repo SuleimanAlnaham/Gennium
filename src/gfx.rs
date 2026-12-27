@@ -9,7 +9,7 @@ use windows::Win32::System::Com::IStream;
 use windows::Win32::UI::Shell::SHCreateMemStream;
 
 #[path = "mark.rs"]
-mod mark;
+pub mod mark;
 use mark::Point;
 
 pub fn rect(x: i32, y: i32, w: i32, h: i32) -> RECT {
@@ -363,6 +363,11 @@ impl Canvas {
         unsafe { GdipCreateSolidFill(argb, &mut brush) };
         self.areas(all, put, brush as _);
         unsafe { GdipDeleteBrush(brush as _) };
+    }
+
+    /// Outlines in pixels, in one color.
+    pub fn outline(&self, all: &[Vec<Point>], argb: u32) {
+        self.plain(all, &|p| PointF { X: if self.flip == 0 { p.0 } else { self.flip as f32 - p.0 }, Y: p.1 }, argb);
     }
 
     /// A planet with rings and a few stars. `argb` is the globe, `light` the rings and stars, and `r` the area they
