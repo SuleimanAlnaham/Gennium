@@ -21,17 +21,27 @@ done
 
 [ -z "$test" ] || cargo test --workspace
 
+# Rust writes the path of every source file into the program. These flags leave the folders of
+# this computer out of it.
+sep=$(printf '\037')
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=~$sep--remap-path-prefix=$root=gennium"
+
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 app="$dist/Gennium.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 if [ -n "$universal" ]; then
-	for t in aarch64-apple-darwin x86_64-apple-darwin; do cargo build --release $features --target "$t"; done
+	# shellcheck disable=SC2086
+	cargo build --release $features --target aarch64-apple-darwin --target x86_64-apple-darwin
 	lipo -create -output "$app/Contents/MacOS/Gennium" "$CARGO_TARGET_DIR"/aarch64-apple-darwin/release/Gennium "$CARGO_TARGET_DIR"/x86_64-apple-darwin/release/Gennium
 else
 	# shellcheck disable=SC2086
 	cargo build --release $features
 	cp "$CARGO_TARGET_DIR/release/Gennium" "$app/Contents/MacOS/Gennium"
+fi
+if strings -a "$app/Contents/MacOS/Gennium" | grep -F "$HOME/"; then
+	echo "the program names folders of this computer" >&2
+	exit 1
 fi
 sed "s/@VERSION@/$version/g" Info.plist > "$app/Contents/Info.plist"
 mkdir -p "$app/Contents/Resources/ekstensi"
