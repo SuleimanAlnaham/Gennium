@@ -2824,6 +2824,7 @@ impl App {
             }
             Ev::DlTick => {
                 self.dl_poll();
+                self.dl_fade();
                 paint = !self.minimized;
             }
             Ev::Dom(id) => {
@@ -2949,7 +2950,7 @@ impl App {
 
     /// Timers that only run when needed: downloads (3) and peeking in full screen (4).
     fn side_timers(&mut self) {
-        let want = (self.dl_running(), self.user_full);
+        let want = (self.dl_moving(), self.user_full);
         for (id, ms, on, was) in [(3, 250, want.0, self.timers.0), (4, 120, want.1, self.timers.1)] {
             unsafe {
                 if on && !was {

@@ -30,6 +30,10 @@ pub struct Dl {
     last: Instant,
     /// Finished, but the file has since been moved or deleted.
     gone: bool,
+    /// Started since Gennium was opened, and not read from the list on disk.
+    fresh: bool,
+    /// Since when the toolbar says that it has ended.
+    told: Option<Instant>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -37,6 +41,8 @@ struct Saved { path: PathBuf, host: String, size: i64 }
 
 /// Delay after the last byte before a complete file counts as finished.
 const SETTLE: Duration = Duration::from_secs(2);
+/// How long the toolbar says that downloads have ended.
+const TOLD: Duration = Duration::from_secs(8);
 /// Button number for clearing downloads whose file is gone.
 const TIDY: u8 = 6;
 
@@ -226,7 +232,7 @@ impl App {
         for d in load::<Vec<Saved>>(&self.dir, "unduhan.json").unwrap_or_default() {
             self.dls.push(Dl {
                 tab: 0, op: None, job: None, keep: true, path: d.path, host: d.host, got: d.size, total: d.size, state: State::Done, why: "",
-                marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false,
+                marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: false, told: None,
             });
         }
     }
@@ -246,7 +252,7 @@ impl App {
         let d = Dl {
             tab,
             host: host_of(&engine::dl_url(&op)).into(), op: Some(op), job: None, keep, path: PathBuf::new(), got: 0, total: 0, state: State::Run,
-            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false,
+            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None,
         };
         self.dls.push(d);
         // A small file may be complete by now. That is news as well.
@@ -259,7 +265,7 @@ impl App {
         let job = crate::media::start_download(item, cookie, &dir);
         let mut d = Dl {
             tab: 0, host: job.host.clone(), op: None, job: Some(job), keep, path: PathBuf::new(), got: 0, total: 0, state: State::Run,
-            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false,
+            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None,
         };
         d.poll();
         self.dls.push(d);
@@ -298,6 +304,24 @@ impl App {
         self.dls.iter().any(|d| d.state == State::Run)
     }
 
+    /// What the toolbar says about downloads is going to change.
+    pub(super) fn dl_moving(&self) -> bool {
+        self.dls.iter().any(|d| d.state == State::Run || d.told.is_some())
+    }
+
+    /// Stop saying that downloads have ended: after a while, or when their own page is open. Not while others still run,
+    /// so that all of them are counted, nor under the pointer, nor while nobody can see it.
+    pub(super) fn dl_fade(&mut self) {
+        let wait = self.dl_running() || self.minimized || self.bar_hidden() || self.hover == Some(Hit::Downloads);
+        let Some(last) = self.dls.iter_mut().filter_map(|d| d.told.as_mut()).max() else { return };
+        if wait {
+            *last = Instant::now();
+        }
+        if last.elapsed() > TOLD || self.tabs[self.active].page == Page::Downloads {
+            self.dls.iter_mut().for_each(|d| d.told = None);
+        }
+    }
+
     /// Refresh every download that has not finished.
     pub(super) fn dl_poll(&mut self) {
         let mut changed = false;
@@ -310,6 +334,9 @@ impl App {
                 d.job = None;
             }
             changed |= was != (d.state == State::Done);
+            if before != d.state && (d.state == State::Done || d.state == State::Stopped && d.why != "Dibatalkan") {
+                d.told = Some(Instant::now());
+            }
             // Private windows and Meteor tabs leave no file names in the notification center.
             if d.keep && before != d.state {
                 let name = d.path.file_name().unwrap_or_default().to_string_lossy().to_string();
@@ -398,23 +425,42 @@ impl App {
 
     /// Width of the download pill on the toolbar; 0 when this session has no downloads.
     pub(super) fn dl_pill_w(&self, w: i32) -> i32 {
-        let show = self.dls.iter().any(|d| d.op.is_some() || d.job.is_some() || d.active > Duration::ZERO);
-        if !show || w <= self.s(700) {
+        let news = self.dl_news();
+        if w <= self.s(700) {
+            return if news.is_some() { self.s(34 + 8) } else { 0 }; // only the icon
+        }
+        if !self.dls.iter().any(|d| d.fresh) {
             return 0;
         }
         // Every digit counts as a zero, so that the bar does not move while the numbers change.
-        let text: String = self.dl_label().0.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect();
+        let text = news.as_ref().map_or_else(|| self.dl_label().0.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect(), |n| n.1.clone());
         let dc = unsafe { GetDC(Some(self.hwnd)) };
         let wide = Canvas::measure(dc).text_width(&text, &self.fonts.small);
         unsafe { ReleaseDC(Some(self.hwnd), dc) };
-        self.s(40 + 10 + 8) + wide
+        if news.is_some() { self.s(32 + 14 + 8) + wide.min(self.s(250)) } else { self.s(40 + 10 + 8) + wide }
+    }
+
+    /// What there is to say once the last download has ended: whether all went well, and the text. One line, however many
+    /// there were.
+    fn dl_news(&self) -> Option<(bool, String)> {
+        let told: Vec<&Dl> = self.dls.iter().filter(|d| d.told.is_some()).collect();
+        if told.is_empty() || self.dl_running() {
+            return None;
+        }
+        let bad = told.iter().filter(|d| d.state == State::Stopped).count();
+        let count = |t: &str, n: usize| if n > 1 { format!("{}  ·  {n}", tr(t)) } else { tr(t).to_string() };
+        Some(match told[..] {
+            _ if bad > 0 => (false, count("Unduhan gagal", bad)),
+            [one] => (true, one.name()),
+            _ => (true, count("Selesai", told.len())),
+        })
     }
 
     /// The text of that pill, and how far the downloads are, from 0 to 1.
     fn dl_label(&self) -> (String, f32) {
         let run: Vec<&Dl> = self.dls.iter().filter(|d| d.state == State::Run).collect();
         if run.is_empty() {
-            let d = self.dls.iter().rev().find(|d| d.op.is_some() || d.active > Duration::ZERO);
+            let d = self.dls.iter().rev().find(|d| d.fresh);
             return (tr(match d.map(|d| d.state) { Some(State::Paused) => "Dijeda", Some(State::Stopped) => "Unduhan", _ => "Selesai" }).to_string(), 1.0);
         }
         let (got, total) = run.iter().fold((0i64, 0i64), |a, d| (a.0 + d.got, a.1 + d.total.max(d.got)));
@@ -426,6 +472,14 @@ impl App {
         let k = self.col();
         let s = |v: i32| self.s(v);
         let g = self.glow(Hit::Downloads);
+        if let Some((well, text)) = self.dl_news() {
+            let (a, b) = self.grad();
+            let (icon, ink) = if well { (self.on_grad(), self.on_grad()) } else { (0xe0263c, k.text) };
+            if well { c.round2(&r, s(16), a, b) } else { c.round(&r, s(16), op(lerp(k.field, 0xe0263c, 0.18))) }
+            c.text(if well { "\u{E73E}" } else { "\u{E7BA}" }, &rect(r.left + s(9), r.top, s(16), r.bottom - r.top), &self.fonts.icon, icon, CENTER);
+            c.text(&text, &RECT { left: r.left + s(32), right: r.right - s(12), ..r }, &self.fonts.small, ink, LEFT);
+            return self.hits.push((r, Hit::Downloads));
+        }
         if g > 0.0 {
             c.round(&r, s(16), ((g * 255.0) as u32) << 24 | k.hover);
         }
