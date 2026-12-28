@@ -3,12 +3,17 @@
 //! unchanged. Coordinates are physical pixels from the top left, as on Windows.
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, clippy::missing_safety_doc, clippy::too_many_arguments)]
 
+#[path = "../../../win/base.rs"]
 pub mod base;
 mod clock;
 mod crypt;
 pub mod host;
 mod keyboard;
+#[path = "../../../win/names.rs"]
+mod names;
 mod net;
+#[path = "../../../win/vk.rs"]
+mod vk;
 mod window;
 
 pub mod core {

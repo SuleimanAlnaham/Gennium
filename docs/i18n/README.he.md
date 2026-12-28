@@ -146,6 +146,7 @@ Gennium נפתח בשפת המערכת, ואפשר לשנות אותה בכל ע
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

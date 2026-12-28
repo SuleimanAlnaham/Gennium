@@ -15,12 +15,12 @@ enum Ask {
     Mood,
     Habits,
     Move,
-    #[cfg_attr(windows, allow(dead_code))]
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     Passwords,
 }
 
 /// The steps after the greeting.
-#[cfg(windows)]
+#[cfg(not(target_os = "macos"))]
 const STEPS: [Ask; 3] = [Ask::Mood, Ask::Habits, Ask::Move];
 #[cfg(target_os = "macos")]
 const STEPS: [Ask; 4] = [Ask::Mood, Ask::Habits, Ask::Move, Ask::Passwords];
@@ -151,7 +151,7 @@ impl App {
             let y = h as f32 * (1.05 - life * 1.1);
             let x = w as f32 * r(3) + (t * (0.6 + r(4)) + r(5) * 6.3).sin() * s(26) as f32;
             let d = s(2) + (r(6) * s(5) as f32) as i32;
-            let a = ((life * 3.14).sin() * 210.0 * ease(t / 1.2)) as u32;
+            let a = ((life * std::f32::consts::PI).sin() * 210.0 * ease(t / 1.2)) as u32;
             c.round(&rect(x as i32, y as i32, d, d), d / 2, a << 24 | lerp(ga & 0xffffff, gb & 0xffffff, r(7)));
         }
         // The languages take as many lines as they need, and everything above moves up for them.

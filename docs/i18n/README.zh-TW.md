@@ -144,6 +144,7 @@ Gennium 以系統語言啟動，您可以隨時變更。翻譯功能可將網頁
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

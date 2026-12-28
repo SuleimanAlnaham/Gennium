@@ -14,9 +14,12 @@ use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 #[cfg(target_os = "macos")]
 #[path = "../mac/src/shell.rs"]
-mod mac;
-#[cfg(target_os = "macos")]
-pub use mac::*;
+mod host;
+#[cfg(target_os = "linux")]
+#[path = "../linux/src/shell.rs"]
+mod host;
+#[cfg(not(windows))]
+pub use host::*;
 
 #[cfg(windows)]
 const PROG: &str = "GenniumHTML";
@@ -84,9 +87,9 @@ const MARK_FILES: [&str; 2] = ["Bookmarks", "AccountBookmarks"];
 const PLACES: &str = "places.sqlite";
 
 /// Profiles of other browsers on this computer: the browser's name (and its profile) and the folder.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn sources() -> Vec<(String, PathBuf)> {
-    let root = PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("Library/Application Support");
+    let root = host::profiles();
     find_sources(&root, &root)
 }
 
@@ -128,8 +131,8 @@ fn find_sources(local: &Path, roam: &Path) -> Vec<(String, PathBuf)> {
         v
     };
     let mut out = vec![];
-    #[cfg(target_os = "macos")]
-    let (chromiums, foxes) = mac::browsers(local, roam);
+    #[cfg(not(windows))]
+    let (chromiums, foxes) = host::browsers(local, roam);
     #[cfg(windows)]
     let (chromiums, foxes) = browsers(local, roam);
     for (name, root) in chromiums {
@@ -245,8 +248,8 @@ unsafe fn rows(file: &Path, sql: &str, n: i32) -> Option<Vec<Vec<String>>> {
     use std::ffi::{c_char, c_int, c_void};
     #[cfg(windows)]
     type Db = *mut c_void;
-    #[cfg(target_os = "macos")]
-    let (open, close, prepare, step, done, text, size) = mac::sqlite();
+    #[cfg(not(windows))]
+    let (open, close, prepare, step, done, text, size) = host::sqlite();
     #[cfg(windows)]
     let (open, close, prepare, step, done, text, size) = {
     use windows::core::s;
@@ -471,7 +474,7 @@ mod tests {
     #[test]
     fn profil_chrome_dengan_akun() {
         let base = std::env::temp_dir().join(format!("gennium-uji-impor-{}", std::process::id()));
-        let dir = base.join(if cfg!(windows) { "Google\\Chrome\\User Data\\Default" } else { "Google/Chrome/Default" });
+        let dir = base.join(if cfg!(windows) { "Google\\Chrome\\User Data\\Default" } else if cfg!(target_os = "macos") { "Google/Chrome/Default" } else { ".config/google-chrome/Default" });
         std::fs::create_dir_all(&dir).unwrap();
         let file = |n: &str, u: &str| std::fs::write(dir.join(n), format!(r#"{{"roots":{{"bookmark_bar":{{"children":[{{"name":"F","children":[{{"name":"{n}","url":"{u}"}}]}}]}}}}}}"#)).unwrap();
         // Chrome signed in to a Google account: there is no "Bookmarks" file.

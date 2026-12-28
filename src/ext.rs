@@ -84,7 +84,7 @@ impl App {
         for v in self.tabs.iter().filter_map(|t| t.view.as_ref()) {
             v.use_blocker(false);
         }
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         if let Some(e) = self.live_exts().map(|(_, e)| e).find(|e| e.id == crx::UBLOCK) {
             let dir = crx::folder(&self.dir, &e.id);
             let view = self.tabs.iter().filter(|t| t.burn.is_none()).find_map(|t| t.view.as_ref());
@@ -100,12 +100,12 @@ impl App {
         }
         #[cfg(windows)]
         let list: Vec<Saved> = load(&self.dir, "ekstensi.json").unwrap_or_default();
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         let mut list: Vec<Saved> = load(&self.dir, "ekstensi.json").unwrap_or_default();
         // Extensions that come with the application, the first time this profile sees them.
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         let gifts = crate::bundle::unpack(&self.dir);
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         list.extend(gifts.iter().filter(|id| !list.iter().any(|s| s.id == **id)).map(|id| Saved { id: id.clone(), on: true, gone: false, pin: true, stale: false, told: String::new() }).collect::<Vec<_>>());
         for s in list {
             // Downloaded updates are installed here, while the web engine is not running yet.
@@ -121,7 +121,7 @@ impl App {
                 e.told = s.told;
             }
         }
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         if !gifts.is_empty() {
             self.save_exts();
         }
@@ -304,7 +304,7 @@ impl App {
                 match crx::read(&crx::folder(&dir, &key)) {
                     Ok(info) => {
                         // Chosen in the welcome: no message about pages that are already open, because there are none.
-                        #[cfg(target_os = "macos")]
+                        #[cfg(not(windows))]
                         if self.intro.is_some() {
                             let _ = std::fs::write(crx::folder(&dir, &id).with_extension("ada"), "");
                         }
@@ -680,16 +680,20 @@ impl App {
         // Loading a folder: a button with text when there is room for it, else only its icon.
         let lw = c.text_width(tr("Muat ekstensi"), &self.fonts.semi) + s(62);
         let roomy = w - s(32) - bw - lw > s(290);
+        // Nothing to load where the web engine cannot run extensions.
+        let able = !cfg!(target_os = "linux");
         let load = if self.private { 0 } else { s(12) + if roomy { lw } else { s(34) } };
         let none = match () {
             _ if !list.is_empty() => "",
             _ if self.private => tr("Ekstensi tidak berjalan di jendela privat."),
             _ => tr("Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Gennium."),
         };
-        self.hero(&c, buf, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), bw + load, Orb::Moons, none);
-        self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+        self.hero(&c, buf, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), if able { bw + load } else { 0 }, Orb::Moons, none);
+        if able {
+            self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+        }
         // It has to be here: the puzzle icon only appears on the toolbar once an extension is installed.
-        if !self.private {
+        if able && !self.private {
             let right = hero.right - s(26) - bw;
             if roomy {
                 self.pill(&c, rect(right - lw, y0 + s((HERO - KNOB) / 2), lw, s(KNOB)), "\u{E8E5}", "Muat ekstensi", Hit::Ext(0, LOAD), false);

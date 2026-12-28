@@ -191,7 +191,7 @@ fn genuine(raw: &[u8]) -> Option<()> {
     any.then_some(())
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub use crate::secret::{signed, whole};
 
 /// What `signed` needs of the text that was signed: its digest.
@@ -470,7 +470,7 @@ pub fn read(dir: &Path) -> Result<Info, String> {
 fn address(id: &str, version: &str, response: &str) -> String {
     #[cfg(windows)]
     let engine = crate::engine::version().split(' ').next().unwrap_or("120.0.0.0");
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     let engine = crate::engine::CHROME;
     format!(
         "https://clients2.google.com/service/update2/crx?response={response}&os=win&arch=x64&os_arch=x86_64&prod=chromiumcrx\
@@ -611,24 +611,24 @@ pub fn unmarked<'a>(dir: &Path, url: &'a str) -> Option<&'a str> {
     Some(u.strip_suffix('#').unwrap_or(u))
 }
 /// WebKit has real tabs, popups, and clicks for extensions, but not every function of Chrome.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 fn shim(dir: &Path) -> String {
     include_str!("../mac/ekstensi.js").replace("__CHROME__", crate::engine::CHROME).replace("__ADMIN__", admin(dir, crate::engine::ADBLOCK.get()))
 }
 
 /// uBlock Origin Lite, which comes with Gennium on macOS.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub const UBLOCK: &str = "ddkjiahejlhfcafbddmgiahcphecmpfh";
 
 /// While Gennium blocks ads itself, uBlock does not have to hold the same two lists a second time. Its other lists stay.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 fn admin(dir: &Path, own: bool) -> &'static str {
     let ublock = dir.file_stem().is_some_and(|n| n == UBLOCK);
     if ublock && own { r#"{"rulesets":["-easylist","-easyprivacy"]}"# } else { "{}" }
 }
 
 /// Renew the adapter in the folder of an extension. True when it changed, so that the extension has to be loaded again.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn tune(dir: &Path) -> bool {
     let read = || std::fs::read(dir.join("gennium-ekstensi.js")).ok();
     let old = read();
@@ -1009,7 +1009,7 @@ mod tests {
         assert_eq!(two_numbers(&[&[0x30, 38, 2, 33][..], &[1; 33], &[2, 1, 1]].concat()), None);
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     #[test]
     fn daftar_iklan_sekali_saja() {
         let at = |n: &str| admin(&Path::new("/data/ekstensi").join(n), true).contains("-easylist");
@@ -1018,7 +1018,7 @@ mod tests {
         assert!(serde_json::from_str::<Value>(admin(Path::new(UBLOCK), true)).is_ok());
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     #[test]
     fn isi_folder() {
         let dir = std::env::temp_dir().join(format!("gennium-timbang-{}", std::process::id()));

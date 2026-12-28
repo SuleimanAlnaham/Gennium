@@ -11,6 +11,35 @@ pub fn open(what: &str) {
     let _ = std::process::Command::new("/usr/bin/open").arg(what).spawn();
 }
 
+/// Open the folder of a file with the file selected.
+pub fn show_file(f: &Path) {
+    let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(f).spawn();
+}
+
+/// The settings of macOS for notifications.
+pub fn open_notes() {
+    open("x-apple.systempreferences:com.apple.Notifications-Settings.extension");
+}
+
+fn home() -> PathBuf {
+    PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| ".".into()))
+}
+
+/// Where programs keep their data, and so also other browsers their profiles.
+pub fn data() -> PathBuf {
+    home().join("Library/Application Support")
+}
+pub use data as profiles;
+
+pub fn downloads() -> PathBuf {
+    home().join("Downloads")
+}
+
+/// The one of macOS also opens ZIP.
+pub fn tar() -> std::process::Command {
+    std::process::Command::new("/usr/bin/tar")
+}
+
 /// The name of the program macOS would open an address with. None: there is none.
 pub fn program_for(url: &str) -> Option<String> {
     let u = NSURL::URLWithString(&NSString::from_str(url))?;

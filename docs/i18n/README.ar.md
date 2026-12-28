@@ -146,6 +146,7 @@ macOS وWindows متاحان الآن، وستتبعهما أنظمة أخرى.
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

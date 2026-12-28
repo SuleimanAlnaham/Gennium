@@ -144,6 +144,7 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

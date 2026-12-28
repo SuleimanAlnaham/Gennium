@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 use crate::gfx as pictures;
 /// The file for a small picture.
 pub use pictures::png;
@@ -126,6 +126,9 @@ fn lock_in() -> bool {
     }
 }
 
+#[cfg(target_os = "linux")]
+use crate::shell::lock_in;
+
 /// The same on Windows: a level of trust at which nothing of the user can be written, no other programs, and no code but
 /// that of Windows.
 #[cfg(windows)]
@@ -243,9 +246,9 @@ mod pictures {
 #[cfg(feature = "uji")]
 fn escape() -> String {
     let yes = |b: bool| if b { "BISA" } else { "ditolak" };
-    let home = std::fs::read_dir("/Users").is_ok();
+    let home = std::fs::read_dir(if cfg!(target_os = "macos") { "/Users" } else { "/home" }).is_ok();
     let read = std::fs::read("/etc/hosts").is_ok();
-    let write = std::fs::write("/private/tmp/gennium-sekat", "x").is_ok();
+    let write = std::fs::write(if cfg!(target_os = "macos") { "/private/tmp/gennium-sekat" } else { "/tmp/gennium-sekat" }, "x").is_ok();
     let net = std::net::TcpStream::connect_timeout(&([1, 1, 1, 1], 443).into(), Duration::from_secs(2)).is_ok();
     let own = std::net::TcpListener::bind("127.0.0.1:0").is_ok();
     let run = Command::new("/bin/ls").stdout(Stdio::null()).status().is_ok();

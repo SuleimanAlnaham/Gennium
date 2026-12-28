@@ -19,7 +19,11 @@ For anything larger than a small fix, open an issue first so we can agree on the
    ```powershell
    .\build.ps1 -Test
    ```
-   A change in `src/` affects both editions. With [mingw-w64](https://www.mingw-w64.org/), a Mac can check the Windows browser too: `cargo check --target x86_64-pc-windows-gnu -p gennium`.
+   On Linux, with the packages named in [its own page](linux/README.md):
+   ```sh
+   linux/build.sh --test
+   ```
+   A change in `src/` affects all editions. With [mingw-w64](https://www.mingw-w64.org/), a Mac can check the Windows browser too: `cargo check --target x86_64-pc-windows-gnu -p gennium`. The edition for Linux builds anywhere with Docker: `linux/build.sh --docker --test`.
 3. Keep the change focused, and match the style of the surrounding code.
 4. Open a pull request that says what changed and why.
 5. In your first pull request, agree to the [CLA](CLA.md) with this comment: `I have read the Gennium CLA, version 1.0, and I agree to it.` You keep the copyright to your work.
@@ -28,10 +32,11 @@ For anything larger than a small fix, open an issue first so we can agree on the
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The browser, shared by both editions: window, tabs, drawing, settings, start page, and extensions |
+| `src/` | The browser, shared by all editions: window, tabs, drawing, settings, start page, and extensions |
 | `src/look.rs` | Name, colors, and page addresses |
 | `src/scene.rs`, `src/sky.rs`, `src/orbs.rs`, `src/mark.rs` | The wallpapers, the sky above the built-in pages, and the shapes of the logo, the comet, and the leaf |
 | `src/engine.rs` | WebView2 |
+| `src/webkit.rs`, `src/socks.rs` | Scripts for pages in WebKit, and the proxy for encrypted DNS, both on macOS and Linux |
 | `src/climb.rs`, `src/doh.rs` | HTTPS first, and encrypted DNS |
 | `src/icon.rs`, `src/logo.rs` | Logos of websites, and the locked process that opens them |
 | `src/carbon.rs` | The carbon footprint: the model, and the totals per day |
@@ -41,14 +46,16 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `src/moving.rs` | Export and import of bookmarks, history, and settings, for moving to another computer |
 | `src/web.rs` | The requests Gennium itself sends |
 | `mac/` | The macOS edition: WebKit, AppKit, and the comparison with other browsers; see [its own page](mac/README.md) |
+| `linux/` | The Linux edition: WebKitGTK and GTK 4; see [its own page](linux/README.md) |
+| `win/` | Types and numbers of Windows that the shared code uses, for the systems that do not have them |
 | `setup/` | The installer and uninstaller for Windows |
-| `assets/` | Icons (made by `tools/icons.py`), the ad blocker, and the texts of the interface |
+| `assets/` | Icons (made by `tools/icons.py`; those of the interface on Linux by `tools/fluent.py`), the ad blocker, and the texts of the interface |
 | `store/` | Packaging for the Microsoft Store |
 | `docs/` | The README in other languages, and its pictures |
 
 ## Translations
 
-The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS in `mac/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).
+The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS or Linux in `mac/lang.txt` and `linux/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).
 
 The README is in `docs/i18n/`, one file per language.
 
@@ -56,7 +63,7 @@ The README is in `docs/i18n/`, one file per language.
 
 Renew the lists of the ad blocker first: `python3 tools/filters.py easylist.txt easyprivacy.txt assets/blocker.zip`, with both files from [easylist.to](https://easylist.to/). On macOS uBlock Origin Lite leaves these two lists to Gennium.
 
-Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe` and `Gennium.dmg`; both signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
+Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, and `Gennium-arm64.deb`; the signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 
 ## Security
 

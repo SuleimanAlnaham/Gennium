@@ -17,11 +17,15 @@ fn sumber_rilis() {
 }
 
 /// The public half of a key that was thrown away, and what it signed: the file below as version 9.1.0.
-const TRIED: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWtaa3pV2lJk3RIvQch0LH0Te/xl/mUbx4SB5T1el5QWNlkBOiLjqKD6YQEXJpzLfr3gqtgLwxuWz2THGR8jojA==";
-const SIG: &str = if cfg!(target_os = "macos") {
-    "MEUCIGZr3lUeaopS2zR3s+wCnY7o3WEsVJG3UHKVmQLfYVpIAiEA6vnqhnv5OmRJXnBzGYTNEFxG/oELmgCB0sgUb7SpazA="
+const TRIED: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0KdopJ6UWoYZqsQ36f/CrjiYODbp2h46D9FyWOtlPry71aufO1UOiRdjYDOzneN9FvQ767xx0Iu/Ukcb2Gza6g==";
+const SIG: &str = if cfg!(windows) {
+    "MEYCIQD/scadSHePv+ew8Vrf+ZsVG0zucWTzqvz5MbkmZ1dBDQIhANkraraF5TPgakdTXZvGE1kp71gCwsDGsFIrPunUhW87"
+} else if cfg!(target_os = "macos") {
+    "MEUCIQD789G/RpsBJ/ooozHq26cZ84M2mbKp1/kMYITYYWLVwQIgAwVVlL299D3QHV6UaDiYfW+8gkMTW5OmThwh+hl21uc="
+} else if cfg!(target_arch = "aarch64") {
+    "MEUCIQD4UJyG3yN6/PyqSlVnKn/p2vaRs52bgATSGPaieqrCtQIgWeSl6t/MhwSZljf04161EqVHH8jDz7WBlShAbktxnJo="
 } else {
-    "MEUCIQD/3eUCMAQbcZzSDq9lZqPR3twK2RkwkQIn2WvYQuvg/wIgVrjruHXMfPYDi/OfSEX9T4rP+P1phQ9sUu/rUkQAmTk="
+    "MEUCIC5qKyuwI8Mmtsna4SQtmF+xarP+lXTGIBxeRQbkNqtsAiEA+N5YNX2OZy2T91UuJhBsedlpjovwCKlP13IjxK/6IaQ="
 };
 
 /// A fake server replaces GitHub. Only the signed file of the version it was signed for is offered, and only from there.

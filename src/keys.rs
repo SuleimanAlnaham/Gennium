@@ -36,7 +36,7 @@ const fn act(id: &'static str, label: &'static str, cmd: Cmd, main: u32, also: &
     Act { id, label, cmd, main, also }
 }
 
-pub const ACTS: [Act; 22] = [
+pub const ACTS: &[Act] = &[
     act("new-tab", "Tab baru", Cmd::NewTab, ctrl(VK_T), &[ctrl(VK_N)]),
     act("ember", "Tab Meteor", Cmd::Burn, ctrl_shift(VK_E), &[]),
     act("close-tab", "Tutup tab", Cmd::CloseTab, ctrl(VK_W), &[ctrl(VK_F4)]),
@@ -56,6 +56,7 @@ pub const ACTS: [Act; 22] = [
     act("save-page", "Simpan halaman", Cmd::SavePage, ctrl(VK_S), &[]),
     act("private", "Jendela privat", Cmd::Private, ctrl_shift(VK_N), &[]),
     act("full-screen", "Layar penuh", Cmd::Fullscreen, plain(VK_F11), &[]),
+    #[cfg(not(target_os = "linux"))] // WebKitGTK has no small window for videos
     act("pip", "Video di jendela kecil", Cmd::Pip, alt(VK_P), &[]),
     act("translate", "Terjemahkan halaman", Cmd::Translate, alt(VK_T), &[]),
     act("vertical-tabs", "Tab vertikal", Cmd::SideTabs, ctrl_shift(VK_OEM_COMMA), &[]),
@@ -141,7 +142,7 @@ pub fn set(own: &[(String, u32)]) {
 /// Use `chord` for entry `i`, and return the list for the settings file.
 pub fn choose(i: usize, chord: u32) -> Vec<(String, u32)> {
     NOW.with_borrow_mut(|n| n[i] = chord);
-    NOW.with_borrow(|n| n.iter().zip(&ACTS).filter(|(c, a)| **c != a.main).map(|(c, a)| (a.id.to_string(), *c)).collect())
+    NOW.with_borrow(|n| n.iter().zip(ACTS).filter(|(c, a)| **c != a.main).map(|(c, a)| (a.id.to_string(), *c)).collect())
 }
 
 /// The names of the keys, in the order they are pressed.
@@ -197,7 +198,6 @@ mod tests {
         assert_eq!(find(ctrl(VK_N)), Some(Cmd::NewTab));
         assert_eq!(find(ctrl_shift(VK_T)), Some(Cmd::Reopen));
         assert_eq!(find(ctrl_shift(VK_E)), Some(Cmd::Burn));
-        assert_eq!(find(alt(VK_P)), Some(Cmd::Pip));
         assert_eq!(find(alt(VK_T)), Some(Cmd::Translate));
         assert_eq!(find(ctrl(VK_9)), Some(Cmd::TabN(8)));
         assert_eq!(find(plain(VK_T)), None);
@@ -212,7 +212,7 @@ mod tests {
             assert!(allowed(*c), "{:?}", names(*c));
             assert!(!all[..n].contains(c), "{:?}", names(*c));
         }
-        for a in &ACTS {
+        for a in ACTS {
             assert!(include_str!("../assets/lang.txt").contains(&format!("\n{}|", a.label)), "{}", a.label);
         }
     }
@@ -220,10 +220,10 @@ mod tests {
     #[test]
     fn pintasan_sendiri() {
         let own = |v: &[(&str, u32)]| set(&v.iter().map(|x| (x.0.to_string(), x.1)).collect::<Vec<_>>());
-        own(&[("pip", alt(VK_OEM_PERIOD))]);
-        assert_eq!(find(alt(VK_OEM_PERIOD)), Some(Cmd::Pip));
-        assert_eq!(find(alt(VK_P)), None);
-        assert!(given_up(alt(VK_P)) && !given_up(ctrl(VK_T)));
+        own(&[("translate", alt(VK_OEM_PERIOD))]);
+        assert_eq!(find(alt(VK_OEM_PERIOD)), Some(Cmd::Translate));
+        assert_eq!(find(alt(VK_T)), None);
+        assert!(given_up(alt(VK_T)) && !given_up(ctrl(VK_T)));
         // A second built-in shortcut gives way to the user's choice.
         own(&[("history", ctrl(VK_R))]);
         assert_eq!(find(ctrl(VK_R)), Some(Cmd::History));
@@ -231,14 +231,14 @@ mod tests {
         // Swapped pairs stay; doubles, unknown names, and copy do not.
         own(&[("history", ctrl(VK_J)), ("downloads", ctrl(VK_H))]);
         assert_eq!((find(ctrl(VK_J)), find(ctrl(VK_H))), (Some(Cmd::History), Some(Cmd::Downloads)));
-        own(&[("history", ctrl(VK_T)), ("nothing", alt(VK_Q)), ("pip", ctrl(VK_C))]);
+        own(&[("history", ctrl(VK_T)), ("nothing", alt(VK_Q)), ("translate", ctrl(VK_C))]);
         assert_eq!((find(ctrl(VK_T)), find(ctrl(VK_H))), (Some(Cmd::NewTab), Some(Cmd::History)));
         assert_eq!((find(alt(VK_Q)), find(ctrl(VK_C))), (None, None));
         assert!(!allowed(ctrl(VK_1)) && !allowed(alt(VK_F4)) && !allowed(plain(VK_A)) && !allowed(SHIFT | VK_A.0 as u32));
         own(&[]);
-        let i = ACTS.iter().position(|a| a.id == "pip").unwrap();
+        let i = ACTS.iter().position(|a| a.id == "translate").unwrap();
         assert_eq!(taken(i, ctrl(VK_T)).map(|a| a.id), Some("new-tab"));
-        assert_eq!(choose(i, alt(VK_Q)), vec![("pip".to_string(), alt(VK_Q))]);
-        assert!(choose(i, alt(VK_P)).is_empty());
+        assert_eq!(choose(i, alt(VK_Q)), vec![("translate".to_string(), alt(VK_Q))]);
+        assert!(choose(i, alt(VK_T)).is_empty());
     }
 }

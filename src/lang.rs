@@ -38,7 +38,7 @@ fn system() -> String {
     let n = unsafe { LCIDToLocaleName(GetUserDefaultUILanguage() as u32, Some(&mut b), 0) }.max(1) as usize;
     String::from_utf16_lossy(&b[..n - 1])
 }
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 use crate::shell::system_language as system;
 
 /// The number of the language for a name such as `pt-PT`, `zh-Hant-HK`, or `in`; English when Gennium does not speak it.
@@ -79,7 +79,9 @@ fn table(lang: usize) -> &'static HashMap<&'static str, &'static str> {
     T[lang].get_or_init(|| {
         #[cfg(windows)]
         let lines = include_str!("../assets/lang.txt").lines();
-        // What only exists on macOS, or is different there, comes later and wins.
+        // What only exists on macOS or Linux, or is different there, comes later and wins.
+        #[cfg(target_os = "linux")]
+        let lines = include_str!("../assets/lang.txt").lines().chain(include_str!("../mac/lang.txt").lines()).chain(include_str!("../linux/lang.txt").lines());
         #[cfg(target_os = "macos")]
         let lines = include_str!("../assets/lang.txt").lines().chain(include_str!("../mac/lang.txt").lines());
         lines
@@ -89,21 +91,22 @@ fn table(lang: usize) -> &'static HashMap<&'static str, &'static str> {
                 // The first column is also the Indonesian text, unless there is one more at the end.
                 let own = (lang == 1).then(|| l.split('|').nth(LANGS.len())).flatten();
                 let text = own.or_else(|| l.split('|').nth(column(lang)))?;
-                #[cfg(target_os = "macos")]
-                let text = if own.is_some() { text } else { mac_name(text) };
+                #[cfg(not(windows))]
+                let text = if own.is_some() { text } else { named_here(text) };
                 Some((key, text))
             })
             .collect()
     })
 }
 
-/// The names macOS uses for what the texts of Windows mention. The keys stay as they are in the code.
-#[cfg(target_os = "macos")]
-fn mac_name(s: &'static str) -> &'static str {
+/// The names this system uses for what the texts of Windows mention. The keys stay as they are in the code.
+#[cfg(not(windows))]
+fn named_here(s: &'static str) -> &'static str {
     if !["WebView2", "Windows"].iter().any(|w| s.contains(w)) {
         return s;
     }
-    let s = s.replace("WebView2 Runtime", "WebKit").replace("WebView2", "WebKit").replace("Windows", "macOS");
+    let system = if cfg!(target_os = "macos") { "macOS" } else { "Linux" };
+    let s = s.replace("WebView2 Runtime", "WebKit").replace("WebView2", "WebKit").replace("Windows", system);
     Box::leak(s.into_boxed_str())
 }
 

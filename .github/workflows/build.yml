@@ -44,3 +44,35 @@ jobs:
           name: gennium
           path: dist/*
           if-no-files-found: error
+
+  linux:
+    strategy:
+      matrix:
+        runs-on: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runs-on }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Rust and the libraries
+        run: |
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config glib-networking \
+            libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev libgnutls28-dev libsqlite3-dev libarchive-tools
+
+      - name: Test and build
+        run: |
+          linux/build.sh --test --deb
+          echo "Commit \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          (cd dist/linux && sha256sum *) | sed 's/^\(\S*\)\s*\(.*\)$/- `\2` SHA-256 `\1`/' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/linux/*
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gennium-${{ matrix.runs-on }}
+          path: dist/linux/*
+          if-no-files-found: error

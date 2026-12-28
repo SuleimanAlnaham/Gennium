@@ -51,8 +51,9 @@ fn missing(path: &std::path::Path) -> bool {
     let root: std::path::PathBuf = path.components().take(2).collect();
     #[cfg(windows)]
     let far = unsafe { GetDriveTypeW(&HSTRING::from(root.as_path())) } == 4; // DRIVE_REMOTE
-    #[cfg(target_os = "macos")]
-    let far = root == std::path::Path::new("/Volumes"); // other disks, among them those on a network
+    #[cfg(not(windows))]
+    // Other disks, among them those on a network.
+    let far = ["/Volumes", "/media", "/mnt", "/run"].iter().any(|d| root == std::path::Path::new(d));
     !far && !path.as_os_str().to_string_lossy().starts_with("\\\\") && matches!(path.try_exists(), Ok(false))
 }
 
@@ -190,7 +191,7 @@ thread_local! {
     static HELD: std::cell::RefCell<Vec<(std::fs::File, u32, Instant)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub(crate) use crate::shell::mark_web;
 
 /// Mark the file as coming from the internet if the engine had no time to, so that Windows still checks it when it
@@ -289,7 +290,7 @@ impl App {
     }
 
     /// WebKit leaves finished files alone, so there is nothing to protect.
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     pub(super) fn dl_guard(&mut self, _tab: Option<u64>) {}
 
     pub(super) fn dl_running(&self) -> bool {
@@ -484,6 +485,8 @@ impl App {
             let resumable = d.op.as_ref().is_some_and(engine::dl_can_resume);
             // buttons, from right to left
             let mut acts: Vec<(&str, &str, u8, bool)> = match state {
+                // WebKitGTK cannot go on with a download.
+                State::Run if cfg!(target_os = "linux") => vec![("\u{E711}", "Batal", 2, false)],
                 State::Run => vec![("\u{E711}", "Batal", 2, false), ("\u{E769}", "Jeda", 1, false)],
                 State::Paused => vec![("\u{E711}", "Batal", 2, false), ("\u{E768}", "Lanjut", 1, true)],
                 State::Done if gone => vec![("\u{E8BB}", "", 4, false)],

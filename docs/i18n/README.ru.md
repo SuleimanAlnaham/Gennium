@@ -144,6 +144,7 @@ Gennium запускается на языке вашей системы, и е�
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

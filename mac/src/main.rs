@@ -46,6 +46,8 @@ mod secret;
 #[path = "../../src/shell.rs"]
 #[allow(dead_code)] // some of it only has a use on Windows
 mod shell;
+#[path = "../../src/socks.rs"]
+mod socks;
 #[path = "../../src/store.rs"]
 #[allow(dead_code)] // some of it only has a use on Windows
 mod store;
@@ -57,6 +59,8 @@ mod update;
 mod uji;
 #[path = "../../src/web.rs"]
 mod web;
+#[path = "../../src/webkit.rs"]
+mod webkit;
 mod webext;
 
 use app::{dispatch, drain, App, Cmd, Ev, APP, MAIN, SETTING_TEXT};

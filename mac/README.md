@@ -22,13 +22,13 @@ This runs the tests and writes `Gennium.app` to `dist/`. Drop `--test` to skip t
 
 | Path | What it is |
 | --- | --- |
-| `win/` | The part of the Win32 API that the shared code calls, on top of AppKit: windows, text boxes, timers, keyboard, and HTTP |
+| `win/` | The part of the Win32 API that the shared code calls, on top of AppKit: windows, text boxes, timers, keyboard, and HTTP. The plain types are in `../win/`, shared with the edition for Linux |
 | `src/main.rs` | Start, and the events of macOS on their way to the shared code |
 | `src/gfx.rs` | Drawing with CoreGraphics and CoreText, and the SF Symbols that stand in for the icons of Windows |
 | `src/engine.rs` | WebKit: pages, downloads, notifications, and the right-click menu |
 | `src/webext.rs` | Chrome extensions, run by WebKit's own support for them |
 | `src/rules.rs` | Turns the ad blocker package into a WebKit content rule list |
-| `src/dns.rs` | Encrypted DNS, through a proxy inside Gennium |
+| `../src/webkit.rs`, `../src/socks.rs` | Scripts for pages, and encrypted DNS through a proxy inside Gennium; both shared with the edition for Linux |
 | `src/keys.rs`, `src/menu.rs` | Mac shortcuts and the menu bar |
 | `src/bundle.rs`, `ekstensi/` | Extensions that come with the app: uBlock Origin Lite |
 | `ekstensi.js` | Functions of Chrome that WebKit does not have, added to every extension |
@@ -37,7 +37,7 @@ This runs the tests and writes `Gennium.app` to `dist/`. Drop `--test` to skip t
 | `lang.txt` | Words that only exist here |
 | `icon.png` | The icon, drawn by the test `ikon_aplikasi` in `src/gfx.rs` |
 
-Files in `../src` are shared. Name, colors, and page addresses of both editions are in `../src/look.rs`. Where the systems differ, the shared files say `#[cfg(target_os = "macos")]`. Scripts that run on web pages are taken from `../src/engine.rs` by `build.rs`, so they exist only once.
+Files in `../src` are shared. Name, colors, and page addresses of all editions are in `../src/look.rs`. Where the systems differ, the shared files say `#[cfg(target_os = "macos")]`. Scripts that run on web pages are taken from `../src/engine.rs` by `build.rs`, so they exist only once.
 
 ## Extensions that come with it
 
@@ -63,6 +63,7 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 - An address for another program, such as `mailto:`, only leaves Gennium after a real click, from the page itself and not from a frame on it, and after a question. A script can imitate a click, so `navigationType` is no proof; see `outside` in `src/engine.rs`.
 - A site asked for without encryption is tried with it first, and opens without only when the user agrees; see `../src/climb.rs`.
 - With encrypted DNS, Gennium's own requests go through the same proxy as the pages; see `PROXY` in `win/src/net.rs`. A name that cannot be looked up that way is not asked for in the open.
+- The first page waits until the block lists are ready; see `Gate` in `../src/webkit.rs`. While WebKit compiles them for the first time, a short list stands in: `FIRST` in `src/rules.rs`.
 - Extension packages need good signatures, from the store as well as from a file; see `genuine` in `../src/crx.rs`.
 - Logos of websites are opened by a process of their own that can read nothing but the libraries of macOS, and answers with plain pixels; see `../src/logo.rs`. In a build with `--uji`, `printf sekat | Gennium --logo` shows what it can reach.
 - Websites only reach those pages of an extension that it offers to them.

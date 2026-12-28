@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.mubaroqadb.Gennium</id>
+  <name>Gennium</name>
+  <summary>A light and safe web browser, written in Rust</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.mubaroqadb"><name>mubaroqadb</name></developer>
+  <description>
+    <p>Gennium opens fast, blocks ads from the first page on, and shows in the toolbar what your browsing costs: the memory of your computer and the CO₂ of the data you load. You do not need an account, and Gennium does not report what you do.</p>
+  </description>
+  <launchable type="desktop-id">io.github.mubaroqadb.Gennium.desktop</launchable>
+  <url type="homepage">https://github.com/mubaroqadb/Gennium</url>
+  <url type="bugtracker">https://github.com/mubaroqadb/Gennium/issues</url>
+  <content_rating type="oars-1.1" />
+  <releases><release version="@VERSION@" date="@DATE@" /></releases>
+</component>

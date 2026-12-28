@@ -144,6 +144,7 @@ Szükséged van a [Rust](https://rustup.rs/) eszközeire. Az eredmény a `dist/`
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

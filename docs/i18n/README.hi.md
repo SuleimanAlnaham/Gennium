@@ -144,6 +144,7 @@ Gennium आपके सिस्टम की भाषा में शुर�
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

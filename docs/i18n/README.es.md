@@ -144,6 +144,7 @@ Necesitas [Rust](https://rustup.rs/). Los resultados se guardan en `dist/`.
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

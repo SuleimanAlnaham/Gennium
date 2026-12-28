@@ -144,6 +144,7 @@ Você precisa do [Rust](https://rustup.rs/). Os resultados são gravados em `dis
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

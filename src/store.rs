@@ -225,7 +225,7 @@ pub struct Session {
 pub struct Place(pub i32, pub i32, pub i32, pub i32, pub bool);
 
 /// Not known on macOS.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn package() -> Option<String> {
     None
 }
@@ -245,8 +245,8 @@ fn base_dir() -> PathBuf {
     if let Some(d) = std::env::var_os("GENNIUM_DATA") {
         return d.into();
     }
-    #[cfg(target_os = "macos")]
-    let local = PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| ".".into())).join("Library/Application Support");
+    #[cfg(not(windows))]
+    let local = crate::shell::data();
     #[cfg(windows)]
     let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_else(|| ".".into()));
     // Store package: Windows does not redirect LocalState, so Gennium and WebView2 see the same files.

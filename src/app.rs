@@ -86,6 +86,8 @@ pub enum Cmd {
     Star, History, Bookmarks, Downloads, Settings, Memory, Private, ToggleBar, Fullscreen, Print, SavePage,
     ZoomIn, ZoomOut, ZoomReset, Quit, Burn, Unfull,
     Pip, SideTabs, Extensions, Reader, Translate, Media,
+    #[cfg(target_os = "linux")]
+    Find,
 }
 
 pub enum ExtEv {
@@ -335,9 +337,9 @@ pub struct Share {
 #[derive(Clone, Copy, PartialEq)]
 pub enum May {
     Ask,
-    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    #[cfg_attr(not(windows), allow(dead_code))]
     Yes,
-    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    #[cfg_attr(not(windows), allow(dead_code))]
     No,
     #[cfg_attr(windows, allow(dead_code))]
     Live,
@@ -517,10 +519,10 @@ struct Tab {
     zoom_due: bool,
     tidied: Option<Instant>,
     /// The page was dropped from memory: its address, and what brings it back as it was.
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     kept: Option<(String, engine::Kept)>,
     /// Drop it as soon as it sleeps, because the user asked for memory.
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     going: bool,
 }
 
@@ -537,7 +539,7 @@ impl Tab {
         self.fwd = false;
         true
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     fn let_go(&mut self) -> bool {
         let Some(v) = self.view.take_if(|v| v.suspended && !v.typed()) else { return false };
         self.kept = v.keep().map(|k| (self.url.clone(), k));
@@ -994,13 +996,13 @@ impl App {
         self.drive();
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     pub fn seek_box(&self) -> HWND {
         self.seek_box
     }
     /// The web page in front, when there is one.
-    #[cfg(target_os = "macos")]
-    pub fn open_web(&self) -> Option<objc2::rc::Retained<engine::Web>> {
+    #[cfg(not(windows))]
+    pub fn open_web(&self) -> Option<engine::Shown> {
         let t = &self.tabs[self.active];
         t.view.as_ref().filter(|_| t.page == Page::Web).map(|v| v.web())
     }
@@ -1259,9 +1261,9 @@ impl App {
             view: None, creating: false, shown: false, err: None, loading: false, back: false, fwd: false,
             audio: false, muted: false, downloads: 0, seen: Instant::now(), pip: false, burn: None, pinned: false, group: 0,
             translated: false, translating: false, tr_asked: false, climbing: None, plain: false, tidy: 0, zoom_due: false, tidied: None,
-            #[cfg(target_os = "macos")]
+            #[cfg(not(windows))]
             kept: None,
-            #[cfg(target_os = "macos")]
+            #[cfg(not(windows))]
             going: false,
         });
         self.tabs.len() - 1
@@ -1435,8 +1437,8 @@ impl App {
 
     fn upgrade(&mut self) {
         let (Some(n), false) = (self.news.clone(), self.fetching) else { return };
-        // Replacing the app is up to the user on macOS.
-        if let (true, Some(page)) = (cfg!(target_os = "macos"), update::page()) {
+        // Everywhere but on Windows, replacing the app is up to the user.
+        if let (true, Some(page)) = (cfg!(not(windows)), update::page()) {
             self.news = None;
             return self.open_new(&page);
         }
@@ -2168,8 +2170,8 @@ impl App {
             Ev::WinNotes => {
                 #[cfg(windows)]
                 let _ = std::process::Command::new("explorer.exe").arg("ms-settings:notifications").spawn();
-                #[cfg(target_os = "macos")]
-                crate::shell::open("x-apple.systempreferences:com.apple.Notifications-Settings.extension");
+                #[cfg(not(windows))]
+                crate::shell::open_notes();
             }
             Ev::Site(id, may) => self.modals.push(Modal::Site(id, may)),
             Ev::Revoke(id, what) => {
@@ -2853,7 +2855,7 @@ impl App {
                     }
                 }
                 // Those that slept already still take memory here.
-                #[cfg(target_os = "macos")]
+                #[cfg(not(windows))]
                 for t in self.tabs.iter_mut().filter(|t| t.view.as_ref().is_some_and(|v| v.suspended)) {
                     n += !t.going as i32;
                     t.going = true;
@@ -2988,7 +2990,7 @@ impl App {
                 let t = &mut self.tabs[i];
                 if let Some(v) = &t.view {
                     v.use_blocker(fresh);
-                    #[cfg(target_os = "macos")]
+                    #[cfg(not(windows))]
                     match t.kept.take() {
                         Some((u, k)) if u == url => v.revive(k),
                         _ => v.first(id, &url),
@@ -3127,6 +3129,8 @@ impl App {
             Cmd::History => self.open_page(Page::History),
             Cmd::Bookmarks => self.open_page(Page::Bookmarks),
             Cmd::Settings => self.open_page(Page::Settings),
+            #[cfg(target_os = "linux")]
+            Cmd::Find => windows::host::later(crate::find_here),
             Cmd::Memory => self.open_page(Page::Memory),
             Cmd::Downloads => self.open_page(Page::Downloads),
             Cmd::Extensions => self.open_page(Page::Extensions),
@@ -3227,7 +3231,7 @@ impl App {
         let sleep_secs = if over { self.set.sleep_secs.min(5) } else { self.set.sleep_secs };
         let (sleep, drop_after) = (Duration::from_secs(sleep_secs), Duration::from_secs(self.set.discard_min * 60));
         let quiet = crate::shell::idle_ms() >= 700;
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         crate::shell::watch_lock();
         for t in self.tabs.iter_mut().filter(|t| t.tidy > 0 && !t.loading) {
             // Waits until the user is idle for a moment, because the cleanup briefly pauses the page's scripts.
@@ -3244,7 +3248,7 @@ impl App {
         for (i, t) in self.tabs.iter_mut().enumerate() {
             if t.shown || t.pinned || t.audio || t.pip || t.downloads > 0 || t.loading || store::on_site(&self.set.awake, &t.url) {
                 t.seen = Instant::now();
-                #[cfg(target_os = "macos")]
+                #[cfg(not(windows))]
                 {
                     t.going = false;
                 }
@@ -3252,7 +3256,7 @@ impl App {
             }
             let idle = t.seen.elapsed();
             let Some(v) = &mut t.view else { continue };
-            #[cfg(target_os = "macos")]
+            #[cfg(not(windows))]
             v.sync();
             if !v.suspended && idle >= sleep {
                 v.suspend();
@@ -3262,7 +3266,7 @@ impl App {
                 changed |= t.let_go();
             }
         }
-        #[cfg(target_os = "macos")]
+        #[cfg(not(windows))]
         {
             changed |= self.lighten(over);
         }
@@ -3324,7 +3328,7 @@ impl App {
 
     /// WebKit keeps nearly all memory of a sleeping page, so sleeping alone does not bring memory use below the limit.
     /// Above it, the tab that was left alone longest is let go: one per round, until the others fit.
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     fn lighten(&mut self, over: bool) -> bool {
         let mut changed = false;
         for t in self.tabs.iter_mut().filter(|t| t.going) {
@@ -3536,9 +3540,10 @@ impl App {
     }
 
     /// macOS has its own full screen, which also brings the window back.
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     fn apply_fullscreen(&mut self) {
         crate::full_screen(self.full());
+        #[cfg(target_os = "macos")]
         crate::set_lights(self.lights());
     }
 
@@ -4167,11 +4172,8 @@ fn tab_fits(at: i32, spot: (i32, i32), len: i32, after: bool) -> bool {
     if after { at >= spot.1 - len } else { at < spot.0 + len }
 }
 
-/// Open the folder of a file with the file selected.
-#[cfg(target_os = "macos")]
-fn show_file(f: &std::path::Path) {
-    let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(f).spawn();
-}
+#[cfg(not(windows))]
+use crate::shell::show_file;
 
 /// Open the folder of a file with the file selected.
 #[cfg(windows)]
@@ -4181,7 +4183,7 @@ fn show_file(f: &std::path::Path) {
 }
 
 /// Tell the user about a failure that happened outside of `App`.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn fail(t: &'static str) {
     APP.with_borrow_mut(|a| a.iter_mut().for_each(|a| a.modals.push(Modal::Msg(tr(t).into()))));
     dispatch(Ev::Moved);

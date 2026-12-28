@@ -1,0 +1,13 @@
+[package]
+name = "gennium-win"
+version = "0.1.0"
+edition = "2021"
+description = "The part of the Win32 API that Gennium uses, on top of GTK"
+license = "Apache-2.0"
+
+[lib]
+name = "windows"
+
+[dependencies]
+gtk4 = { version = "0.11", features = ["v4_14"] }
+soup3 = "0.9"

@@ -1063,9 +1063,9 @@ fn work(item: &MediaItem, cookie: &str, mut file: File, job: &Job) -> Fallible<(
     Ok((first, ext_for_mime(&mime, &item.ext, kind)))
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn downloads_dir() -> PathBuf {
-    PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| ".".into())).join("Downloads")
+    crate::shell::downloads()
 }
 
 /// The Windows Downloads folder.

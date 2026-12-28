@@ -209,7 +209,49 @@ fn list(size: usize, fill: impl FnOnce(&mut dyn FnMut(Value))) -> String {
 /// The lists made from one package: what is not loaded, and what is not shown.
 pub const LISTS: [&str; 2] = ["blokir", "sembunyi"];
 
-/// One of `LISTS` in WebKit's format. The first one takes a second or two.
+/// Stands in for the first of `LISTS` until WebKit has compiled that one. This happens once for every version of the
+/// package, and takes from 3 seconds on a new computer to 20 on an old one that is busy.
+pub const FIRST: &str = "awal";
+
+/// The networks that most ads and trackers come from.
+const COMMON: &str = "2mdn.net 33across.com 360yield.com 3lift.com a-mo.net ad.gt adcolony.com adform.net adhigh.net adjust.com \
+    admixer.net admob.com adnxs.com adobedtm.com adroll.com ads-twitter.com ads.linkedin.com ads.yahoo.com \
+    adsafeprotected.com adskeeper.com adsrvr.org adsterra.com adtelligent.com adthrive.com agkn.com \
+    amazon-adsystem.com amplitude.com analytics.tiktok.com aniview.com applovin.com appsflyer.com bat.bing.com \
+    bidswitch.net blismedia.com bluekai.com bounceexchange.com branch.io brealtime.com btloader.com bugsnag.com \
+    casalemedia.com chartbeat.com chartbeat.net clarity.ms clickagy.com clicktale.net connatix.com contextweb.com \
+    crazyegg.com criteo.com criteo.net crwdcntrl.net dable.io demdex.net deployads.com dotomi.com doubleclick.net \
+    doubleverify.com emxdgt.com everesttech.net exelator.com exoclick.com exponential.com ezoic.net facebook.com facebook.net \
+    freshrelevance.com fullstory.com fwmrm.net geniee.jp google-analytics.com googleadservices.com \
+    googlesyndication.com googletagmanager.com googletagservices.com gumgum.com heapanalytics.com histats.com \
+    hotjar.com hotjar.io id5-sync.com imrworldwide.com indexww.com inmobi.com innity.com innity.net intentiq.com \
+    juicyads.com kargo.com krxd.net liadm.com lijit.com loopme.me media.net mediavine.com mgid.com mixpanel.com \
+    ml314.com moatads.com mookie1.com mouseflow.com newrelic.com nr-data.net omnitagjs.com omtrdc.net onetag-sys.com \
+    onetrust.com openx.net optimizely.com outbrain.com permutive.com popads.net popcash.net propellerads.com \
+    pubmatic.com pubmine.com quantcount.com quantserve.com revcontent.com rfihub.com richaudience.com rlcdn.com \
+    rubiconproject.com scorecardresearch.com seedtag.com segment.com segment.io sentry-cdn.com sharethis.com \
+    sharethrough.com sitescout.com smaato.net smartadserver.com smartlook.com sovrn.com spotxchange.com \
+    statcounter.com stickyadstv.com taboola.com tapad.com teads.tv tiqcdn.com tradedoubler.com trafficjunky.net \
+    tremorhub.com tribalfusion.com triplelift.com turn.com undertone.com unrulymedia.com vidazoo.com yandex.ru \
+    yieldlab.net yieldmo.com zedo.com zemanta.com";
+
+/// Only what concerns `COMMON`.
+fn common(rules: Vec<Value>) -> Vec<Value> {
+    let known = |h: &str| blocker::parents(h).any(|p| COMMON.split(' ').any(|c| c == p));
+    let keep = |r: &mut Value| {
+        let c = &mut r["condition"];
+        if let Some(l) = c["requestDomains"].as_array_mut() {
+            l.retain(|d| d.as_str().is_some_and(known));
+            return !l.is_empty();
+        }
+        let filter = c["urlFilter"].as_str().unwrap_or("");
+        // The counting script of Facebook is the one that is known by its name alone.
+        filter == "/fbevents.js" || filter.strip_prefix("||").and_then(|f| f.split(['^', '/', '*', ':', '?']).next()).is_some_and(known)
+    };
+    rules.into_iter().filter_map(|mut r| keep(&mut r).then_some(r)).collect()
+}
+
+/// One of `LISTS`, or `FIRST`, in WebKit's format.
 pub fn convert(home: &Path, which: &str) -> Option<String> {
     if which == LISTS[1] {
         return Some(list(1 << 16, |mut out| hiding(home, &mut out)));
@@ -217,6 +259,9 @@ pub fn convert(home: &Path, which: &str) -> Option<String> {
     let mut rules: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(home.join("ads.json")).ok()?).ok()?;
     // Chromium goes by priority. WebKit goes by order, where "ignore previous rules" undoes what came before.
     rules.sort_by_key(|r| r["priority"].as_i64().unwrap_or(1));
+    if which == FIRST {
+        rules = common(rules);
+    }
     Some(list(16 << 20, |mut out| rules.iter().for_each(|r| turn(r, &mut out))))
 }
 
@@ -260,6 +305,12 @@ pub mod tests {
         let all: Vec<Value> = serde_json::from_str(&shipped(&dir, LISTS[0])).unwrap();
         // WebKit refuses lists of more than 150,000 rules.
         assert!(all.len() > 100_000 && all.len() < 150_000, "{}", all.len());
+        // The stand-in is small enough to be there at once, and has a rule for every network it names.
+        let first: Vec<Value> = serde_json::from_str(&shipped(&dir, FIRST)).unwrap();
+        let known: std::collections::HashSet<String> = all.iter().map(Value::to_string).collect();
+        assert!(first.len() > 500 && first.len() < 4000 && first.iter().all(|r| known.contains(&r.to_string())), "{}", first.len());
+        let text = first.iter().filter_map(|r| r["trigger"]["url-filter"].as_str()).collect::<Vec<_>>().join("\n");
+        COMMON.split(' ').for_each(|c| assert!(text.contains(&c.replace('.', "\\.")), "{c}"));
         let rest: Vec<Value> = serde_json::from_str(&shipped(&dir, LISTS[1])).unwrap();
         let (last, rest) = rest.split_last().unwrap();
         // Only rules without a condition are shared by all pages of a process.

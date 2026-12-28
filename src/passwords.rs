@@ -87,7 +87,7 @@ pub fn read(raw: &[u8]) -> Option<(Vec<Login>, usize)> {
 }
 
 /// WebKit has no password store of its own; macOS keeps them in Passwords. The settings do not offer the import.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn add(_engine: &Path, _list: &[Login]) -> Option<usize> {
     None
 }

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Gennium
+GenericName=Web Browser
+GenericName[id]=Peramban Web
+Comment=A light and safe web browser, written in Rust
+Comment[id]=Peramban web yang ringan dan aman, ditulis dengan Rust
+Exec=gennium %U
+Icon=io.github.mubaroqadb.Gennium
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=web;browser;internet;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=io.github.mubaroqadb.Gennium
+Actions=private;
+
+[Desktop Action private]
+Name=New private window
+Name[id]=Jendela privat baru
+Exec=gennium --private

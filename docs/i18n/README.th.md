@@ -144,6 +144,7 @@ Gennium เริ่มด้วยภาษาของระบบ และ�
 
 ```sh
 mac/build.sh --test --dmg    # macOS
+linux/build.sh --test --deb  # Linux
 ```
 
 ```powershell

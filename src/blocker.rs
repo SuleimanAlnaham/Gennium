@@ -35,7 +35,7 @@ pub fn prepare(dir: &Path) -> Option<bool> {
     Some(fresh)
 }
 
-/// The tar built into Windows and macOS. It reads ZIP and refuses file names that leave the destination folder.
+/// The tar built into Windows and macOS, or what stands in for it on Linux. It reads ZIP and refuses file names that leave the destination folder.
 pub fn tar() -> std::process::Command {
     #[cfg(windows)]
     {
@@ -45,8 +45,8 @@ pub fn tar() -> std::process::Command {
         c.creation_flags(0x0800_0000);
         c
     }
-    #[cfg(target_os = "macos")]
-    std::process::Command::new("/usr/bin/tar")
+    #[cfg(not(windows))]
+    crate::shell::tar()
 }
 
 pub fn home() -> Option<&'static PathBuf> {

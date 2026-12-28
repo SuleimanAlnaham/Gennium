@@ -1,5 +1,6 @@
 //! Updates: read the latest release on GitHub, download its installer, and match the SHA-256 digest. The repository
-//! address comes from `repository` in Cargo.toml. On macOS the user downloads the disk image from the page of the release.
+//! address comes from `repository` in Cargo.toml. Everywhere but on
+//! Windows the user downloads the new version from the page of the release.
 //!
 //! A release only counts when its file is signed with the key of the one who publishes Gennium. That key is not on GitHub,
 //! so whoever takes over the account there cannot send an update. `tools/sign.sh` makes the signature.
@@ -20,7 +21,15 @@ pub enum Msg {
     Failed(String),
 }
 
-const SETUP: &str = if cfg!(target_os = "macos") { "Gennium.dmg" } else { "Gennium-Setup.exe" };
+const SETUP: &str = if cfg!(windows) {
+    "Gennium-Setup.exe"
+} else if cfg!(target_os = "macos") {
+    "Gennium.dmg"
+} else if cfg!(target_arch = "aarch64") {
+    "Gennium-arm64.deb"
+} else {
+    "Gennium.deb"
+};
 
 /// The public half of the key, in the usual form for one on the curve P-256.
 const KEY: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg==";

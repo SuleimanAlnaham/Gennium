@@ -53,7 +53,7 @@ pub fn valid_target(want: &str) -> &'static str {
 
 /// The language of the Windows region, English when it is not on the list.
 fn windows_target() -> &'static str {
-    #[cfg(target_os = "macos")]
+    #[cfg(not(windows))]
     let name = crate::shell::region();
     #[cfg(windows)]
     let name = {

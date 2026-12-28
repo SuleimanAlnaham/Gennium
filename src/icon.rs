@@ -106,7 +106,7 @@ fn png(raw: &[u8]) -> Option<(u32, Vec<u8>)> {
 }
 
 /// Logo addresses mentioned by a page, for a site that is open.
-#[cfg(target_os = "macos")]
+#[cfg(not(windows))]
 pub fn best(urls: &[String]) -> Option<Vec<u8>> {
     urls.iter().take(4).find_map(|u| png(&http_max("GET", u, "", &[], 1_000_000).ok()?)).map(|p| p.1)
 }

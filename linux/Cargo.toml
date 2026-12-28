@@ -1,0 +1,40 @@
+[package]
+name = "gennium"
+version = "1.3.0"
+edition = "2021"
+description = "Gennium, a light web browser for Linux: the shared code on GTK and WebKitGTK"
+license = "Apache-2.0"
+repository = "https://github.com/mubaroqadb/Gennium"
+build = "../mac/build.rs"
+
+# A workspace of its own, so that the other editions and their lock files stay as they are.
+[workspace]
+members = ["win"]
+
+[[bin]]
+name = "gennium"
+path = "src/main.rs"
+
+[features]
+# Lets a script use the interface; see src/uji.rs. Never part of a release.
+uji = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The part of the Win32 API that the shared code uses, written on top of GTK.
+windows = { path = "win", package = "gennium-win" }
+gtk4 = { version = "0.11", features = ["v4_14"] }
+pangocairo = "0.22"
+soup3 = "0.9"
+libc = "0.2"
+# Pictures of websites are read by code in Rust.
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "webp"] }
+webkit6 = { version = "0.6", features = ["v2_50"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true

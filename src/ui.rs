@@ -292,7 +292,12 @@ pub(super) fn toggles(s: &Settings) -> [bool; TOGGLES] {
 }
 
 /// Windows draws no buttons on the tab bar, so Gennium does. On macOS they are part of the window, on the left.
-pub(super) const WINDOW_BUTTONS: usize = if cfg!(windows) { 3 } else { 0 };
+pub(super) const WINDOW_BUTTONS: usize = if cfg!(target_os = "macos") { 0 } else { 3 };
+
+/// How much was blocked. WebKitGTK blocks without telling, so there is no number for it.
+fn blocked(n: u64) -> String {
+    if cfg!(target_os = "linux") { tr("Iklan dan pelacak diblokir").into() } else { trf("{} iklan dan pelacak diblokir", &[&n]) }
+}
 
 impl App {
     /// Room for the buttons of macOS where the layout begins, and where it ends when it is mirrored.
@@ -1517,7 +1522,7 @@ impl App {
         let count = engine::BLOCK_COUNT.get();
         let mut chips: Vec<(&str, String, Hit)> = vec![("\u{ECAD}", tr("Tab Meteor").into(), Hit::Burn)];
         if count > 0 {
-            chips.push(("\u{EA18}", trf("{} iklan dan pelacak diblokir", &[&count]), Hit::Shield));
+            chips.push(("\u{EA18}", blocked(count), Hit::Shield));
         }
         chips.push(("\u{E790}", tr("Wallpaper").into(), Hit::Wall));
         for (g, text, hit) in chips {
@@ -1820,7 +1825,8 @@ impl App {
             }
             PRIVACY => {
                 let n = engine::BLOCK_COUNT.get();
-                self.set_toggle(c, f, "Blokir iklan dan pelacak", &trf("{} permintaan diblokir sejak Gennium dibuka", &[&n]), 0);
+                let news = if cfg!(target_os = "linux") { tr("Berlaku juga di jendela privat").into() } else { trf("{} permintaan diblokir sejak Gennium dibuka", &[&n]) };
+                self.set_toggle(c, f, "Blokir iklan dan pelacak", &news, 0);
                 self.set_toggle(c, f, "HTTPS lebih dulu", "Situs tanpa koneksi aman hanya dibuka setelah kamu setuju", 7);
                 self.set_toggle(c, f, "Tahan video otomatis", "Video dan suara menunggu sampai kamu mengeklik halamannya", 12);
                 self.set_toggle(c, f, "Notifikasi Windows", "Pesan dari situs yang kamu izinkan, unduhan selesai, dan versi baru", 17);
@@ -2420,7 +2426,10 @@ impl App {
                 1 => self.modals.push(Modal::ConfirmClearData),
                 2 => self.open_page(Page::Memory),
                 3 => {
-                    let _ = std::process::Command::new(if cfg!(windows) { "explorer.exe" } else { "/usr/bin/open" }).arg(&self.dir).spawn();
+                    #[cfg(windows)]
+                    let _ = std::process::Command::new("explorer.exe").arg(&self.dir).spawn();
+                    #[cfg(not(windows))]
+                    crate::shell::open(&self.dir.to_string_lossy());
                 }
                 4 => self.command(Cmd::Burn),
                 6 => self.intro_start(),
@@ -2609,11 +2618,14 @@ impl App {
             };
             let full = s(180).min(w / 4);
             let bar = rect(end - s(78) - full, cy - s(3), full, s(6));
-            c.round(&bar, s(3), op(k.hover));
-            if m.bytes > 0 {
-                c.round2(&RECT { right: bar.left + ((full as u64 * m.bytes / max) as i32).max(s(6)), ..bar }, s(3), ga, gb);
+            // WebKitGTK does not say which process belongs to which tab.
+            if shared || !cfg!(target_os = "linux") {
+                c.round(&bar, s(3), op(k.hover));
+                if m.bytes > 0 {
+                    c.round2(&RECT { right: bar.left + ((full as u64 * m.bytes / max) as i32).max(s(6)), ..bar }, s(3), ga, gb);
+                }
+                c.text(&format!("{:.0} MB", m.bytes as f64 / 1048576.0), &rect(end - s(78), r.top, s(78), r.bottom - r.top), &self.fonts.semi, if asleep { k.dim } else { k.text }, RIGHT);
             }
-            c.text(&format!("{:.0} MB", m.bytes as f64 / 1048576.0), &rect(end - s(78), r.top, s(78), r.bottom - r.top), &self.fonts.semi, if asleep { k.dim } else { k.text }, RIGHT);
             // What the tabs are doing has its own column.
             let (l, right) = (x + s(48), bar.left - s(12));
             let mid = l + (right - l) * 2 / 5;
@@ -2683,7 +2695,10 @@ impl App {
                         Item { look: Look::Zoom, ..item("\u{E740}", "", "", Some(Ev::Cmd(Cmd::Fullscreen))) },
                         half("\u{F2B7}", if t.translated { "Tampilkan halaman asli" } else { "Terjemahkan" }, Cmd::Translate),
                         half("\u{E736}", "Mode Baca", Cmd::Reader),
+                        #[cfg(not(target_os = "linux"))]
                         half("\u{E8A7}", "Jendela kecil", Cmd::Pip),
+                        #[cfg(target_os = "linux")]
+                        half("\u{E721}", "Cari di halaman", Cmd::Find),
                         half("\u{E714}", "Unduh media", Cmd::Media),
                         half("\u{E74E}", "Simpan", Cmd::SavePage),
                         Item { key: "Ctrl+P".into(), ..half("\u{E749}", "Cetak", Cmd::Print) },
@@ -2752,7 +2767,7 @@ impl App {
                         v.push(Item { look: Look::Info, ..item("\u{E8D7}", "Jangan mengisi kata sandi di sini", "", None) });
                     }
                     v.push(sep());
-                    let ads = if self.set.adblock { trf("{} iklan dan pelacak diblokir", &[&n]) } else { tr("Pemblokir iklan mati").into() };
+                    let ads = if self.set.adblock { blocked(n) } else { tr("Pemblokir iklan mati").into() };
                     v.push(item("\u{EA18}", &ads, "", Some(Ev::Section(PRIVACY))));
                     v.push(sep());
                     let mut line = |glyph, name, how: May, ev| {
@@ -3300,7 +3315,7 @@ impl App {
                 CreateWindowExW(
                     WINDOW_EX_STYLE(0), w!("EDIT"), None,
                     WS_CHILD | WS_VISIBLE | WINDOW_STYLE(ES_AUTOHSCROLL as u32),
-                    self.s(20), y, w - self.s(40), self.s(30),
+                    self.s(30), y + self.s(4), w - self.s(60), self.s(22),
                     Some(self.menu), None, Some(inst), None,
                 ).unwrap_or_default()
             }
@@ -3333,6 +3348,13 @@ impl App {
         }
     }
 
+    /// What a text box in a dialog lies on.
+    fn paint_box(&self, c: &Canvas, w: i32, y: i32) {
+        let r = rect(self.s(20), y, w - self.s(40), self.s(30));
+        c.round(&r, self.s(8), op(self.col().hover));
+        c.round(&inset(&r, self.s(1)), self.s(7), op(self.col().field));
+    }
+
     pub(super) fn open_new_profile(&mut self) {
         self.open_name(PROFILE_NEW, "");
     }
@@ -3354,7 +3376,7 @@ impl App {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0), w!("EDIT"), None,
                 WS_CHILD | WS_VISIBLE | WINDOW_STYLE(ES_AUTOHSCROLL as u32),
-                self.s(20), self.s(50), w - self.s(40), self.s(30),
+                self.s(30), self.s(54), w - self.s(60), self.s(22),
                 Some(self.menu), None, Some(inst), None,
             ).unwrap_or_default()
         };
@@ -3951,7 +3973,8 @@ impl App {
                 };
                 c.round2(&rect(-s(4), -s(6), p.w + s(8), s(10)), s(2), ga, gb);
                 c.text(head, &rect(s(20), s(9), p.w - s(40), s(24)), &self.fonts.title, k.text, LEFT);
-                c.text(label, &rect(s(22), s(34), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
+                c.text(label, &rect(s(22), s(33), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
+                self.paint_box(&c, p.w, s(50));
                 let b = self.ask_buttons(p);
                 for i in 0..2 {
                     let on = p.sel == i as i32;
@@ -3969,8 +3992,10 @@ impl App {
             Kind::AddMark { .. } => {
                 c.round2(&rect(-s(4), -s(6), p.w + s(8), s(10)), s(2), ga, gb);
                 c.text(tr("Tambah bookmark"), &rect(s(20), s(9), p.w - s(40), s(24)), &self.fonts.title, k.text, LEFT);
-                c.text(tr("Nama"), &rect(s(22), s(34), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
-                c.text(tr("Alamat"), &rect(s(22), s(104), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
+                c.text(tr("Nama"), &rect(s(22), s(33), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
+                c.text(tr("Alamat"), &rect(s(22), s(103), p.w - s(40), s(16)), &self.fonts.small, k.dim, LEFT);
+                self.paint_box(&c, p.w, s(50));
+                self.paint_box(&c, p.w, s(120));
                 let b = self.ask_buttons(p);
                 for i in 0..2 {
                     let on = p.sel == i as i32;
