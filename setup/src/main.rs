@@ -495,7 +495,7 @@ fn run_silent(mode: Mode, target: Option<PathBuf>) -> i32 {
                 return 3;
             }
             // As in the window: reinstalling does not create shortcuts that may have been deleted on purpose.
-            work::install(old.is_none(), old.is_none(), 0, |_| ())
+            work::install(old.is_none(), old.is_none(), lang::first(), |_| ())
         }
     };
     match done {

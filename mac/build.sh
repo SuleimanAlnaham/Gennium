@@ -75,5 +75,7 @@ if [ -n "$dmg" ]; then
 	ln -s /Applications "$stage/Applications"
 	hdiutil create -quiet -ov -volname Gennium -srcfolder "$stage" -format UDZO "$dist/Gennium-$version.dmg"
 	rm -rf "$stage"
+	# The installer in one line, for this version; the one for Linux as well.
+	sed "s/@VERSION@/$version/" ../setup/install.sh > "$dist/install.sh"
 fi
 du -sh "$app" | cut -f1

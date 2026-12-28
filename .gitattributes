@@ -1,0 +1,2 @@
+# Shell scripts also run in the build for Windows.
+*.sh text eol=lf

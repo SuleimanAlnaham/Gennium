@@ -58,4 +58,6 @@ foreach ($f in $files | Where-Object { $_ -notmatch '^(docs/assets|store/screens
     Copy-Item -LiteralPath $f $to
 }
 Compress-Archive -Path $portable -DestinationPath dist\Gennium-Portable.zip -Force
+# The installer in one line, for this version.
+[IO.File]::WriteAllText("$PSScriptRoot\dist\install.ps1", [IO.File]::ReadAllText("$PSScriptRoot\setup\install.ps1").Replace('@VERSION@', (Get-Content Cargo.toml | Select-String '^version = "(.*)"').Matches[0].Groups[1].Value))
 Get-ChildItem dist\*.exe, dist\*.zip | ForEach-Object { '{0,-20} {1,8:N0} KB  {2}' -f $_.Name, ($_.Length / 1KB), (Get-FileHash $_ -Algorithm SHA256).Hash }

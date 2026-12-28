@@ -49,7 +49,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `mac/` | The macOS edition: WebKit, AppKit, and the comparison with other browsers; see [its own page](mac/README.md) |
 | `linux/` | The Linux edition: WebKitGTK and GTK 4; see [its own page](linux/README.md) |
 | `win/` | Types and numbers of Windows that the shared code uses, for the systems that do not have them |
-| `setup/` | The installer and uninstaller for Windows |
+| `setup/` | The installer and uninstaller for Windows, and the installers in one line for all systems: `install.sh` and `install.ps1`, which every build tries with `try.sh` |
 | `assets/` | Icons (made by `tools/icons.py`; those of the interface on Linux by `tools/fluent.py`), the ad blocker, and the texts of the interface |
 | `store/` | Packaging for the Microsoft Store |
 | `docs/` | The README in other languages with its pictures, and designs for larger changes, such as [the extension store](docs/extension-store.md) |

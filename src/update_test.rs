@@ -16,6 +16,14 @@ fn sumber_rilis() {
     assert!(at("").is_none() && at("https://lain.test/orang/proyek").is_none());
 }
 
+/// The installers in one line check a release with the same key as Gennium itself.
+#[test]
+fn kunci_pemasang() {
+    for script in [include_str!("../setup/install.sh"), include_str!("../setup/install.ps1")] {
+        assert!(script.contains(KEY) && script.contains("@VERSION@"));
+    }
+}
+
 /// The public half of a key that was thrown away, and what it signed: the file below as version 9.1.0.
 const TRIED: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0KdopJ6UWoYZqsQ36f/CrjiYODbp2h46D9FyWOtlPry71aufO1UOiRdjYDOzneN9FvQ767xx0Iu/Ukcb2Gza6g==";
 const SIG: &str = if cfg!(windows) {
