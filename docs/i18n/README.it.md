@@ -30,7 +30,7 @@ Con un cielo tutto suo e un indicatore dell’impronta di carbonio della tua nav
 Gennium è un browser gratuito e open source per tutti i giorni. Si apre in fretta, blocca gli annunci dalla prima pagina e mostra nella barra degli strumenti quanto costa navigare: la memoria del computer e la CO₂ dei dati caricati. Non serve un account, e Gennium non riferisce quello che fai.
 
 - **Leggero.** Il programma in sé occupa circa 4 MB. Le schede lasciate da parte vanno in sospensione, e decidi tu quanta memoria può usare Gennium.
-- **Sicuro.** Annunci e tracker sono bloccati da subito, il DNS può essere cifrato e nessun server sa cosa fai.
+- **Sicuro.** Annunci e tracker sono bloccati da subito, i siti si aprono prima in HTTPS, il DNS può essere cifrato e nessun server sa cosa fai.
 - **Attento alla propria impronta.** Accanto all’indicatore della memoria vedi quanti grammi di CO₂ rappresentano i dati di oggi.
 - **Privato quando vuoi.** Una scheda Meteora si chiude da sola dopo 5-60 minuti e porta con sé cronologia e cookie.
 - **Completo.** Modalità lettura, traduttore, video in una finestra piccola, download con pausa e ripresa, profili ed estensioni dal Chrome Web Store.

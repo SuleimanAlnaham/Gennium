@@ -30,7 +30,7 @@ Com um céu só seu e um medidor da pegada de carbono da sua navegação.</p>
 O Gennium é um navegador gratuito e de código aberto para o dia a dia. Ele abre rápido, bloqueia anúncios desde a primeira página e mostra na barra de ferramentas o que a sua navegação custa: a memória do computador e o CO₂ dos dados carregados. Você não precisa de conta, e o Gennium não relata o que você faz.
 
 - **Leve.** O programa em si tem cerca de 4 MB. Abas deixadas de lado entram em repouso, e você decide quanta memória o Gennium pode usar.
-- **Seguro.** Anúncios e rastreadores são bloqueados desde o início, o DNS pode ser criptografado e nenhum servidor sabe o que você faz.
+- **Seguro.** Anúncios e rastreadores são bloqueados desde o início, os sites abrem primeiro por HTTPS, o DNS pode ser criptografado e nenhum servidor sabe o que você faz.
 - **Atento à própria pegada.** Ao lado do medidor de memória você vê quantos gramas de CO₂ os dados de hoje representam.
 - **Privado quando você quiser.** Uma aba Meteoro se fecha sozinha após 5 a 60 minutos e leva junto o histórico e os cookies.
 - **Completo.** Modo de leitura, tradutor, vídeo em janela pequena, downloads que pausam e continuam, perfis e extensões da Chrome Web Store.

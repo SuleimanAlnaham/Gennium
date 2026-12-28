@@ -1,6 +1,7 @@
 //! Google sign-in (OAuth 2.0 for desktop applications, with PKCE). Sign-in opens in the user's default browser,
 //! because Google refuses it in embedded browsers. The token is used once to fetch the profile and then discarded;
 //! it is never written to disk.
+use crate::store::host_of;
 use serde::{Deserialize, Serialize};
 use std::ffi::c_void;
 use std::io::{Read, Write};
@@ -136,7 +137,40 @@ pub fn http(method: &str, url: &str, headers: &str, body: &[u8]) -> Result<Vec<u
     http_max(method, url, headers, body, 20_000_000)
 }
 
+/// Redirects are followed here and not by the system, so that every host on the way is looked up as the user chose. Never
+/// from an address with encryption to one without.
 pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize) -> Result<Vec<u8>, String> {
+    let (mut method, mut url, mut headers, mut body) = (method, url.to_string(), headers.to_string(), body);
+    for _ in 0..8 {
+        let (code, to) = match once(method, &url, &headers, body, max)? {
+            Reply::Body(b) => return Ok(b),
+            Reply::Elsewhere(code, to) => (code, to),
+        };
+        let next = crate::media::resolve_url(&url, &to);
+        let safe = |u: &str| u.get(..8).is_some_and(|s| s.eq_ignore_ascii_case("https://"));
+        if to.is_empty() || safe(&url) && !safe(&next) {
+            return Err(format!("HTTP {code}"));
+        }
+        let drop = |headers: &str, name: &str| headers.split("\r\n").filter(|l| !l.to_ascii_lowercase().starts_with(name)).collect::<Vec<_>>().join("\r\n");
+        // What was sent to one host is not for another.
+        if host_of(&next) != host_of(&url) {
+            headers = drop(&headers, "authorization:");
+        }
+        if !matches!(code, 307 | 308) && method != "GET" {
+            (method, body, headers) = ("GET", &[], drop(&headers, "content-type:"));
+        }
+        url = next;
+    }
+    Err("HTTP 310".into())
+}
+
+enum Reply {
+    Body(Vec<u8>),
+    /// The code, and the address it names.
+    Elsewhere(u32, String),
+}
+
+fn once(method: &str, url: &str, headers: &str, body: &[u8], max: usize) -> Result<Reply, String> {
     let (scheme, rest) = url.split_once("://").ok_or("alamat")?;
     let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
     let tls = scheme == "https";
@@ -157,6 +191,11 @@ pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize)
         if r.0.is_null() {
             return Err("koneksi".into());
         }
+        #[cfg(windows)]
+        if !crate::doh::guide(r.0, host) {
+            return Err("DNS".into());
+        }
+        WinHttpSetOption(Some(r.0 as *const c_void), WINHTTP_OPTION_DISABLE_FEATURE, Some(&WINHTTP_DISABLE_REDIRECTS.to_ne_bytes())).map_err(e)?;
         let h: Vec<u16> = headers.encode_utf16().collect();
         let data = (!body.is_empty()).then_some(body.as_ptr() as *const c_void);
         WinHttpSendRequest(r.0, (!h.is_empty()).then_some(&h[..]), data, body.len() as u32, body.len() as u32, 0).map_err(e)?;
@@ -167,6 +206,9 @@ pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize)
             Some(&mut code as *mut _ as *mut _), &mut n, std::ptr::null_mut(),
         )
         .map_err(e)?;
+        if matches!(code, 301 | 302 | 303 | 307 | 308) {
+            return Ok(Reply::Elsewhere(code, location(r.0)));
+        }
         let mut out = Vec::new();
         let mut buf = [0u8; 8192];
         loop {
@@ -183,7 +225,24 @@ pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize)
         if code != 200 {
             return Err(format!("HTTP {code}"));
         }
-        Ok(out)
+        Ok(Reply::Body(out))
+    }
+}
+
+/// The address an answer sends us to.
+fn location(r: *mut c_void) -> String {
+    let mut size = 0u32;
+    // SAFETY: the first call only reports the length in bytes; the second writes no more than that.
+    unsafe {
+        let _ = WinHttpQueryHeaders(r, WINHTTP_QUERY_LOCATION, PCWSTR::null(), None, &mut size, std::ptr::null_mut());
+        if size == 0 || size > 65_536 {
+            return String::new();
+        }
+        let mut b = vec![0u16; size as usize / 2 + 1];
+        if WinHttpQueryHeaders(r, WINHTTP_QUERY_LOCATION, PCWSTR::null(), Some(b.as_mut_ptr() as *mut _), &mut size, std::ptr::null_mut()).is_err() {
+            return String::new();
+        }
+        String::from_utf16_lossy(&b[..(size as usize / 2).min(b.len())]).trim_end_matches('\0').trim().into()
     }
 }
 
@@ -330,6 +389,43 @@ mod tests {
         assert_eq!(b64url(&sha256(b"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
         assert_eq!(dec("4%2F0Ab+c%zz"), "4/0Ab c%zz");
         assert_eq!(enc("a b/ñ"), "a%20b%2F%C3%B1");
+    }
+
+    /// Two servers on this computer stand in for two hosts.
+    #[test]
+    fn alihan() {
+        let (a, b) = (TcpListener::bind("127.0.0.1:0").unwrap(), TcpListener::bind("127.0.0.1:0").unwrap());
+        let (pa, pb) = (a.local_addr().unwrap().port(), b.local_addr().unwrap().port());
+        let serve = |l: TcpListener, n: usize, f: fn(&str, u16) -> String, other: u16| {
+            std::thread::spawn(move || {
+                (0..n)
+                    .map(|_| {
+                        let (mut c, _) = l.accept().unwrap();
+                        let mut buf = [0u8; 4096];
+                        let n = c.read(&mut buf).unwrap();
+                        let req = String::from_utf8_lossy(&buf[..n]).into_owned();
+                        c.write_all(f(&req, other).as_bytes()).unwrap();
+                        req
+                    })
+                    .collect::<Vec<_>>()
+            })
+        };
+        let first = serve(a, 3, |r, p| {
+            let to = |c: &str, l: String| format!("HTTP/1.1 {c} X\r\nLocation: {l}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            match r.split(' ').nth(1).unwrap() {
+                "/a" => to("302", "/b".into()),
+                "/b" => to("301", format!("http://localhost:{p}/c")),
+                _ => to("302", String::new()),
+            }
+        }, pb);
+        let second = serve(b, 1, |_, _| "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhalo!".into(), 0);
+        let r = http("POST", &format!("http://127.0.0.1:{pa}/a"), "Authorization: Bearer rahasia\r\nContent-Type: text/plain\r\nX-Uji: ya", b"isi");
+        assert_eq!(r.as_deref(), Ok(&b"halo!"[..]));
+        assert_eq!(http("GET", &format!("http://127.0.0.1:{pa}/kosong"), "", &[]), Err("HTTP 302".into()));
+        let (first, second) = (first.join().unwrap(), second.join().unwrap());
+        assert!(first[0].starts_with("POST /a") && first[0].contains("Bearer rahasia"));
+        assert!(first[1].starts_with("GET /b") && first[1].contains("Bearer rahasia") && !first[1].contains("text/plain"));
+        assert!(second[0].starts_with("GET /c") && !second[0].contains("rahasia") && second[0].contains("X-Uji: ya"));
     }
 
     /// Without a google.json the secret must not be part of any request.

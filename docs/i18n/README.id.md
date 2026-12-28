@@ -30,7 +30,7 @@ Dengan langitnya sendiri dan pengukur jejak karbon dari kegiatan berselancar And
 Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia terbuka dengan cepat, memblokir iklan sejak halaman pertama, dan menampilkan di toolbar apa yang dipakai saat Anda berselancar: memori komputer dan CO₂ dari data yang dimuat. Anda tidak memerlukan akun, dan Gennium tidak melaporkan kegiatan Anda.
 
 - **Ringan.** Programnya sendiri sekitar 4 MB. Tab yang ditinggalkan akan tidur, dan Anda yang menentukan seberapa banyak memori boleh dipakai Gennium.
-- **Aman.** Iklan dan pelacak diblokir sejak awal, DNS dapat dienkripsi, dan tidak ada server yang mengetahui kegiatan Anda.
+- **Aman.** Iklan dan pelacak diblokir sejak awal, situs dibuka lewat HTTPS lebih dulu, DNS dapat dienkripsi, dan tidak ada server yang mengetahui kegiatan Anda.
 - **Sadar jejak karbon.** Di sebelah meter memori terlihat berapa gram CO₂ yang diwakili data hari ini.
 - **Privat saat diperlukan.** Tab Meteor menutup sendiri setelah 5 sampai 60 menit beserta riwayat dan cookie-nya.
 - **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.

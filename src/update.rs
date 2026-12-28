@@ -1,6 +1,10 @@
 //! Updates: read the latest release on GitHub, download its installer, and match the SHA-256 digest. The repository
 //! address comes from `repository` in Cargo.toml. On macOS the user downloads the disk image from the page of the release.
-use crate::google::{http, sha256};
+//!
+//! A release only counts when its file is signed with the key of the one who publishes Gennium. That key is not on GitHub,
+//! so whoever takes over the account there cannot send an update. `tools/sign.sh` makes the signature.
+use crate::crx::{signed, unb64, whole};
+use crate::google::{http, http_max, sha256};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone)]
@@ -17,6 +21,16 @@ pub enum Msg {
 }
 
 const SETUP: &str = if cfg!(target_os = "macos") { "Gennium.dmg" } else { "Gennium-Setup.exe" };
+
+/// The public half of the key, in the usual form for one on the curve P-256.
+const KEY: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg==";
+
+/// `sig` says that the file with this digest is the one of this version. An old file does not pass for a new one.
+fn genuine(key: &str, version: &str, sha: &str, sig: &[u8]) -> bool {
+    let text = format!("Gennium {version} {SETUP} {sha}");
+    let (Some(key), Some(sig)) = (unb64(key), std::str::from_utf8(sig).ok().and_then(unb64)) else { return false };
+    signed(&key, &sig, &whole(text.into_bytes()), true)
+}
 
 /// (release API address, trusted prefix of download addresses)
 pub fn source() -> Option<(String, String)> {
@@ -52,19 +66,29 @@ fn newer(new: &str, now: &str) -> bool {
     matches!((numbers(new), numbers(now)), (Some(a), Some(b)) if a > b)
 }
 
-/// The latest release, when it is newer than this version and its installer has a digest.
+/// The latest release, when it is newer than this version and its file is signed.
 pub fn check(api: &str, trusted: &str) -> Option<News> {
+    ask(KEY, api, trusted)
+}
+
+fn ask(key: &str, api: &str, trusted: &str) -> Option<News> {
     let raw = http("GET", api, "Accept: application/vnd.github+json", &[]).ok()?;
     let v: serde_json::Value = serde_json::from_slice(&raw).ok()?;
     let tag = v.get("tag_name")?.as_str()?;
     if !newer(tag, env!("CARGO_PKG_VERSION")) {
         return None;
     }
-    let a = v.get("assets")?.as_array()?.iter().find(|a| a.get("name").and_then(|n| n.as_str()) == Some(SETUP))?;
-    let url = a.get("browser_download_url")?.as_str()?;
-    let sha = a.get("digest")?.as_str()?.strip_prefix("sha256:")?;
-    let ok = url.to_ascii_lowercase().starts_with(&trusted.to_ascii_lowercase());
-    ok.then(|| News { version: tag.trim_start_matches(['v', 'V']).into(), url: url.into(), sha: sha.to_ascii_lowercase() })
+    let all = v.get("assets")?.as_array()?;
+    let find = |name: &str| all.iter().find(|a| a.get("name").and_then(|n| n.as_str()) == Some(name));
+    let address = |a: &serde_json::Value| {
+        let url = a.get("browser_download_url")?.as_str()?;
+        url.to_ascii_lowercase().starts_with(&trusted.to_ascii_lowercase()).then(|| url.to_string())
+    };
+    let a = find(SETUP)?;
+    let (url, sha) = (address(a)?, a.get("digest")?.as_str()?.strip_prefix("sha256:")?.to_ascii_lowercase());
+    let sig = http_max("GET", &address(find(&format!("{SETUP}.sig"))?)?, "", &[], 1000).ok()?;
+    let version = tag.trim_start_matches(['v', 'V']);
+    genuine(key, version, &sha, &sig).then(|| News { version: version.into(), url, sha })
 }
 
 /// Download the installer into `dir`. A file whose digest does not match is never written.

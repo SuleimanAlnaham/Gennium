@@ -30,7 +30,7 @@ Met een eigen hemel en een meter voor de CO₂-voetafdruk van je surfgedrag.</p>
 Gennium is een gratis opensourcebrowser voor elke dag. Hij opent snel, blokkeert advertenties vanaf de eerste pagina en toont in de werkbalk wat je surfen kost: het geheugen van je computer en de CO₂ van de geladen data. Je hebt geen account nodig, en Gennium meldt niemand wat je doet.
 
 - **Licht.** Het programma zelf is ongeveer 4 MB. Tabbladen die je laat liggen gaan slapen, en jij bepaalt hoeveel geheugen Gennium mag gebruiken.
-- **Veilig.** Advertenties en trackers zijn vanaf het begin geblokkeerd, DNS kan worden versleuteld en geen server weet wat je doet.
+- **Veilig.** Advertenties en trackers zijn vanaf het begin geblokkeerd, sites openen eerst via HTTPS, DNS kan worden versleuteld en geen server weet wat je doet.
 - **Bewust van zijn voetafdruk.** Naast de geheugenmeter zie je voor hoeveel gram CO₂ de data van vandaag staat.
 - **Privé wanneer je wilt.** Een Meteoor-tabblad sluit zichzelf na 5 tot 60 minuten en neemt geschiedenis en cookies mee.
 - **Compleet.** Leesmodus, vertaler, video in een klein venster, downloads die pauzeren en hervatten, profielen en extensies uit de Chrome Web Store.

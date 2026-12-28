@@ -30,7 +30,7 @@ S vlastní oblohou a měřičem uhlíkové stopy vašeho prohlížení.</p>
 Gennium je bezplatný prohlížeč s otevřeným kódem pro každý den. Otevírá se rychle, blokuje reklamy od první stránky a na panelu nástrojů ukazuje, co prohlížení stojí: paměť počítače a CO₂ načtených dat. Účet nepotřebujete a Gennium nikomu nehlásí, co děláte.
 
 - **Lehký.** Samotný program má asi 4 MB. Karty, které necháte být, se uspí a vy určíte, kolik paměti smí Gennium použít.
-- **Bezpečný.** Reklamy a sledování jsou blokované od začátku, DNS lze šifrovat a žádný server neví, co děláte.
+- **Bezpečný.** Reklamy a sledování jsou blokované od začátku, weby se otevírají nejdřív přes HTTPS, DNS lze šifrovat a žádný server neví, co děláte.
 - **Zná svou stopu.** Vedle měřiče paměti vidíte, kolika gramům CO₂ odpovídají dnešní data.
 - **Soukromý, když chcete.** Karta Meteor se po 5 až 60 minutách sama zavře a vezme s sebou historii i soubory cookie.
 - **Úplný.** Režim čtení, překladač, video v malém okně, stahování s pozastavením a pokračováním, profily a rozšíření z Chrome Web Store.

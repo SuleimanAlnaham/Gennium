@@ -199,6 +199,7 @@ impl App {
         set.burn_min = set.burn_min.clamp(1, 240);
         set.engine = set.engine.min(ENGINES.len() - 1);
         engine::ASK.set(set.ask_dl);
+        crate::climb::ON.set(set.https_first);
         lang::set(set.lang);
         keys::set(&set.keys);
         self.turn_around();

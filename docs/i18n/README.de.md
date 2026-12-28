@@ -30,7 +30,7 @@ Mit einem eigenen Himmel und einer Anzeige für den CO₂-Fußabdruck deines Sur
 Gennium ist ein kostenloser Open-Source-Browser für jeden Tag. Er öffnet schnell, blockiert Werbung ab der ersten Seite und zeigt in der Symbolleiste, was dein Surfen kostet: den Speicher deines Computers und das CO₂ der geladenen Daten. Du brauchst kein Konto, und Gennium meldet niemandem, was du tust.
 
 - **Leicht.** Das Programm selbst ist etwa 4 MB groß. Unbenutzte Tabs schlafen ein, und du bestimmst, wie viel Speicher Gennium nutzen darf.
-- **Sicher.** Werbung und Tracker sind von Anfang an blockiert, DNS lässt sich verschlüsseln, und kein Server erfährt, was du tust.
+- **Sicher.** Werbung und Tracker sind von Anfang an blockiert, Websites öffnen sich zuerst über HTTPS, DNS lässt sich verschlüsseln, und kein Server erfährt, was du tust.
 - **Mit Blick auf den Fußabdruck.** Neben der Speicheranzeige siehst du, für wie viele Gramm CO₂ die Daten von heute stehen.
 - **Privat, wenn du willst.** Ein Meteor-Tab schließt sich nach 5 bis 60 Minuten selbst und nimmt Verlauf und Cookies mit.
 - **Vollständig.** Lesemodus, Übersetzer, Video im kleinen Fenster, Downloads mit Pause und Fortsetzung, Profile und Erweiterungen aus dem Chrome Web Store.

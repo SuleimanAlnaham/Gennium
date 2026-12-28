@@ -64,6 +64,10 @@ pub const WM_DRAIN: u32 = WM_APP + 1;
 pub const WM_SCENE: u32 = WM_APP + 2;
 /// Sent by the Google sign-in thread when it is finished.
 pub const WM_LOGIN: u32 = WM_APP + 3;
+/// Title and explanation when a site has no encryption.
+const PLAIN: (&str, &str) = ("Situs ini tidak mendukung koneksi aman", "Orang di jaringan yang sama bisa membaca dan mengubah isinya");
+/// How long a site gets to answer with encryption before the user is asked.
+const CLIMB_MS: u32 = 5000;
 /// Sent by the update thread when it has news.
 pub const WM_UPDATE: u32 = WM_APP + 4;
 /// Sent by the extension thread when its download is finished.
@@ -91,6 +95,8 @@ pub enum Cmd {
 pub enum ExtEv {
     /// The user agreed to install the extension that was prepared.
     Install(String),
+    /// The user agreed to what its new version asks for in addition.
+    Accept(String),
     /// The engine finished loading it, or refused it.
     Added(String, windows::core::Result<bool>),
     /// An extension from a developer folder finished reloading.
@@ -121,6 +127,14 @@ pub enum Ev {
     /// Finished loading: whether it worked, and the engine's error code.
     Loaded(u64, bool, i32),
     Nav(u64, bool, bool),
+    /// Open this address with encryption instead of the one the page was about to open.
+    Climb(u64, String),
+    /// Time to look at the tabs that try it.
+    Climbing,
+    /// This address has no encryption: ask the user.
+    Plain(u64, String),
+    /// Open this address in the tab without encryption, as the user wants.
+    Bare(u64, String),
     Favicon(u64, Option<Image>, Vec<u8>),
     Audio(u64, bool),
     Download(u64, i32),
@@ -384,6 +398,8 @@ pub enum Modal {
     /// Right-click menu of one extension icon on the toolbar.
     ExtOne(usize),
     AskExt(String, crate::crx::Info),
+    /// The new version of an extension wants more: its id, name, version, and what it wants.
+    AskExtMore(String, String, String, Vec<String>),
     AskExtRestart(String),
     AskExtGone(String),
     Meter,
@@ -416,7 +432,7 @@ enum Hit {
     Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Lock, Tool(u8),
     Mark(usize), Folder(usize), MoreMarks(usize), Wall, Row(usize), RowDel(usize), ClearHistory, AddMark, Seek, SeekClear, Bar,
     Close, Max, Min, Meter, Carbon, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
-    Downloads, PickDns, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8), Login, Logout,
+    Downloads, PickDns, Bare, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8), Login, Logout,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -488,6 +504,10 @@ struct Tab {
     /// The page is showing a translation, or is still being translated.
     translated: bool,
     translating: bool,
+    /// The address with encryption is being tried since then; see `climb.rs`.
+    climbing: Option<Instant>,
+    /// The site has no encryption, and the user has not agreed to go without.
+    plain: bool,
     /// The user asked for a translation on this page. On Windows any page can send what the translator sends.
     tr_asked: bool,
     /// Ticks left until the memory left over from loading the page is cleaned up; 0 = none.
@@ -825,6 +845,7 @@ impl App {
         let home = dir.clone();
         let blocker = Some(std::thread::spawn(move || crate::blocker::prepare(&home)));
         engine::STILL.set(set.no_autoplay);
+        crate::climb::ON.set(set.https_first);
         engine::ASK.set(set.ask_dl);
         let marks = load(&dir, "bookmark.json").unwrap_or_else(|| {
             [("Wikipedia", "https://www.wikipedia.org/"), ("OpenStreetMap", "https://www.openstreetmap.org/"), ("Internet Archive", "https://archive.org/")]
@@ -1262,7 +1283,7 @@ impl App {
             icon: self.logo(host_of(url)),
             view: None, creating: false, shown: false, err: None, loading: false, back: false, fwd: false,
             audio: false, muted: false, downloads: 0, seen: Instant::now(), pip: false, burn: None, pinned: false, group: 0,
-            translated: false, translating: false, tr_asked: false, tidy: 0, zoom_due: false, tidied: None,
+            translated: false, translating: false, tr_asked: false, climbing: None, plain: false, tidy: 0, zoom_due: false, tidied: None,
             #[cfg(target_os = "macos")]
             kept: None,
             #[cfg(target_os = "macos")]
@@ -1570,11 +1591,11 @@ impl App {
             let icon = self.logo(host_of(url));
             let t = self.cur();
             t.page = Page::Web;
-            t.url = url.into();
+            t.url = crate::climb::lift(url).unwrap_or_else(|| url.into());
             t.title = host_of(url).into();
             t.icon = icon;
             t.loading = true;
-            t.err = None;
+            (t.err, t.plain, t.climbing) = (None, false, None);
             match &t.view {
                 Some(v) => {
                     if !v.go(url) {
@@ -1927,6 +1948,9 @@ impl App {
                     }
                     self.tabs[i].url = url;
                     self.tabs[i].tr_asked &= !new_doc;
+                    if new_doc {
+                        self.tabs[i].climbing = None;
+                    }
                     if moved || new_doc {
                         self.hear_notes(i);
                     }
@@ -1944,6 +1968,7 @@ impl App {
                 if let Some(i) = self.index(id) {
                     self.tabs[i].loading = true;
                     self.tabs[i].err = None;
+                    self.tabs[i].plain = false;
                     self.tabs[i].pip = false;
                     self.tabs[i].readable = false;
                     self.tabs[i].forget_media();
@@ -1962,7 +1987,7 @@ impl App {
                 if let Some(i) = self.index(id) {
                     self.tabs[i].loading = false;
                     self.tabs[i].zoom_due = false;
-                    self.tabs[i].err = if ok { None } else { engine::why_failed(code) };
+                    self.tabs[i].err = if ok { None } else if self.tabs[i].plain { Some(PLAIN) } else { engine::why_failed(code) };
                     if ok {
                         self.tabs[i].tidy = 2;
                         self.visit(i);
@@ -1970,6 +1995,49 @@ impl App {
                             v.ask_readable(id);
                         }
                     }
+                }
+            }
+            Ev::Climb(id, u) => {
+                if let Some(t) = self.index(id).map(|i| &mut self.tabs[i]) {
+                    if let Some(v) = &t.view {
+                        t.climbing = Some(Instant::now());
+                        v.go(&u);
+                        unsafe { SetTimer(Some(self.hwnd), 6, CLIMB_MS, None) };
+                    }
+                }
+            }
+            Ev::Climbing => {
+                let _ = unsafe { KillTimer(Some(self.hwnd), 6) };
+                let mut wait = false;
+                for t in &mut self.tabs {
+                    let Some(at) = t.climbing else { continue };
+                    if at.elapsed().as_millis() as u32 + 200 < CLIMB_MS {
+                        wait = true;
+                        continue;
+                    }
+                    t.climbing = None;
+                    // Some servers without encryption do not even say no.
+                    if let Some((u, v)) = t.view.as_ref().and_then(|v| Some((v.give_up()?, v))) {
+                        v.stop();
+                        post(Ev::Plain(t.id, u));
+                    }
+                }
+                if wait {
+                    unsafe { SetTimer(Some(self.hwnd), 6, 1000, None) };
+                }
+            }
+            Ev::Bare(id, u) => {
+                crate::climb::allow(&u);
+                if self.tabs[self.active].id == id {
+                    self.navigate(&u);
+                }
+            }
+            Ev::Plain(id, u) => {
+                if let Some(i) = self.index(id) {
+                    let icon = self.logo(host_of(&u));
+                    let t = &mut self.tabs[i];
+                    (t.title, t.icon) = (host_of(&u).into(), icon); // not those of the page before
+                    (t.url, t.err, t.plain, t.climbing, t.loading) = (u, Some(PLAIN), true, None, false);
                 }
             }
             Ev::Nav(id, b, f) => {
@@ -2578,7 +2646,7 @@ impl App {
                 let t = self.edit_text();
                 if !t.trim().is_empty() {
                     if !self.typed_dns(&t) {
-                        let u = self.filled().unwrap_or_else(|| store::resolve(&t, self.set.search_base()));
+                        let u = self.filled().unwrap_or_else(|| store::undecided(&t, store::resolve(&t, self.set.search_base())));
                         self.navigate(&u);
                     }
                 }
@@ -3830,6 +3898,10 @@ impl App {
             Hit::Back => self.command(Cmd::Back),
             Hit::Forward => self.command(Cmd::Forward),
             Hit::Reload => self.command(Cmd::Reload),
+            Hit::Bare => {
+                let (id, u) = (self.cur().id, self.cur().url.clone());
+                self.handle(Ev::Bare(id, u));
+            }
             Hit::Home => self.command(Cmd::Home),
             Hit::Star => self.command(Cmd::Star),
             Hit::Lock => {

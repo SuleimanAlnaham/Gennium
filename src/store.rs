@@ -99,6 +99,8 @@ pub struct Settings {
     pub searches: Vec<String>,
     /// The one from `searches` in use; empty = `engine`.
     pub search_own: String,
+    /// Websites open without encryption only when the user says so; see `climb.rs`.
+    pub https_first: bool,
     /// The address box does not complete site names.
     pub no_complete: bool,
     /// Size of Gennium's own interface in percent; web pages have their own zoom.
@@ -156,6 +158,7 @@ impl Default for Settings {
             notes: Vec::new(),
             searches: Vec::new(),
             search_own: String::new(),
+            https_first: true,
             no_complete: false,
             scale: 100,
         }
@@ -421,6 +424,15 @@ pub fn resolve(input: &str, base: &str) -> String {
         }
     }
     search(text, base)
+}
+
+/// What the user typed names a site but not whether to use encryption: the address with which `climb.rs` tries that first
+/// and then asks. Other addresses stay as they are.
+pub fn undecided(input: &str, url: String) -> String {
+    match url.strip_prefix("https://") {
+        Some(rest) if input.trim() == rest => format!("http://{rest}"),
+        _ => url,
+    }
 }
 
 /// Search address for `text`, even when it looks like a site address. `base` comes from `Settings::search_base`:
@@ -706,6 +718,13 @@ pub fn doh_url(t: &str) -> Option<String> {
 mod tests {
     use super::*;
     const G: &str = ENGINES[0].1;
+
+    #[test]
+    fn typed_without_https() {
+        let u = |t: &str| undecided(t, resolve(t, G));
+        assert_eq!((u("a.example/x"), u("https://a.example/")), ("http://a.example/x".into(), "https://a.example/".into()));
+        assert_eq!((u(" a.example "), u("dua kata")), ("http://a.example".into(), format!("{G}dua+kata")));
+    }
 
     #[test]
     fn local_files_stay_closed() {

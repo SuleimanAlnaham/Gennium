@@ -35,6 +35,34 @@ impl Info {
     pub fn captures(&self) -> bool {
         self.wants.iter().any(|w| w == "tabCapture")
     }
+    /// What this version asks for beyond the permissions in `have`.
+    fn beyond(&self, have: &[String]) -> Option<Held> {
+        let more: Vec<String> = self.wants.iter().filter(|w| !covered(have, w) && !HARMLESS.contains(&w.as_str())).cloned().collect();
+        let mut what = access(&more);
+        // A permission without a description of its own goes by its name.
+        what.extend(more.iter().filter(|w| access(std::slice::from_ref(w)).is_empty()).cloned());
+        (!more.is_empty()).then(|| Held::More(self.version.clone(), more, what))
+    }
+}
+
+/// Permissions that reach neither the websites nor the data of the user.
+const HARMLESS: [&str; 9] = ["activeTab", "alarms", "contextMenus", "idle", "offscreen", "scripting", "sidePanel", "storage", "unlimitedStorage"];
+
+/// Why a new version of an extension is not installed by itself.
+#[derive(Clone)]
+pub enum Held {
+    /// The package is damaged, or somebody else made it.
+    Bad(String),
+    /// It asks for more than the user agreed to: the version, the new permissions, and what they mean.
+    More(String, Vec<String>, Vec<String>),
+}
+
+impl Held {
+    pub fn version(&self) -> &str {
+        match self {
+            Held::Bad(v) | Held::More(v, ..) => v,
+        }
+    }
 }
 
 pub enum Msg {
@@ -45,6 +73,10 @@ pub enum Msg {
     /// The logo of a site (host name) was just saved.
     Icon(String),
     Ready(String, Info),
+    /// A new version of this extension stays out.
+    Held(String, Held),
+    /// The user agreed to more permissions, but by now it asks for yet others.
+    Asks(String, Held),
     /// A fresh copy of the developer folder was prepared in `<id>.baru`.
     Fresh(String),
     Failed(String),
@@ -160,18 +192,18 @@ fn genuine(raw: &[u8]) -> Option<()> {
 }
 
 #[cfg(target_os = "macos")]
-use crate::secret::{signed, whole};
+pub use crate::secret::{signed, whole};
 
 /// What `signed` needs of the text that was signed: its digest.
 #[cfg(windows)]
-fn whole(data: Vec<u8>) -> [u8; 32] {
+pub fn whole(data: Vec<u8>) -> [u8; 32] {
     sha256(&data)
 }
 
 /// `signature` belongs to the text with this digest and was made with the private half of `key`. `curve`: an elliptic
 /// curve instead of RSA; both with SHA-256.
 #[cfg(windows)]
-fn signed(key: &[u8], signature: &[u8], digest: &[u8; 32], curve: bool) -> bool {
+pub fn signed(key: &[u8], signature: &[u8], digest: &[u8; 32], curve: bool) -> bool {
     use windows::Win32::Foundation::{LocalFree, HLOCAL};
     use windows::Win32::Security::Cryptography::*;
     // SAFETY: the decoder allocates `info`, which is freed once the key is made; the key is destroyed after its use.
@@ -728,18 +760,22 @@ fn covered(have: &[String], w: &String) -> bool {
 }
 
 /// Download an extension and prepare it in `<id>.baru`. It is not installed in the engine yet. The download comes
-/// over HTTPS from Google, and the key in the package must match `id`.
+/// over HTTPS from Google, and the package must be signed by the owner of `id`.
 pub fn fetch(dir: &Path, id: &str, wide: bool) -> Result<Info, String> {
     let bad = || tr("Paket ekstensinya rusak.").to_string();
     if !valid(id) {
         return Err(bad());
     }
-    let raw = http_max("GET", &address(id, "%26installsource%3Dondemand", "redirect"), "", &[], MAX).map_err(|e| match e.as_str() {
-        "HTTP 204" | "HTTP 404" => tr("Chrome Web Store tidak menyediakan ekstensi ini untuk Gennium.").into(),
-        _ => e,
-    })?;
+    let raw = download(id)?;
     let (key, zip) = checked(&raw, id).ok_or_else(bad)?;
     unpack(dir, id, key, zip, wide)
+}
+
+fn download(id: &str) -> Result<Vec<u8>, String> {
+    http_max("GET", &address(id, "%26installsource%3Dondemand", "redirect"), "", &[], MAX).map_err(|e| match e.as_str() {
+        "HTTP 204" | "HTTP 404" => tr("Chrome Web Store tidak menyediakan ekstensi ini untuk Gennium.").into(),
+        _ => e,
+    })
 }
 
 /// An empty `<id>.baru` folder.
@@ -838,20 +874,35 @@ fn offered(xml: &str) -> Option<&str> {
     (t.contains("status=\"ok\"") && !v.is_empty()).then_some(v)
 }
 
-/// Prepare a new version of an extension, used the next time Gennium opens. Versions that ask for additional
-/// permissions are not installed silently.
-pub fn refresh(dir: &Path, id: &str, now: &Info) {
+/// Extensions from old Gennium versions have not been approved for the access that replaces `activeTab`.
+fn wide(dir: &Path, id: &str, now: &Info) -> bool {
+    now.wants.iter().any(|w| w == "<all_urls>") || json(&folder(dir, id).join("manifest.json")).is_some_and(|m| agreed(&m))
+}
+
+/// Prepare a new version of an extension, used the next time Gennium opens. A package that is not genuine is refused, and
+/// a version that asks for additional permissions waits until the user agrees: then the answer says why.
+pub fn refresh(dir: &Path, id: &str, now: &Info) -> Option<Held> {
     let ask = address(id, &format!("%26v%3D{}", now.version), "updatecheck");
-    let Ok(raw) = http_max("GET", &ask, "", &[], 1_000_000) else { return };
+    let raw = http_max("GET", &ask, "", &[], 1_000_000).ok()?;
     let xml = String::from_utf8_lossy(&raw);
-    if offered(&xml).is_none_or(|v| v == now.version) {
-        return;
-    }
-    // Extensions from old Gennium versions have not been approved for the access that replaces `activeTab`.
-    let wide = now.wants.iter().any(|w| w == "<all_urls>") || json(&folder(dir, id).join("manifest.json")).is_some_and(|m| agreed(&m));
-    if fetch(dir, id, wide).is_ok_and(|i| i.wants.iter().any(|w| !covered(&now.wants, w))) {
+    let version = offered(&xml).filter(|v| *v != now.version)?;
+    let raw = download(id).ok()?; // no connection: another time
+    let Some((key, zip)) = checked(&raw, id) else { return Some(Held::Bad(version.into())) };
+    let new = unpack(dir, id, key, zip, wide(dir, id, now)).ok()?;
+    let more = new.beyond(&now.wants)?;
+    discard(dir, id);
+    Some(more)
+}
+
+/// Prepare the version for which the user has agreed to `more` permissions than it has `now`. When it asks for yet others
+/// by the time it arrives, the user is asked again.
+pub fn accept(dir: &Path, id: &str, now: &Info, more: &[String]) -> Result<Option<Held>, String> {
+    let new = fetch(dir, id, wide(dir, id, now))?;
+    let held = new.beyond(&[&now.wants, more].concat());
+    if held.is_some() {
         discard(dir, id);
     }
+    Ok(held)
 }
 
 #[cfg(test)]
@@ -1070,6 +1121,12 @@ mod tests {
         assert_eq!(m["host_permissions"], serde_json::json!(["https://a.com/*", "<all_urls>"]));
         assert!(agreed(&m) && !agreed(&serde_json::json!({})));
         let have = ["<all_urls>".to_string()];
+        let i = Info { version: "2.0".into(), wants: vec!["storage".into(), "tabs".into()], ..Default::default() };
+        assert!(i.beyond(&["storage".into(), "tabs".into()]).is_none());
+        assert!(matches!(i.beyond(&["storage".into()]), Some(Held::More(v, w, a)) if v == "2.0" && w == ["tabs"] && a.len() == 1));
+        assert!(i.beyond(&["tabs".into()]).is_none());
+        let i = Info { wants: vec!["cookies".into(), "https://a.com/*".into()], ..Default::default() };
+        assert!(matches!(i.beyond(&[]), Some(Held::More(_, w, a)) if w.len() == 2 && a.len() == 2 && a[1] == "cookies"));
         assert!(covered(&have, &"file:///*".into()) && !covered(&have, &"cookies".into()) && !covered(&[], &"https://a.com/*".into()));
     }
 

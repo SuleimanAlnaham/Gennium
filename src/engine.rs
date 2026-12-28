@@ -1,6 +1,7 @@
 //! The web engine: Windows' built-in WebView2, controlled through COM. Callbacks here never touch the application
 //! state directly; everything goes through `post`.
 use crate::app::{key_to_cmd, post, Cmd, Ev, ExtEv, May, Share};
+use crate::climb::Way;
 use crate::gfx::Image;
 use crate::keys;
 use crate::store::{host_of, is_ad_script, is_blocked, AD_SCRIPTS, BLOCKED};
@@ -137,6 +138,7 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
 /// `lean`: do not store the web cache on disk. `soft`: draw without the graphics card.
 pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool, soft: bool) -> Res<()> {
     DATA.set(dir.into());
+    crate::doh::choose(dns);
     if write_dns(&dir.join("mesin").join("EBWebView"), dns) {
         DNS_ON.with(|d| *d.borrow_mut() = dns.into());
     }
@@ -531,6 +533,8 @@ pub struct View {
     ours: std::rc::Rc<Cell<bool>>,
     /// Ads and trackers stopped on this page.
     stopped: Count,
+    /// The attempt to open a site with encryption.
+    climb: std::rc::Rc<crate::climb::Climb>,
 }
 
 type Count = std::rc::Rc<Cell<u64>>;
@@ -601,7 +605,7 @@ impl Drop for View {
 impl View {
     pub fn new(ctl: ICoreWebView2Controller, env: &Env, id: u64) -> Res<Self> {
         let web = unsafe { ctl.CoreWebView2()? };
-        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default(), stopped: Default::default() };
+        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default(), stopped: Default::default(), climb: Default::default() };
         v.hook(env, id)?;
         let _ = v.identity();
         if id != POP_ID && TR_CFG.with(|c| c.borrow().1) {
@@ -642,6 +646,7 @@ impl View {
             // Scripts of an ad network that takes over tabs were found on this page.
             let (found, clean) = (shady.clone(), shady.clone());
             let (stopped, tallied) = (self.stopped.clone(), self.stopped.clone());
+            let (climb, tried, there) = (self.climb.clone(), self.climb.clone(), self.climb.clone());
             web.add_NavigationStarting(
                 &NavigationStartingEventHandler::create(Box::new(move |w, a| {
                     let (Some(w), Some(a)) = (w, a) else { return Ok(()) };
@@ -661,6 +666,21 @@ impl View {
                             return a.SetCancel(true);
                         }
                     }
+                    // Encryption first, unless a form is on its way: it cannot be sent twice.
+                    let form = a.RequestHeaders().is_ok_and(|h| flag(|p| h.Contains(windows::core::w!("Content-Type"), p)));
+                    if id != POP_ID && !form {
+                        match climb.way(&read(|p| a.Uri(p)), flag(|p| a.IsRedirected(p))) {
+                            Way::Stay => {}
+                            Way::Up(u) => {
+                                post(Ev::Climb(id, u));
+                                return a.SetCancel(true);
+                            }
+                            Way::Plain(u) => {
+                                post(Ev::Plain(id, u));
+                                return a.SetCancel(true);
+                            }
+                        }
+                    }
                     stopped.set(0);
                     post(Ev::Loading(id));
                     Ok(())
@@ -671,10 +691,24 @@ impl View {
             web.add_NavigationCompleted(
                 &NavigationCompletedEventHandler::create(Box::new(move |w, a| {
                     let mut code = COREWEBVIEW2_WEB_ERROR_STATUS::default();
+                    let mut status = 0;
                     let ok = a.is_some_and(|a| {
                         let _ = a.WebErrorStatus(&mut code);
+                        if let Ok(a) = a.cast::<ICoreWebView2NavigationCompletedEventArgs2>() {
+                            let _ = a.HttpStatusCode(&mut status);
+                        }
                         flag(|p| a.IsSuccess(p))
                     });
+                    // Without a network, or without such a site, encryption is not what is missing.
+                    let known = !matches!(
+                        code,
+                        COREWEBVIEW2_WEB_ERROR_STATUS_HOST_NAME_NOT_RESOLVED | COREWEBVIEW2_WEB_ERROR_STATUS_DISCONNECTED | COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED
+                    );
+                    // "Misdirected": this server knows nothing of a site with this name and encryption.
+                    let lost = status == 421;
+                    if let Some(u) = if lost { tried.without() } else if ok || !known { None } else { tried.failed() } {
+                        post(Ev::Plain(id, u));
+                    }
                     post(Ev::Loaded(id, ok, code.0));
                     if let (Some(w), true) = (w, ok && id != POP_ID) {
                         tally(&w, &tallied);
@@ -737,8 +771,11 @@ impl View {
             }
             let unlit = self.unlit.clone();
             web.add_ContentLoading(
-                &ContentLoadingEventHandler::create(Box::new(move |w, _| {
+                &ContentLoadingEventHandler::create(Box::new(move |w, a| {
                     clean.set(false);
+                    if a.is_some_and(|a| !flag(|p| a.IsErrorPage(p))) {
+                        there.arrived();
+                    }
                     let Some(w) = w else { return Ok(()) };
                     if ADBLOCK.get() && id != POP_ID {
                         if let Some(js) = crate::blocker::hide_script(&read(|p| w.Source(p))) {
@@ -1281,6 +1318,14 @@ impl View {
     }
     pub fn reload(&self) {
         let _ = unsafe { self.web.Reload() };
+    }
+    /// See `Climb::without`.
+    pub fn without(&self) -> Option<String> {
+        self.climb.without()
+    }
+    /// The address to ask the user about, while the one with encryption does not answer.
+    pub fn give_up(&self) -> Option<String> {
+        self.climb.failed()
     }
     pub fn stop(&self) {
         let _ = unsafe { self.web.Stop() };

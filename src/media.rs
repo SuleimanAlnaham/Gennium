@@ -846,6 +846,10 @@ fn send(site: &Site, path: &str, ua: &str, headers: &str) -> Fallible<Response> 
         // Redirects are followed by `open`, which decides who gets the cookie. Windows sign-in is never offered.
         let off = (WINHTTP_DISABLE_COOKIES | WINHTTP_DISABLE_REDIRECTS | WINHTTP_DISABLE_AUTHENTICATION).to_ne_bytes();
         WinHttpSetOption(Some(req.0 as *const c_void), WINHTTP_OPTION_DISABLE_FEATURE, Some(&off)).map_err(lost)?;
+        #[cfg(windows)]
+        if !crate::doh::guide(req.0, &site.1) {
+            return Err(LOST);
+        }
         let h: Vec<u16> = headers.encode_utf16().collect();
         WinHttpSendRequest(req.0, (!h.is_empty()).then_some(&h[..]), None, 0, 0, 0).map_err(lost)?;
         WinHttpReceiveResponse(req.0, std::ptr::null_mut()).map_err(lost)?;

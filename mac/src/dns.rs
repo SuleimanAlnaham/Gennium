@@ -1,6 +1,7 @@
 //! Encrypted DNS. WebKit has no setting for it, but it can send its traffic through a proxy, and then the proxy looks up
 //! the names. This one lives inside Gennium, listens on this computer only, and asks the chosen server over HTTPS.
 //! It never falls back to ordinary DNS: when the server does not answer, the page does not open.
+use crate::doh::{answer, local, question, A, AAAA};
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2_foundation::*;
@@ -9,65 +10,6 @@ use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
-
-const A: u16 = 1;
-const AAAA: u16 = 28;
-
-/// A question in the format of DNS itself.
-fn question(host: &str, kind: u16) -> Option<Vec<u8>> {
-    // Number zero, as RFC 8484 advises, and "recursion desired".
-    let mut q = vec![0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0];
-    for part in host.trim_end_matches('.').split('.') {
-        if part.is_empty() || part.len() > 63 || !part.is_ascii() {
-            return None;
-        }
-        q.push(part.len() as u8);
-        q.extend(part.bytes());
-    }
-    q.push(0);
-    q.extend(kind.to_be_bytes());
-    q.extend([0, 1]);
-    (q.len() < 270).then_some(q)
-}
-
-/// The place after a name, which may end in a pointer to an earlier one.
-fn skip(b: &[u8], mut at: usize) -> Option<usize> {
-    loop {
-        match *b.get(at)? as usize {
-            0 => return Some(at + 1),
-            n if n & 0xc0 == 0xc0 => return Some(at + 2),
-            n => at += n + 1,
-        }
-    }
-}
-
-/// The addresses in an answer, and for how many seconds they are good.
-fn answer(b: &[u8]) -> Option<(Vec<IpAddr>, u32)> {
-    let two = |at: usize| Some(u16::from_be_bytes([*b.get(at)?, *b.get(at + 1)?]));
-    // Anything but "no error" and "no such name" is a failure of the server.
-    if !matches!(two(2)? & 15, 0 | 3) {
-        return None;
-    }
-    let mut at = 12;
-    for _ in 0..two(4)? {
-        at = skip(b, at)? + 4;
-    }
-    let (mut out, mut life) = (Vec::new(), 3600);
-    for _ in 0..two(6)? {
-        at = skip(b, at)?;
-        let (kind, len) = (two(at)?, two(at + 8)? as usize);
-        let ttl = (two(at + 4)? as u32) << 16 | two(at + 6)? as u32;
-        let data = b.get(at + 10..at + 10 + len)?;
-        match (kind, len) {
-            (A, 4) => out.push(IpAddr::V4(Ipv4Addr::from(<[u8; 4]>::try_from(data).ok()?))),
-            (AAAA, 16) => out.push(IpAddr::V6(Ipv6Addr::from(<[u8; 16]>::try_from(data).ok()?))),
-            _ => {}
-        }
-        life = life.min(ttl);
-        at += 10 + len;
-    }
-    Some((out, life))
-}
 
 struct Server {
     url: String,
@@ -125,12 +67,6 @@ impl Server {
         }
         all
     }
-}
-
-/// Names of this computer and the local network are not for a server on the internet.
-fn local(host: &str) -> bool {
-    let h = host.trim_end_matches('.').to_ascii_lowercase();
-    !h.contains('.') || h.ends_with(".localhost") || h.ends_with(".local") || h.ends_with(".home.arpa")
 }
 
 fn reach(s: &Server, host: &str, port: u16) -> Option<TcpStream> {
@@ -221,25 +157,6 @@ pub fn start(url: &str) -> Option<u16> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn tanya_jawab() {
-        let q = question("contoh.id", A).unwrap();
-        assert_eq!(&q[12..], b"\x06contoh\x02id\x00\x00\x01\x00\x01");
-        assert!(question("a..b", A).is_none() && question(&"x".repeat(64), A).is_none());
-        // An answer with an alias first; the names are pointers to the question.
-        let mut b = q.clone();
-        (b[2], b[3], b[7]) = (0x81, 0x80, 2);
-        b.extend(b"\xc0\x0c\x00\x05\x00\x01\x00\x00\x00\x3c\x00\x02\xc0\x0c");
-        b.extend(b"\xc0\x0c\x00\x01\x00\x01\x00\x00\x01\x2c\x00\x04\x01\x02\x03\x04");
-        assert_eq!(answer(&b), Some((vec!["1.2.3.4".parse().unwrap()], 60)));
-        for n in 0..b.len() {
-            assert!(answer(&b[..n]).is_none()); // cut off anywhere: refused, never a crash
-        }
-        b[3] = 0x82; // the server failed
-        assert!(answer(&b).is_none());
-        assert!(local("printer.local") && local("localhost") && local("nas") && !local("contoh.id"));
-    }
 
     /// Through the proxy to a server on this computer, without the internet.
     #[test]

@@ -9,10 +9,14 @@ mod blocker;
 mod bundle;
 #[path = "../../src/carbon.rs"]
 mod carbon;
+#[path = "../../src/climb.rs"]
+mod climb;
 #[path = "../../src/crx.rs"]
 mod crx;
 mod dialogs;
 mod dns;
+#[path = "../../src/doh.rs"]
+mod doh;
 mod engine;
 mod find;
 mod gfx;
@@ -322,6 +326,7 @@ fn hear(e: Event) -> bool {
             3 => Ev::DlTick,
             4 => Ev::Peek,
             5 => Ev::SideTick,
+            6 => Ev::Climbing,
             _ => Ev::Tick,
         }),
         Event::Posted(_, msg, a, b) => match msg {

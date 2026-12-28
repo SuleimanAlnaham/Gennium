@@ -2,7 +2,7 @@
 use super::ui::*;
 use super::*;
 use crate::orbs::Orb;
-use crate::crx::{self, Info};
+use crate::crx::{self, Held, Info};
 use crate::engine::POP_ID;
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
 
@@ -23,6 +23,9 @@ struct Saved {
     /// See `Ext::stale`. Saved so that it is not lost when Gennium closes before any site is opened.
     #[serde(default)]
     stale: bool,
+    /// The version the user was last told about because it stays out; see `Ext::held`.
+    #[serde(default)]
+    told: String,
 }
 
 pub struct Ext {
@@ -36,6 +39,9 @@ pub struct Ext {
     dev: bool,
     /// Its folder content was replaced, but the web engine has not loaded it again yet.
     stale: bool,
+    told: String,
+    /// A new version is out but not installed, and why.
+    held: Option<Held>,
 }
 
 /// The small window that belongs to an extension button.
@@ -68,6 +74,8 @@ pub(super) const PIN: u8 = 8;
 pub(super) const LOAD: u8 = 9;
 /// Copy an extension from its developer folder again.
 pub(super) const RELOAD: u8 = 10;
+/// Say why a new version is not installed.
+pub(super) const REVIEW: u8 = 11;
 
 impl App {
     /// Bring the ad blocker in line with the settings, in the open tabs as well.
@@ -90,7 +98,7 @@ impl App {
         #[cfg(target_os = "macos")]
         let gifts = crate::bundle::unpack(&self.dir);
         #[cfg(target_os = "macos")]
-        list.extend(gifts.iter().filter(|id| !list.iter().any(|s| s.id == **id)).map(|id| Saved { id: id.clone(), on: true, gone: false, pin: true, stale: false }).collect::<Vec<_>>());
+        list.extend(gifts.iter().filter(|id| !list.iter().any(|s| s.id == **id)).map(|id| Saved { id: id.clone(), on: true, gone: false, pin: true, stale: false, told: String::new() }).collect::<Vec<_>>());
         for s in list {
             // Downloaded updates are installed here, while the web engine is not running yet.
             if !s.gone {
@@ -102,6 +110,7 @@ impl App {
             self.push_ext(s.id, s.on, gone, s.pin, info.unwrap_or_default());
             if let Some(e) = self.exts.last_mut() {
                 e.stale = s.stale;
+                e.told = s.told;
             }
         }
         #[cfg(target_os = "macos")]
@@ -114,11 +123,11 @@ impl App {
         let icon = info.icon.as_deref().and_then(Image::from_file);
         self.exts.retain(|e| e.id != id);
         let dev = crx::source(&self.dir, &id).is_some();
-        self.exts.push(Ext { id, on, gone, pin, info, icon, dev, stale: false });
+        self.exts.push(Ext { id, on, gone, pin, info, icon, dev, stale: false, told: String::new(), held: None });
     }
 
     fn save_exts(&mut self) {
-        let v: Vec<Saved> = self.exts.iter().map(|e| Saved { id: e.id.clone(), on: e.on, gone: e.gone, pin: e.pin, stale: e.stale }).collect();
+        let v: Vec<Saved> = self.exts.iter().map(|e| Saved { id: e.id.clone(), on: e.on, gone: e.gone, pin: e.pin, stale: e.stale, told: e.told.clone() }).collect();
         Self::store(&self.dir, &mut self.save_warned, &mut self.modals, "ekstensi.json", &v);
     }
 
@@ -186,8 +195,14 @@ impl App {
         }
         self.ext_asked = Some(Instant::now());
         let (dir, list) = (self.dir.clone(), self.live_exts().filter(|(_, e)| !e.dev).map(|(_, e)| (e.id.clone(), e.info.clone())).collect::<Vec<_>>());
+        let (tx, hwnd) = (self.ext_tx.clone(), self.hwnd.0 as isize);
         self.ext_job(move || {
-            list.iter().for_each(|(id, i)| crx::refresh(&dir, id, i));
+            for (id, i) in list {
+                if let Some(h) = crx::refresh(&dir, &id, &i) {
+                    let _ = tx.send(crx::Msg::Held(id, h));
+                    let _ = unsafe { PostMessageW(Some(HWND(hwnd as _)), WM_EXT, WPARAM(0), LPARAM(0)) };
+                }
+            }
             None
         });
     }
@@ -212,9 +227,13 @@ impl App {
                 let _ = self.ext_tx.send(m);
                 return;
             }
+            if let crx::Msg::Held(id, h) = m {
+                self.hold_ext(&id, h);
+                continue;
+            }
             self.ext_busy = None;
             match m {
-                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Imported(..) => {}
+                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Imported(..) | crx::Msg::Held(..) => {}
                 // Already installed: do not overwrite the folder the web engine is using.
                 crx::Msg::Ready(id, _) if self.live_exts().any(|(_, e)| e.id == id) => {
                     crx::discard(&self.dir, &id);
@@ -222,13 +241,52 @@ impl App {
                 }
                 crx::Msg::Ready(id, info) => self.modals.push(Modal::AskExt(id, info)),
                 crx::Msg::Fresh(id) => self.fresh_ext(&id),
+                crx::Msg::Asks(id, h) => self.hold_ext(&id, h),
                 crx::Msg::Failed(e) => self.modals.push(Modal::Msg(format!("{}\n\n{e}", tr("Ekstensi tidak bisa dipasang.")))),
             }
         }
     }
 
+    /// A new version of an extension stays out: say so once for every version. The Extensions page keeps saying it.
+    fn hold_ext(&mut self, id: &str, h: Held) {
+        let Some(i) = self.exts.iter().position(|e| e.id == id && !e.gone) else { return };
+        let news = self.exts[i].told != h.version();
+        self.exts[i].told = h.version().into();
+        self.exts[i].held = Some(h);
+        if news {
+            self.save_exts();
+            self.review_ext(i);
+        }
+    }
+
+    fn review_ext(&mut self, i: usize) {
+        let Some(e) = self.exts.get(i) else { return };
+        let modal = match &e.held {
+            Some(Held::Bad(v)) => Modal::Msg(trf("{} versi {} ditolak karena paketnya rusak atau bukan yang asli. Versi yang terpasang tetap dipakai.", &[&e.info.name, v])),
+            Some(Held::More(v, _, what)) => Modal::AskExtMore(e.id.clone(), e.info.name.clone(), v.clone(), what.clone()),
+            None => return,
+        };
+        self.modals.push(modal);
+    }
+
+    /// The user agrees to the additional permissions of the new version.
+    fn accept_ext(&mut self, id: String) {
+        let Some(e) = self.exts.iter().find(|e| e.id == id && !e.gone) else { return };
+        let (Some(Held::More(_, more, _)), None) = (e.held.clone(), &self.ext_busy) else { return };
+        let (dir, now) = (self.dir.clone(), e.info.clone());
+        self.ext_busy = Some(id.clone());
+        self.ext_job(move || {
+            Some(match crx::accept(&dir, &id, &now, &more) {
+                Ok(None) => crx::Msg::Fresh(id),
+                Ok(Some(h)) => crx::Msg::Asks(id, h),
+                Err(e) => crx::Msg::Failed(e),
+            })
+        });
+    }
+
     pub(super) fn ext_event(&mut self, ev: ExtEv) {
         match ev {
+            ExtEv::Accept(id) => self.accept_ext(id),
             ExtEv::Install(id) => {
                 let (dir, key) = (self.dir.clone(), id.clone());
                 if let Err(e) = crx::swap(&dir, &key) {
@@ -336,6 +394,7 @@ impl App {
                         self.save_exts();
                     }
                     RELOAD => self.reload_ext(id),
+                    REVIEW => self.review_ext(i),
                     REMOVE => self.modals.push(Modal::AskExtGone(id)),
                     OPTIONS => {
                         let u = format!("chrome-extension://{id}/{}", e.info.options);
@@ -420,6 +479,7 @@ impl App {
                 let e = &mut self.exts[i];
                 e.icon = info.icon.as_deref().and_then(Image::from_file);
                 e.info = info;
+                e.held = None;
             }
             Err(e) => return self.modals.push(Modal::Msg(format!("{}\n\n{e}", tr("Ekstensi tidak bisa dimuat ulang.")))),
         }
@@ -667,13 +727,22 @@ impl App {
                 self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E72C}", Hit::Ext(i, RELOAD), true, Some(k.dim));
                 end -= s(38);
             }
+            let held = self.exts[i].held.as_ref().map(|h| match h {
+                Held::Bad(v) => trf("Versi {} ditolak: paketnya rusak atau bukan yang asli", &[v]),
+                Held::More(v, ..) => trf("Versi {} meminta izin tambahan", &[v]),
+            });
+            if held.is_some() {
+                self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E7BA}", Hit::Ext(i, REVIEW), true, Some(0xe0912f));
+                end -= s(38);
+            }
             let pinned = self.exts[i].pin;
             let pc = if pinned { self.ac() } else { k.dim };
             self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E718}", Hit::Ext(i, PIN), true, Some(pc));
             end -= s(38);
             let l = x + s(70);
             c.text(&name, &RECT { left: l, top: cy - s(22), right: end - s(8), bottom: cy }, &self.fonts.bold, if on { k.text } else { k.dim }, LEFT);
-            c.text(&about, &RECT { left: l, top: cy, right: end - s(8), bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
+            let (line, ink) = held.as_ref().map_or((&about, k.dim), |h| (h, k.text));
+            c.text(line, &RECT { left: l, top: cy, right: end - s(8), bottom: cy + s(20) }, &self.fonts.small, ink, LEFT);
         }
     }
 }

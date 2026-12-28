@@ -3,7 +3,7 @@
 use crate::base::{Error, Result, Text, PCWSTR};
 use block2::DynBlock;
 use objc2::rc::Retained;
-use objc2::runtime::{NSObjectProtocol, ProtocolObject};
+use objc2::runtime::{AnyObject, NSObjectProtocol, ProtocolObject};
 use objc2::{define_class, msg_send, AnyThread, DefinedClass};
 use objc2_foundation::*;
 use std::collections::VecDeque;
@@ -27,6 +27,25 @@ pub const WINHTTP_OPTION_DISABLE_FEATURE: u32 = 63;
 pub const WINHTTP_DISABLE_COOKIES: u32 = 1;
 pub const WINHTTP_DISABLE_REDIRECTS: u32 = 2;
 pub const WINHTTP_DISABLE_AUTHENTICATION: u32 = 4;
+
+/// The port of the proxy on this computer through which all requests go, as those of web pages do. 0: none.
+pub static PROXY: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(0);
+
+#[link(name = "Network", kind = "framework")]
+unsafe extern "C" {
+    fn nw_endpoint_create_host(host: *const std::ffi::c_char, port: *const std::ffi::c_char) -> *mut AnyObject;
+    fn nw_proxy_config_create_socksv5(at: *mut AnyObject) -> *mut AnyObject;
+}
+
+/// The setting that sends traffic through the proxy at `port`. The proxy looks up the names.
+pub fn through(port: u16) -> Option<Retained<AnyObject>> {
+    let port = std::ffi::CString::new(port.to_string()).ok()?;
+    // SAFETY: both functions hand over what they make, and take texts that end with a zero.
+    unsafe {
+        let at = Retained::from_raw(nw_endpoint_create_host(c"127.0.0.1".as_ptr(), port.as_ptr()))?;
+        Retained::from_raw(nw_proxy_config_create_socksv5(Retained::as_ptr(&at) as *mut _))
+    }
+}
 
 /// The download pauses above this many waiting bytes and goes on below a quarter of it.
 const ROOM: usize = 16 << 20;
@@ -197,6 +216,11 @@ pub unsafe fn WinHttpSendRequest(h: *mut c_void, heads: Option<&[u16]>, body: Op
     };
     let how = NSURLSessionConfiguration::ephemeralSessionConfiguration();
     how.setHTTPShouldSetCookies(false);
+    if let port @ 1.. = PROXY.load(std::sync::atomic::Ordering::Relaxed) {
+        let to = through(port).ok_or_else(|| Error::new("DNS"))?;
+        // SAFETY: a property since macOS 14, the oldest version Gennium runs on.
+        let _: () = msg_send![&*how, setProxyConfigurations: &*NSArray::from_slice(&[&*to])];
+    }
     let session = NSURLSession::sessionWithConfiguration_delegate_delegateQueue(&how, Some(ProtocolObject::from_ref(&*hear)), None);
     let task = session.dataTaskWithRequest(&q);
     task.resume();
@@ -352,6 +376,34 @@ mod tests {
                 WinHttpCloseHandle(h).unwrap();
             }
         }
+        // With encrypted DNS the proxy hears the name itself, so nobody else was asked for it.
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        PROXY.store(l.local_addr().unwrap().port(), std::sync::atomic::Ordering::Relaxed);
+        let proxy = std::thread::spawn(move || {
+            let (mut c, _) = l.accept().unwrap();
+            let mut b = [0u8; 256];
+            let n = c.read(&mut b).unwrap();
+            assert!(n >= 3 && b[0] == 5);
+            c.write_all(&[5, 0]).unwrap();
+            let n = c.read(&mut b).unwrap();
+            c.write_all(&[5, 0, 0, 1, 0, 0, 0, 0, 0, 0]).unwrap();
+            let name = b[..n].to_vec();
+            let _ = c.read(&mut b).unwrap();
+            c.write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n").unwrap();
+            name
+        });
+        unsafe {
+            let s = WinHttpOpen(&HSTRING::from("Uji"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0);
+            let c = WinHttpConnect(s, &HSTRING::from("logo.gennium.invalid"), 80, 0);
+            let r = WinHttpOpenRequest(c, crate::w!("GET"), &HSTRING::from("/favicon.ico"), PCWSTR::null(), PCWSTR::null(), std::ptr::null(), WINHTTP_OPEN_REQUEST_FLAGS(0));
+            WinHttpSendRequest(r, None, None, 0, 0, 0).unwrap();
+            WinHttpReceiveResponse(r, std::ptr::null_mut()).unwrap();
+            PROXY.store(0, std::sync::atomic::Ordering::Relaxed);
+            for h in [r, c, s] {
+                WinHttpCloseHandle(h).unwrap();
+            }
+        }
+        assert_eq!(proxy.join().unwrap(), [&[5, 1, 0, 3, 20][..], b"logo.gennium.invalid", &[0, 80]].concat());
         let asked = server.join().unwrap();
         assert!(asked.starts_with("GET /a?b=1 HTTP/1.1") && asked.contains("Cookie: a=b") && asked.contains("X-Uji: ya") && asked.contains("User-Agent: Uji"), "{asked}");
     }

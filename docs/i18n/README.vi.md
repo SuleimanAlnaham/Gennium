@@ -30,7 +30,7 @@ Có bầu trời riêng và đồng hồ đo dấu chân carbon khi bạn lướ
 Gennium là trình duyệt miễn phí, mã nguồn mở dùng hằng ngày. Nó mở nhanh, chặn quảng cáo từ trang đầu tiên và cho thấy trên thanh công cụ việc lướt web tốn những gì: bộ nhớ máy tính và lượng CO₂ của dữ liệu đã tải. Bạn không cần tài khoản, và Gennium không báo cho ai biết bạn làm gì.
 
 - **Nhẹ.** Bản thân chương trình chỉ khoảng 4 MB. Những tab bạn để yên sẽ ngủ, và bạn quyết định Gennium được dùng bao nhiêu bộ nhớ.
-- **An toàn.** Quảng cáo và trình theo dõi bị chặn ngay từ đầu, DNS có thể được mã hóa, và không máy chủ nào biết bạn làm gì.
+- **An toàn.** Quảng cáo và trình theo dõi bị chặn ngay từ đầu, trang web mở qua HTTPS trước, DNS có thể được mã hóa, và không máy chủ nào biết bạn làm gì.
 - **Biết dấu chân của mình.** Cạnh đồng hồ bộ nhớ, bạn thấy dữ liệu hôm nay tương ứng bao nhiêu gam CO₂.
 - **Riêng tư khi bạn muốn.** Tab Sao băng tự đóng sau 5 đến 60 phút, mang theo cả lịch sử và cookie của nó.
 - **Đầy đủ.** Chế độ đọc, trình dịch, video trong cửa sổ nhỏ, tải xuống có tạm dừng và tiếp tục, hồ sơ, cùng tiện ích từ Chrome Web Store.

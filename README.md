@@ -30,7 +30,7 @@ With a sky of its own and a meter for the carbon footprint of your browsing.</p>
 Gennium is a free, open-source browser for everyday use. It opens fast, blocks ads from the first page on, and shows in the toolbar what your browsing costs: the memory of your computer and the CO₂ of the data you load. You do not need an account, and Gennium does not report what you do.
 
 - **Light.** The program itself is about 4 MB. Tabs you leave alone go to sleep, and you decide how much memory Gennium may use.
-- **Safe.** Ads and trackers are blocked from the start, DNS can be encrypted, and no server learns what you do.
+- **Safe.** Ads and trackers are blocked from the start, sites open over HTTPS first, DNS can be encrypted, and no server learns what you do.
 - **Aware of its footprint.** Next to the memory meter you see how many grams of CO₂ the data of today stands for.
 - **Private when you want.** A Meteor tab closes itself after 5 to 60 minutes and takes its history and cookies with it.
 - **Complete.** Reader view, translator, video in a small window, downloads that pause and resume, profiles, and extensions from the Chrome Web Store.

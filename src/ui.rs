@@ -257,13 +257,13 @@ pub(super) fn inset(r: &RECT, d: i32) -> RECT {
     RECT { left: r.left + d, top: r.top + d, right: r.right - d, bottom: r.bottom - d }
 }
 
-pub(super) const TOGGLES: usize = 19;
+pub(super) const TOGGLES: usize = 20;
 
 /// Every switch in the settings, in the order of the numbers used by `toggle_row`.
 pub(super) fn toggles(s: &Settings) -> [bool; TOGGLES] {
     [
         s.adblock, s.bookmark_bar, s.restore, s.live_wall, s.updates, s.side_tabs, s.ram_cache, s.drive_sync, s.bar_home, s.side_slim, s.compact, s.mark_icons,
-        s.no_autoplay, s.ask_dl, !s.no_gpu, s.web_dark, s.plain_icons, !s.no_notes, !s.no_complete,
+        s.no_autoplay, s.ask_dl, !s.no_gpu, s.web_dark, s.plain_icons, !s.no_notes, !s.no_complete, s.https_first,
     ]
 }
 
@@ -1792,6 +1792,7 @@ impl App {
             PRIVACY => {
                 let n = engine::BLOCK_COUNT.get();
                 self.set_toggle(c, f, "Blokir iklan dan pelacak", &trf("{} permintaan diblokir sejak Gennium dibuka", &[&n]), 0);
+                self.set_toggle(c, f, "HTTPS lebih dulu", "Situs tanpa koneksi aman hanya dibuka setelah kamu setuju", 19);
                 self.set_toggle(c, f, "Tahan video otomatis", "Video dan suara menunggu sampai kamu mengeklik halamannya", 12);
                 self.set_toggle(c, f, "Notifikasi Windows", "Pesan dari situs yang kamu izinkan, unduhan selesai, dan versi baru", 17);
                 self.set_button(c, f, "Riwayat", &trf("{} halaman tersimpan di komputer ini", &[&self.history.len()]), "Hapus riwayat", 0, false);
@@ -2231,7 +2232,7 @@ impl App {
         let orb = match title {
             "Alamat ini tidak ditemukan" => Orb::Hole,
             "Situs ini terlalu lama menjawab" => Orb::Trails,
-            "Koneksi ke situs ini tidak aman" => Orb::Eclipse,
+            "Koneksi ke situs ini tidak aman" | "Situs ini tidak mendukung koneksi aman" => Orb::Eclipse,
             _ => Orb::Pulsar,
         };
         self.sky(c, buf, &rect(x, y, w, s(440)), orb, (w / 2, s(132)), s(64));
@@ -2240,10 +2241,12 @@ impl App {
         c.text(&host, &rect(x + s(16), y + s(275), w - s(32), s(24)), &self.fonts.semi, 0xffffff, CENTER);
         c.text(tr(sub), &rect(x + s(16), y + s(300), w - s(32), s(24)), &self.fonts.ui, look::SOFT, CENTER);
         let bw = c.text_width(tr("Coba lagi"), &self.fonts.semi) + s(70);
-        let dw = c.text_width(tr("Pilih DNS"), &self.fonts.semi) + s(70);
+        // Another DNS does not give a site encryption.
+        let (icon, other, hit) = if self.tabs[self.active].plain { ("\u{E7BA}", "Buka tanpa enkripsi", Hit::Bare) } else { ("\u{E774}", "Pilih DNS", Hit::PickDns) };
+        let dw = c.text_width(tr(other), &self.fonts.semi) + s(70);
         let l = a.right / 2 - (bw + dw + s(10)) / 2;
         self.pill(c, rect(l, y + s(354), bw, s(42)), "\u{E72C}", "Coba lagi", Hit::Reload, true);
-        self.pill(c, rect(l + bw + s(10), y + s(354), dw, s(42)), "\u{E774}", "Pilih DNS", Hit::PickDns, false);
+        self.pill(c, rect(l + bw + s(10), y + s(354), dw, s(42)), icon, other, hit, false);
     }
 
     pub(super) fn mode_row(&mut self, c: &Canvas, r: RECT) {
@@ -2396,6 +2399,10 @@ impl App {
                 16 => self.set.plain_icons = !self.set.plain_icons,
                 17 => self.set.no_notes = !self.set.no_notes,
                 18 => self.set.no_complete = !self.set.no_complete,
+                19 => {
+                    self.set.https_first = !self.set.https_first;
+                    crate::climb::ON.set(self.set.https_first);
+                }
                 _ => self.set.updates = !self.set.updates,
             },
             _ => match i {
@@ -2720,6 +2727,7 @@ impl App {
                     let (safe, url) = (t.url.starts_with("https://"), t.url.clone());
                     let line = if safe { "Koneksi terenkripsi" } else { "Koneksi tidak terenkripsi" };
                     let n = t.view.as_ref().map_or(0, |v| v.stopped());
+                    let bare = t.view.as_ref().filter(|_| safe).and_then(|v| v.without());
                     let mut v = vec![Item { look: Look::Site, on: safe, key: tr(line).into(), ..item(if safe { "\u{E72E}" } else { "\u{E7BA}" }, host_of(&url), "", None) }];
                     if !safe {
                         v.push(Item { look: Look::Info, ..item("\u{E8D7}", "Jangan mengisi kata sandi di sini", "", None) });
@@ -2739,6 +2747,10 @@ impl App {
                     if let Some(o) = crate::note::origin(&url).map(String::from) {
                         let how = if self.set.notes.contains(&o) { May::Yes } else { May::Ask };
                         line("\u{EA8F}", "Notifikasi", how, Ev::NoteForget(o));
+                    }
+                    // For a site that answers with encryption, but not with what it shows without.
+                    if let Some(u) = bare {
+                        v.extend([sep(), item("\u{E7BA}", "Buka tanpa enkripsi", "", Some(Ev::Bare(id, u)))]);
                     }
                     self.open_menu(v, 330, SITE_TAG, Some(Hit::Lock));
                 }
@@ -3025,6 +3037,11 @@ impl App {
                         i.access.iter().for_each(|a| t.push_str(&format!("\n·  {a}")));
                     }
                     self.open_ask(t, "Pasang", Some(Ev::Ext(ExtEv::Install(id))), true)
+                }
+                Modal::AskExtMore(id, name, v, what) => {
+                    let mut t = format!("{}\n", trf("{} versi {} meminta izin tambahan:", &[&name, &v]));
+                    what.iter().for_each(|a| t.push_str(&format!("\n·  {a}")));
+                    self.open_ask(t, "Setujui", Some(Ev::Ext(ExtEv::Accept(id))), true)
                 }
                 Modal::AskEngineRestart => self.open_ask(
                     "Setelan ini berlaku setelah mesin web dinyalakan ulang. Semua tab akan dimuat ulang. Lanjutkan sekarang?".into(),

@@ -2,6 +2,7 @@
 //! Callbacks here never touch the application state directly; everything goes through `post`.
 #![allow(non_upper_case_globals)] // error numbers keep their names from Foundation
 use crate::app::{post, Cmd, Ev, ExtEv, May, Share};
+use crate::climb::Way;
 use crate::gfx::Image;
 use crate::store::host_of;
 use block2::{DynBlock, RcBlock};
@@ -21,6 +22,7 @@ use std::time::Instant;
 use windows::core::Error;
 use windows::host::{self, mtm};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
+use windows::Win32::Networking::WinHttp::{through, PROXY};
 
 mod pages {
     include!(concat!(env!("OUT_DIR"), "/pages.rs"));
@@ -128,20 +130,12 @@ pub fn uuid_of(dir: &Path, what: &str) -> Retained<NSUUID> {
     unsafe { msg_send![<NSUUID as objc2::AnyThread>::alloc(), initWithUUIDBytes: b.as_ptr() as *const [u8; 16]] }
 }
 
-#[link(name = "Network", kind = "framework")]
-unsafe extern "C" {
-    fn nw_endpoint_create_host(host: *const std::ffi::c_char, port: *const std::ffi::c_char) -> *mut AnyObject;
-    fn nw_proxy_config_create_socksv5(at: *mut AnyObject) -> *mut AnyObject;
-}
-
 /// The setting that sends a store's traffic through the proxy of `dns.rs`.
 fn proxy(dns: &str) -> Option<Retained<AnyObject>> {
-    let port = std::ffi::CString::new(crate::dns::start(dns)?.to_string()).ok()?;
-    // SAFETY: both functions hand over what they make, and take texts that end with a zero.
-    unsafe {
-        let at = Retained::from_raw(nw_endpoint_create_host(c"127.0.0.1".as_ptr(), port.as_ptr()))?;
-        Retained::from_raw(nw_proxy_config_create_socksv5(Retained::as_ptr(&at) as *mut _))
-    }
+    let port = crate::dns::start(dns)?;
+    // Gennium's own requests as well.
+    PROXY.store(port, std::sync::atomic::Ordering::Relaxed);
+    through(port)
 }
 
 fn route(store: &WKWebsiteDataStore, p: Option<&AnyObject>) {
@@ -153,6 +147,7 @@ fn route(store: &WKWebsiteDataStore, p: Option<&AnyObject>) {
 /// The other arguments are settings of Chromium: which extension may record tabs, where the cache lives, and whether the
 /// graphics card is used. WebKit decides these by itself.
 pub fn create_env(dir: &Path, dns: &str, _grab: &str, _lean: bool, _soft: bool) -> Res<()> {
+    PROXY.store(0, std::sync::atomic::Ordering::Relaxed);
     let proxy = if dns.is_empty() { None } else { Some(proxy(dns).ok_or_else(|| Error::new("DNS"))?) };
     DNS_ON.set(dns.into());
     let allowed: Value = std::fs::read(dir.join("pengaturan.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
@@ -463,6 +458,8 @@ pub struct Inner {
     stopped: Cell<u64>,
     /// The address that could not be opened. WebKit goes back to the one before it.
     missing: RefCell<String>,
+    /// The attempt to open a site with encryption.
+    climb: crate::climb::Climb,
     /// The first page has appeared.
     met: Cell<bool>,
     muted: Cell<bool>,
@@ -813,7 +810,7 @@ impl Inner {
             };
             Inner {
                 id, me: me.clone(), host, private, env: env.clone(), web: RefCell::new(web), hand: RefCell::new(hand), kind: Default::default(), frame: Cell::new(NSRect::ZERO),
-                shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
+                shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), climb: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
                 died: Cell::new(None), logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), touched: Cell::new(None), typed: Cell::new(true), typed_below: Cell::new(false), frozen: Cell::new(false), missed: Cell::new(false), lost: Cell::new(false),
             }
         });
@@ -1054,6 +1051,7 @@ impl Inner {
     /// The new page has replaced the old one.
     fn arrived(self: &Rc<Self>) {
         let url = self.url();
+        self.climb.arrived();
         post(Ev::Source(self.id, url.clone(), true));
         if !self.met.replace(true) {
             post(Ev::Dom(self.id));
@@ -1089,7 +1087,12 @@ impl Inner {
         }
         let net = &*e.domain() == unsafe { NSURLErrorDomain };
         let code = if net { e.code() as i32 } else { 0 };
-        if why_failed(code).is_some() {
+        // Without a network, or without such a site, encryption is not what is missing.
+        let known = !matches!(code as isize, NSURLErrorCannotFindHost | NSURLErrorDNSLookupFailed | NSURLErrorNotConnectedToInternet);
+        if let Some(u) = self.climb.failed().filter(|_| known && why_failed(code).is_some()) {
+            self.missing.replace(u.clone());
+            post(Ev::Plain(self.id, u));
+        } else if why_failed(code).is_some() {
             let to = e.userInfo().objectForKey(unsafe { NSURLErrorFailingURLErrorKey }).and_then(|u| u.downcast::<NSURL>().ok()?.absoluteString());
             if let Some(to) = to.map(|t| t.to_string()) {
                 self.missing.replace(to.clone());
@@ -1326,6 +1329,14 @@ define_class!(
         fn answer(&self, _w: &WKWebView, r: &WKNavigationResponse, go: &DynBlock<dyn Fn(WKNavigationResponsePolicy)>) {
             // SAFETY: on the main thread.
             let (shows, a) = unsafe { (r.canShowMIMEType(), r.response()) };
+            // "Misdirected": this server knows nothing of a site with this name and encryption.
+            if a.downcast_ref::<NSHTTPURLResponse>().is_some_and(|a| a.statusCode() == 421) && unsafe { r.isForMainFrame() } {
+                if let Some((p, u)) = self.page().and_then(|p| Some((p.climb.failed()?, p))).map(|(u, p)| (p, u)) {
+                    p.missing.replace(u.clone());
+                    post(Ev::Plain(p.id, u));
+                    return go.call((WKNavigationResponsePolicy::Cancel,));
+                }
+            }
             let file = a.downcast_ref::<NSHTTPURLResponse>().and_then(|a| a.valueForHTTPHeaderField(ns_string!("Content-Disposition")));
             let file = file.is_some_and(|d| d.to_string().trim_start().to_ascii_lowercase().starts_with("attachment"));
             go.call((if shows && !file { WKNavigationResponsePolicy::Allow } else { WKNavigationResponsePolicy::Download },));
@@ -1628,6 +1639,23 @@ impl Hand {
         if !p.may_go(&url, asked, matches!(kind, WKNavigationType::LinkActivated | WKNavigationType::Other)) {
             return NO;
         }
+        // Encryption first, unless a form is on its way: it cannot be sent twice.
+        if p.id != OWN_ID && unsafe { a.request().HTTPMethod() }.is_none_or(|m| m.to_string() == "GET") {
+            // Not among the published methods. Without it a site that sends back and forth is stopped a little later.
+            let sent = unsafe { a.respondsToSelector(sel!(_isRedirect)) && msg_send![a, _isRedirect] };
+            match p.climb.way(&url, sent) {
+                Way::Stay => {}
+                Way::Up(u) => {
+                    post(Ev::Climb(p.id, u));
+                    return NO;
+                }
+                Way::Plain(u) => {
+                    p.missing.replace(u.clone());
+                    post(Ev::Plain(p.id, u));
+                    return NO;
+                }
+            }
+        }
         // The store only offers its extensions to Chrome.
         let shop = host_of(&url) == "chromewebstore.google.com";
         let own = shop.then(|| NSString::from_str(&format!("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{CHROME} Safari/537.36")));
@@ -1828,6 +1856,16 @@ impl View {
         }
         self.inner.thaw();
         unsafe { self.web().reload() };
+    }
+    /// See `Climb::without`.
+    pub fn without(&self) -> Option<String> {
+        self.inner.climb.without()
+    }
+    /// The address to ask the user about, while the one with encryption does not answer.
+    pub fn give_up(&self) -> Option<String> {
+        let u = self.inner.climb.failed()?;
+        self.inner.missing.replace(u.clone());
+        Some(u)
     }
     pub fn stop(&self) {
         self.inner.thaw();

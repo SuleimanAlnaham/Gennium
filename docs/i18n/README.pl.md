@@ -30,7 +30,7 @@ Z własnym niebem i miernikiem śladu węglowego twojego przeglądania.</p>
 Gennium to darmowa przeglądarka o otwartym kodzie na co dzień. Otwiera się szybko, blokuje reklamy od pierwszej strony i pokazuje na pasku narzędzi, ile kosztuje przeglądanie: pamięć komputera i CO₂ wczytanych danych. Konto nie jest potrzebne, a Gennium nikomu nie zgłasza, co robisz.
 
 - **Lekka.** Sam program zajmuje około 4 MB. Nieużywane karty zasypiają, a ty decydujesz, ile pamięci może zająć Gennium.
-- **Bezpieczna.** Reklamy i elementy śledzące są blokowane od początku, DNS można szyfrować, a żaden serwer nie wie, co robisz.
+- **Bezpieczna.** Reklamy i elementy śledzące są blokowane od początku, strony otwierają się najpierw przez HTTPS, DNS można szyfrować, a żaden serwer nie wie, co robisz.
 - **Świadoma swojego śladu.** Obok miernika pamięci widać, ilu gramom CO₂ odpowiadają dzisiejsze dane.
 - **Prywatna, gdy chcesz.** Karta Meteor zamyka się sama po 5 do 60 minutach i zabiera ze sobą historię oraz pliki cookie.
 - **Kompletna.** Tryb czytania, tłumacz, film w małym oknie, pobieranie z wstrzymaniem i wznowieniem, profile oraz rozszerzenia z Chrome Web Store.

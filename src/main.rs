@@ -4,7 +4,9 @@
 mod app;
 mod blocker;
 mod carbon;
+mod climb;
 mod crx;
+mod doh;
 mod engine;
 mod gfx;
 mod google;
@@ -504,6 +506,7 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             3 => Ev::DlTick,
             4 => Ev::Peek,
             5 => Ev::SideTick,
+            6 => Ev::Climbing,
             _ => Ev::Tick,
         }),
         WM_SETTINGCHANGE => dispatch(Ev::Theme),

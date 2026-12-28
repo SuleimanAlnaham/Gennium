@@ -32,6 +32,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `src/look.rs` | Name, colors, and page addresses |
 | `src/scene.rs`, `src/sky.rs`, `src/orbs.rs`, `src/mark.rs` | The wallpapers, the sky above the built-in pages, and the shapes of the logo, the comet, and the leaf |
 | `src/engine.rs` | WebView2 |
+| `src/climb.rs`, `src/doh.rs` | HTTPS first, and encrypted DNS |
 | `src/carbon.rs` | The carbon footprint: the model, and the totals per day |
 | `src/crx.rs`, `src/ext.rs` | Extensions of the Chrome Web Store |
 | `src/passwords.rs` | Import of passwords from a CSV file, on Windows |
@@ -49,6 +50,10 @@ For anything larger than a small fix, open an issue first so we can agree on the
 The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS in `mac/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).
 
 The README is in `docs/i18n/`, one file per language.
+
+## Releases
+
+Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe` and `Gennium.dmg`; both signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 
 ## Security
 

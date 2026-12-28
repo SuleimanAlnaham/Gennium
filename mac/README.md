@@ -61,6 +61,8 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 ## Staying safe
 
 - An address for another program, such as `mailto:`, only leaves Gennium after a real click, from the page itself and not from a frame on it, and after a question. A script can imitate a click, so `navigationType` is no proof; see `outside` in `src/engine.rs`.
+- A site asked for without encryption is tried with it first, and opens without only when the user agrees; see `../src/climb.rs`.
+- With encrypted DNS, Gennium's own requests go through the same proxy as the pages; see `PROXY` in `win/src/net.rs`. A name that cannot be looked up that way is not asked for in the open.
 - Extension packages need good signatures, from the store as well as from a file; see `genuine` in `../src/crx.rs`.
 - Websites only reach those pages of an extension that it offers to them.
 - From its second dialog on, a site can be silenced. Dialogs of tabs in the background wait until the tab is opened.

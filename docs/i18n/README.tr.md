@@ -30,7 +30,7 @@ Kendi gökyüzü ve gezinmenizin karbon ayak izini gösteren bir ölçeriyle.</p
 Gennium, her gün kullanım için ücretsiz ve açık kaynaklı bir tarayıcıdır. Hızlı açılır, reklamları ilk sayfadan itibaren engeller ve gezinmenizin bedelini araç çubuğunda gösterir: bilgisayarınızın belleği ve yüklediğiniz verinin CO₂ karşılığı. Hesap gerekmez ve Gennium ne yaptığınızı kimseye bildirmez.
 
 - **Hafif.** Programın kendisi yaklaşık 4 MB. Bıraktığınız sekmeler uyur ve Gennium’un ne kadar bellek kullanabileceğine siz karar verirsiniz.
-- **Güvenli.** Reklamlar ve izleyiciler baştan engellenir, DNS şifrelenebilir ve hiçbir sunucu ne yaptığınızı öğrenmez.
+- **Güvenli.** Reklamlar ve izleyiciler baştan engellenir, siteler önce HTTPS ile açılır, DNS şifrelenebilir ve hiçbir sunucu ne yaptığınızı öğrenmez.
 - **Ayak izinin farkında.** Bellek ölçerin yanında bugünkü verinin kaç gram CO₂ ettiğini görürsünüz.
 - **İstediğinizde özel.** Meteor sekmesi 5 ila 60 dakika sonra kendini kapatır, geçmişini ve çerezlerini de götürür.
 - **Eksiksiz.** Okuyucu modu, çevirmen, küçük pencerede video, duraklatılıp sürdürülen indirmeler, profiller ve Chrome Web Store uzantıları.
