@@ -1,22 +1,14 @@
 //! Site logos for bookmarks that have never been opened in Gennium. Fetched directly from the site itself, without a
 //! middleman service that could see the bookmarks.
 
-#[cfg(windows)]
-use crate::engine::stream_bytes;
 use crate::google::http_max;
 use crate::store::{host_of, icon_file};
+use crate::logo;
 use std::path::Path;
 use std::time::Duration;
 #[cfg(windows)]
-use windows::Win32::Graphics::Imaging::*;
-#[cfg(windows)]
-use windows::Win32::System::Com::StructuredStorage::CreateStreamOnHGlobal;
-#[cfg(windows)]
-use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
-#[cfg(windows)]
-use windows::Win32::UI::Shell::SHCreateMemStream;
+use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
-const SIDE: u32 = 64;
 const DAY: u64 = 24 * 3600;
 
 /// Missing, or old enough to be checked again. An empty file marks a site that provides no logo.
@@ -107,63 +99,16 @@ fn attr(tag: &str, name: &str) -> String {
     String::new()
 }
 
-#[cfg(target_os = "macos")]
+/// Any picture as a small PNG, and its longer edge.
 fn png(raw: &[u8]) -> Option<(u32, Vec<u8>)> {
-    crate::gfx::small_png(raw, SIDE)
+    let s = logo::shrink(raw)?;
+    Some((s.w.max(s.h), logo::png(&s)?))
 }
 
 /// Logo addresses mentioned by a page, for a site that is open.
 #[cfg(target_os = "macos")]
 pub fn best(urls: &[String]) -> Option<Vec<u8>> {
     urls.iter().take(4).find_map(|u| png(&http_max("GET", u, "", &[], 1_000_000).ok()?)).map(|p| p.1)
-}
-
-/// Read an image in any format Windows knows, pick the best size, and turn it into a small PNG.
-#[cfg(windows)]
-fn png(raw: &[u8]) -> Option<(u32, Vec<u8>)> {
-    if raw.len() < 16 {
-        return None;
-    }
-    unsafe {
-        let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok()?;
-        let from = SHCreateMemStream(Some(raw))?;
-        let dec = wic.CreateDecoderFromStream(&from, std::ptr::null(), WICDecodeMetadataCacheOnDemand).ok()?;
-        let mut best: Option<(u32, u32, IWICBitmapFrameDecode)> = None;
-        for i in 0..dec.GetFrameCount().ok()?.min(24) {
-            let Ok(f) = dec.GetFrame(i) else { continue };
-            let (mut w, mut h) = (0, 0);
-            if f.GetSize(&mut w, &mut h).is_err() || w == 0 || h == 0 || w.max(h) > 4096 {
-                continue;
-            }
-            let good = |w: u32| if w >= SIDE { (1, u32::MAX - w) } else { (0, w) };
-            if best.as_ref().is_none_or(|(b, ..)| good(w) > good(*b)) {
-                best = Some((w, h, f));
-            }
-        }
-        let (w, h, frame) = best?;
-        let mut src: IWICBitmapSource = WICConvertBitmapSource(&GUID_WICPixelFormat32bppBGRA, &frame).ok()?;
-        let big = w.max(h);
-        let (mut nw, mut nh) = (w, h);
-        if big > SIDE {
-            (nw, nh) = ((w * SIDE / big).max(1), (h * SIDE / big).max(1));
-            let s = wic.CreateBitmapScaler().ok()?;
-            s.Initialize(&src, nw, nh, WICBitmapInterpolationModeFant).ok()?;
-            src = s.into();
-        }
-        let to = CreateStreamOnHGlobal(Default::default(), true).ok()?;
-        let enc = wic.CreateEncoder(&GUID_ContainerFormatPng, std::ptr::null()).ok()?;
-        enc.Initialize(&to, WICBitmapEncoderNoCache).ok()?;
-        let mut out = None;
-        enc.CreateNewFrame(&mut out, std::ptr::null_mut()).ok()?;
-        let out = out?;
-        out.Initialize(None).ok()?;
-        out.SetSize(nw, nh).ok()?;
-        out.SetPixelFormat(&mut { GUID_WICPixelFormat32bppBGRA }).ok()?;
-        out.WriteSource(&src, std::ptr::null()).ok()?;
-        out.Commit().ok()?;
-        enc.Commit().ok()?;
-        Some((nw.max(nh), stream_bytes(&to)))
-    }
 }
 
 #[cfg(test)]

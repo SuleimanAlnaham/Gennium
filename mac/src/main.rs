@@ -28,6 +28,8 @@ mod inspeksi;
 mod keys;
 #[path = "../../src/lang.rs"]
 mod lang;
+#[path = "../../src/logo.rs"]
+mod logo;
 #[path = "../../src/look.rs"]
 mod look;
 #[path = "../../src/media.rs"]
@@ -90,6 +92,9 @@ thread_local! {
 }
 
 fn main() {
+    if logo::serve() {
+        return;
+    }
     let mut private = false;
     let mut url = None;
     let mut profile: Option<String> = None;

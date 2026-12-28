@@ -1,6 +1,7 @@
 //! Drawing with CoreGraphics and CoreText. The same functions as `src/gfx.rs`, which does this with GDI+ on Windows:
 //! everything counts in pixels from the top left, and the layout is mirrored for right-to-left languages.
 use crate::lang::rtl;
+use crate::logo::Small;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2::AnyThread;
@@ -115,24 +116,36 @@ fn black(i: &CGImage) -> bool {
     seen > 0 && dark * 10 > seen * 9
 }
 
-/// An image in any format macOS knows as a PNG of at most `side` pixels: its longer edge, and the file.
-pub fn small_png(raw: &[u8], side: u32) -> Option<(u32, Vec<u8>)> {
-    let i = decode(raw).filter(|_| raw.len() >= 16)?;
+/// An image in any format macOS knows, as at most `side` pixels each way. Only for the locked process of `logo.rs`.
+pub fn shrink(raw: &[u8], side: u32) -> Option<Small> {
+    let i = decode(raw)?;
     let (w, h) = (CGImage::width(Some(&i)) as u32, CGImage::height(Some(&i)) as u32);
     let big = w.max(h);
     if w == 0 || h == 0 || big > 4096 {
         return None;
     }
-    let (nw, nh) = if big > side { ((w * side / big).max(1), (h * side / big).max(1)) } else { (w, h) };
-    let c = canvas(nw as i32, nh as i32, CLEAR);
+    let (w, h) = if big > side { ((w * side / big).max(1), (h * side / big).max(1)) } else { (w, h) };
+    let c = canvas(w as i32, h as i32, CLEAR);
     CGContext::set_interpolation_quality(Some(&c), CGInterpolationQuality::High);
-    put(Some(&c), &i, CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(nw as f64, nh as f64)));
+    put(Some(&c), &i, CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(w as f64, h as f64)));
+    // SAFETY: the canvas has exactly `w * h` pixels without padding.
+    let px = unsafe { std::slice::from_raw_parts(CGBitmapContextGetData(Some(&c)) as *const u8, (w * h * 4) as usize) }.to_vec();
+    Some(Small { w, h, px })
+}
+
+/// The file for a small picture.
+pub fn png(s: &Small) -> Option<Vec<u8>> {
+    let c = canvas(s.w as i32, s.h as i32, CLEAR);
+    if s.px.len() != (s.w * s.h * 4) as usize {
+        return None;
+    }
     let out = CFMutableData::new(None, 0)?;
-    // SAFETY: one image is announced and one is added.
+    // SAFETY: as above; one image is announced and one is added.
     unsafe {
+        std::ptr::copy_nonoverlapping(s.px.as_ptr(), CGBitmapContextGetData(Some(&c)) as *mut u8, s.px.len());
         let d = CGImageDestination::with_data(&out, &CFString::from_static_str("public.png"), 1, None)?;
         d.add_image(&*CGBitmapContextCreateImage(Some(&c))?, None);
-        d.finalize().then(|| (nw.max(nh), out.to_vec()))
+        d.finalize().then(|| out.to_vec())
     }
 }
 
@@ -930,8 +943,10 @@ mod tests {
 
     #[test]
     fn gambar_kecil() {
-        let (w, p) = small_png(include_bytes!("../../assets/gennium.ico"), 64).unwrap();
-        assert!(w == 64 && p.starts_with(b"\x89PNG") && Image::from_bytes(&p).unwrap().size() == (64, 64));
-        assert!(small_png(b"<!doctype html><title>404</title>", 64).is_none());
+        let small = shrink(include_bytes!("../../assets/gennium.ico"), 64).unwrap();
+        let p = png(&small).unwrap();
+        assert!((small.w, small.h) == (64, 64) && p.starts_with(b"\x89PNG") && Image::from_bytes(&p).unwrap().size() == (64, 64));
+        assert!(shrink(&p, 64).unwrap() == small);
+        assert!(shrink(b"<!doctype html><title>404</title>", 64).is_none());
     }
 }

@@ -14,6 +14,7 @@ mod icon;
 mod inspeksi;
 mod keys;
 mod lang;
+mod logo;
 mod look;
 mod media;
 mod note;
@@ -52,6 +53,9 @@ pub const EXTWIN: PCWSTR = w!("GenniumEkstensi");
 const COPY_ID: usize = 0x4d414459;
 
 fn main() {
+    if logo::serve() {
+        return;
+    }
     let mut private = false;
     let mut url = None;
     let mut profile: Option<String> = None;
