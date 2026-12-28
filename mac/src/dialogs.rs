@@ -60,6 +60,10 @@ pub fn pick_crx(_: HWND) -> Option<PathBuf> {
     open(tr("Pilih berkas ekstensi (.crx)"), &["crx"], false)
 }
 
+pub fn pick_data(_: HWND) -> Option<PathBuf> {
+    open(tr("Impor data Gennium"), &["json"], false)
+}
+
 pub fn pick_csv(_: HWND) -> Option<PathBuf> {
     open(tr("Impor kata sandi"), &["csv"], false)
 }

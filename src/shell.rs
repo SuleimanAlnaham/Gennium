@@ -189,7 +189,7 @@ fn with_copy<T>(file: &Path, tmp: &Path, f: impl FnOnce(&Path) -> T) -> Option<T
     out
 }
 
-fn is_web(url: &str) -> bool {
+pub fn is_web(url: &str) -> bool {
     url.starts_with("http://") || url.starts_with("https://")
 }
 

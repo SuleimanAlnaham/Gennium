@@ -9,7 +9,7 @@ pub(super) const FOLDER_NEW: u8 = 254;
 const AWAKE_NEW: u8 = 252;
 /// Add one of the user's own search engines, or edit it when `search_for` is set.
 pub(super) const SEARCH_NEW: u8 = 250;
-const SEARCH_MAX: usize = 20;
+pub(super) const SEARCH_MAX: usize = 20;
 /// The most sites allowed on the list that is never put to sleep.
 pub(super) const AWAKE_MAX: usize = 100;
 pub(super) const FOLDER_NAME: u8 = 253;
@@ -60,7 +60,7 @@ const SECTIONS: [(&str, &str, &str, &str); 10] = [
     ("DNS", "Server alamat yang dipakai Gennium", "\u{E774}", ""),
     ("Performa", "Memori, cache, dan akselerasi", "\u{EC4A}", "Lainnya"),
     ("Pintasan", "Semua tombol cepat", "\u{E765}", ""),
-    ("Akun dan data", "Profil, impor, dan ekspor", "\u{E77B}", ""),
+    ("Profil dan data", "Profil, impor, dan ekspor", "\u{E77B}", ""),
     ("Tentang", "Versi dan mesin", "\u{E946}", ""),
 ];
 /// What stands in the sky above each of them.
@@ -73,7 +73,7 @@ pub(super) const PRIVACY: usize = 4;
 pub(super) const DNS_SEC: usize = 5;
 const SPEED: usize = 6;
 const KEYS: usize = 7;
-const ACCOUNT: usize = 8;
+const DATA: usize = 8;
 
 /// Where the next setting is drawn, and what is searched for.
 #[derive(Default)]
@@ -158,8 +158,8 @@ const SIDE: u8 = 18;
 
 const SCALES: [u32; 5] = [90, 100, 110, 125, 150];
 const SLEEPS: [u64; 4] = [15, 30, 60, 300];
-const DISCARDS: [u64; 4] = [0, 5, 15, 30];
-const LIMITS: [u64; 4] = [0, 500, 800, 1500];
+pub(super) const DISCARDS: [u64; 4] = [0, 5, 15, 30];
+pub(super) const LIMITS: [u64; 4] = [0, 500, 800, 1500];
 const BURNS: [u64; 4] = [5, 10, 30, 60];
 
 /// Height of a row in a menu, of a line between rows, and the room above and below all of them.
@@ -264,13 +264,13 @@ pub(super) fn inset(r: &RECT, d: i32) -> RECT {
     RECT { left: r.left + d, top: r.top + d, right: r.right - d, bottom: r.bottom - d }
 }
 
-pub(super) const TOGGLES: usize = 20;
+pub(super) const TOGGLES: usize = 19;
 
 /// Every switch in the settings, in the order of the numbers used by `toggle_row`.
 pub(super) fn toggles(s: &Settings) -> [bool; TOGGLES] {
     [
-        s.adblock, s.bookmark_bar, s.restore, s.live_wall, s.updates, s.side_tabs, s.ram_cache, s.drive_sync, s.bar_home, s.side_slim, s.compact, s.mark_icons,
-        s.no_autoplay, s.ask_dl, !s.no_gpu, s.web_dark, s.plain_icons, !s.no_notes, !s.no_complete, s.https_first,
+        s.adblock, s.bookmark_bar, s.restore, s.live_wall, s.updates, s.side_tabs, s.ram_cache, s.https_first, s.bar_home, s.side_slim, s.compact, s.mark_icons,
+        s.no_autoplay, s.ask_dl, !s.no_gpu, s.web_dark, s.plain_icons, !s.no_notes, !s.no_complete,
     ]
 }
 
@@ -1383,10 +1383,7 @@ impl App {
                     15..=17 => tr("Selamat sore"),
                     _ => tr("Selamat malam"),
                 };
-                match self.first_name() {
-                    Some(n) => format!("{hello}, {n}  ·  {}", date(&t, false)),
-                    None => format!("{hello}  ·  {}", date(&t, false)),
-                }
+                format!("{hello}  ·  {}", date(&t, false))
             }
         }
     }
@@ -1799,7 +1796,7 @@ impl App {
             PRIVACY => {
                 let n = engine::BLOCK_COUNT.get();
                 self.set_toggle(c, f, "Blokir iklan dan pelacak", &trf("{} permintaan diblokir sejak Gennium dibuka", &[&n]), 0);
-                self.set_toggle(c, f, "HTTPS lebih dulu", "Situs tanpa koneksi aman hanya dibuka setelah kamu setuju", 19);
+                self.set_toggle(c, f, "HTTPS lebih dulu", "Situs tanpa koneksi aman hanya dibuka setelah kamu setuju", 7);
                 self.set_toggle(c, f, "Tahan video otomatis", "Video dan suara menunggu sampai kamu mengeklik halamannya", 12);
                 self.set_toggle(c, f, "Notifikasi Windows", "Pesan dari situs yang kamu izinkan, unduhan selesai, dan versi baru", 17);
                 self.set_button(c, f, "Riwayat", &trf("{} halaman tersimpan di komputer ini", &[&self.history.len()]), "Hapus riwayat", 0, false);
@@ -1878,16 +1875,12 @@ impl App {
                     c.text(tr(name), &RECT { left: r.left + s(18), top: r.top, right: kx, bottom: r.bottom }, &self.fonts.bold, if h.is_some() { k.text } else { k.dim }, LEFT);
                 }
             }
-            ACCOUNT => {
-                f.also = "Google";
-                if self.want(f, &["Akun", "Masuk dengan Google", "Keluar dari akun"]) {
-                    let r = self.next(c, f, s(116));
-                    self.account_card(c, rect(f.x, r.top, f.w, s(104)));
-                }
-                self.set_note(c, f, "Privasi akun", "Hanya nama, email, dan foto yang disimpan, di komputer ini saja");
-                // Sync goes through the Google account, so it is left out of builds that cannot sign in.
-                if self.account.is_some() || crate::google::config(&self.dir).is_some() {
-                    self.set_toggle(c, f, "Sinkron antarperangkat (opsional)", "Menyalin bookmark, riwayat, dan pengaturan ke Google Drive milikmu", 7);
+            DATA => {
+                self.set_button(c, f, "Profil", "Tiap profil punya bookmark, riwayat, dan login situs sendiri", "Ganti", 22, false);
+                if !self.private {
+                    self.group(f, "Pindah komputer");
+                    self.set_button(c, f, "Ekspor data Gennium", "Bookmark, riwayat, dan pengaturan dalam satu berkas", "Ekspor", 23, false);
+                    self.set_button(c, f, "Impor data Gennium", "Berkas hasil ekspor dari Gennium lain", "Impor", 21, false);
                 }
                 self.group(f, "Data");
                 f.also = "Chrome Edge Firefox";
@@ -2304,18 +2297,6 @@ impl App {
         self.pill(c, rect(right - bw, cy - self.s(18), bw, self.s(36)), "", label, Hit::Set(BUTTON, id), main);
     }
 
-    fn toggle_drive(&mut self) {
-        self.set.drive_sync = !self.set.drive_sync;
-        if !self.set.drive_sync {
-            self.forget_sync(); // the Drive permission is removed from this computer too
-        } else if self.refresh.is_some() {
-            self.start_sync();
-        } else {
-            let m = if self.account.is_some() { "Keluar dari akun lalu masuk lagi, supaya Google menanyakan izin Drive." } else { "Sinkron mulai setelah kamu masuk dengan Google." };
-            self.modals.push(Modal::Msg(tr(m).into()));
-        }
-    }
-
     pub(super) fn set_option(&mut self, key: u8, v: u8) {
         let i = v as usize;
         match key {
@@ -2386,7 +2367,10 @@ impl App {
                     self.set.no_autoplay = !self.set.no_autoplay;
                     self.sync_still();
                 }
-                7 => self.toggle_drive(),
+                7 => {
+                    self.set.https_first = !self.set.https_first;
+                    crate::climb::ON.set(self.set.https_first);
+                }
                 6 => {
                     self.set.ram_cache = !self.set.ram_cache;
                     self.ask_engine();
@@ -2406,11 +2390,8 @@ impl App {
                 16 => self.set.plain_icons = !self.set.plain_icons,
                 17 => self.set.no_notes = !self.set.no_notes,
                 18 => self.set.no_complete = !self.set.no_complete,
-                19 => {
-                    self.set.https_first = !self.set.https_first;
-                    crate::climb::ON.set(self.set.https_first);
-                }
-                _ => self.set.updates = !self.set.updates,
+                4 => self.set.updates = !self.set.updates,
+                _ => {}
             },
             _ => match i {
                 0 => self.modals.push(Modal::ConfirmClearHistory),
@@ -2438,6 +2419,10 @@ impl App {
                 }
                 14 => self.modals.push(Modal::DownloadDir),
                 10 => self.modals.push(Modal::ExportMarks),
+                5 => self.handle(Ev::Douse),
+                23 => self.modals.push(Modal::ExportData),
+                21 => self.modals.push(Modal::ImportData),
+                22 => self.modals.push(Modal::ProfileMenu),
                 20 => self.open_new(carbon::METHOD),
                 18 => self.walls_all = !self.walls_all,
                 19 => self.modals.push(Modal::PickImage),
@@ -2446,7 +2431,7 @@ impl App {
                     keys::set(&[]);
                     self.save_settings();
                 }
-                _ => self.handle(Ev::Douse),
+                _ => {}
             },
         }
         if key != BUTTON {
@@ -2694,7 +2679,7 @@ impl App {
                     let cur = self.current_profile();
                     let row = |name: String, on: bool, ev| Item { look: Look::Row, glyph: "\u{E77B}", text: name, key: String::new(), on, ev: Some(ev) };
                     let mut v = vec![
-                        Item { look: Look::Banner, ..item("", "Tiap profil punya bookmark, riwayat, dan akun sendiri", "", None) },
+                        Item { look: Look::Banner, ..item("", "Profil", "", None) },
                         row(tr("Utama").to_string(), cur == "default", Ev::SwitchProfile("default".into())),
                     ];
                     for p in crate::store::profiles() {
@@ -2703,7 +2688,8 @@ impl App {
                     }
                     v.push(sep());
                     v.push(item("\u{E710}", "Profil baru…", "", Some(Ev::NewProfile)));
-                    self.open_menu(v, 260, 9, None);
+                    // Below its button in the settings; from the main menu, where that menu was.
+                    self.open_menu(v, 260, 9, Some(Hit::Set(BUTTON, 22)));
                 }
                 Modal::Meter => {
                     let n = self.sleepable();
@@ -3063,6 +3049,12 @@ impl App {
                     }
                     self.open_ask(t, "Impor", Some(Ev::PassGo(v)), true)
                 }
+                Modal::AskData(m) => self.open_ask(
+                    "Bookmark dan riwayat dari berkas ini ditambahkan, dan pengaturanmu diganti dengan isinya. Lanjutkan?".into(),
+                    "Impor",
+                    Some(Ev::DataGo(m)),
+                    true,
+                ),
                 Modal::AskExtRestart(name) => self.open_ask(
                     trf("{} perlu menyalakan ulang mesin web supaya bisa mengatur suara tab. Semua tab akan dimuat ulang. Lanjutkan sekarang?", &[&name]),
                     "Nyalakan ulang",
@@ -3805,14 +3797,9 @@ impl App {
                             c.round2(&r, s(14), ga, gb);
                             c.round(&rect(r.right - s(64), r.top, s(66), s(66)), s(33), 0x1cffffff);
                             c.round(&rect(r.right - s(38), r.top + s(20), s(38), s(38)), s(19), 0x22ffffff);
-                            if self.account.is_some() {
-                                self.avatar(&c, &rect(r.left + s(12), r.top + s(11), s(44), s(44)));
-                            } else {
-                                c.round(&rect(r.left + s(12), r.top + s(11), s(44), s(44)), s(14), look::PLATE);
-                                c.logo(r.left + s(19), r.top + s(18), s(30));
-                            }
-                            let who = self.account.as_ref().map_or(look::NAME, |a| &a.name);
-                            c.text(who, &rect(r.left + s(68), r.top + s(10), s(200), s(26)), &self.fonts.title, self.on_grad(), LEFT);
+                            c.round(&rect(r.left + s(12), r.top + s(11), s(44), s(44)), s(14), look::PLATE);
+                            c.logo(r.left + s(19), r.top + s(18), s(30));
+                            c.text(look::NAME, &rect(r.left + s(68), r.top + s(10), s(200), s(26)), &self.fonts.title, self.on_grad(), LEFT);
                             c.text(&it.text, &RECT { left: r.left + s(68), top: r.top + s(35), right: r.right - s(8), bottom: r.top + s(55) }, &self.fonts.small, self.on_grad(), LEFT);
                             continue;
                         }

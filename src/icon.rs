@@ -1,7 +1,7 @@
 //! Site logos for bookmarks that have never been opened in Gennium. Fetched directly from the site itself, without a
 //! middleman service that could see the bookmarks.
 
-use crate::google::http_max;
+use crate::web::http_max;
 use crate::store::{host_of, icon_file};
 use crate::logo;
 use std::path::Path;

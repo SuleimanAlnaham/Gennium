@@ -38,10 +38,10 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `src/crx.rs`, `src/ext.rs` | Extensions of the Chrome Web Store |
 | `src/passwords.rs` | Import of passwords from a CSV file, on Windows |
 | `src/translate.rs` | Translator for pages and selected text, contributed by [PhamTriHien](https://github.com/PhamTriHien) |
-| `src/google.rs`, `src/sync.rs` | Optional sign-in with Google, and sync; off until a Client ID and the address of a helper are filled in |
+| `src/moving.rs` | Export and import of bookmarks, history, and settings, for moving to another computer |
+| `src/web.rs` | The requests Gennium itself sends |
 | `mac/` | The macOS edition: WebKit, AppKit, and the comparison with other browsers; see [its own page](mac/README.md) |
 | `setup/` | The installer and uninstaller for Windows |
-| `server/` | The helper for the sign-in with Google |
 | `assets/` | Icons (made by `tools/icons.py`), the ad blocker, and the texts of the interface |
 | `store/` | Packaging for the Microsoft Store |
 | `docs/` | The README in other languages, and its pictures |

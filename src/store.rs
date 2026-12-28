@@ -73,8 +73,6 @@ pub struct Settings {
     pub tr_quick: bool,
     /// The web cache is not written to disk, which reduces writes to the SSD.
     pub ram_cache: bool,
-    /// Copy bookmarks, history, and settings to the user's Google Drive. Off unless turned on.
-    pub drive_sync: bool,
     /// The bookmarks bar shows only logos, without names. Folders keep their names.
     pub mark_icons: bool,
     /// Video and sound on a page wait until the user touches the page.
@@ -145,7 +143,6 @@ impl Default for Settings {
             tr_lang: String::new(),
             tr_quick: false,
             ram_cache: false,
-            drive_sync: false,
             mark_icons: false,
             no_autoplay: false,
             keys: Vec::new(),
@@ -326,26 +323,7 @@ pub fn save<T: Serialize + ?Sized>(dir: &Path, name: &str, value: &T) -> bool {
         .is_some()
 }
 
-#[cfg(target_os = "macos")]
-pub use crate::secret::{protect, unprotect};
-
-/// Encrypt data with DPAPI (only the same Windows account can open it). For the Google refresh token.
-#[cfg(windows)]
-pub fn protect(data: &[u8]) -> Option<Vec<u8>> {
-    use windows::Win32::Foundation::{LocalFree, HLOCAL};
-    use windows::Win32::Security::Cryptography::{CryptProtectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB};
-    let mut input = data.to_vec();
-    let indata = CRYPT_INTEGER_BLOB { cbData: input.len() as u32, pbData: input.as_mut_ptr() };
-    let mut out = CRYPT_INTEGER_BLOB::default();
-    unsafe {
-        CryptProtectData(&indata, windows::core::PCWSTR::null(), None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut out).ok()?;
-        let v = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
-        let _ = LocalFree(Some(HLOCAL(out.pbData as _)));
-        Some(v)
-    }
-}
-
-/// Open data encrypted by `protect`.
+/// Open data that Windows encrypted for this user (DPAPI).
 #[cfg(windows)]
 pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
     use windows::Win32::Foundation::{LocalFree, HLOCAL};

@@ -115,13 +115,15 @@ pub fn tr(s: &str) -> &str {
 /// Translate, then fill in every `{}` in order. A text about one thing, such as "1 visit", can have a line of its own in
 /// the dictionary, because most languages use another word there than in "2 visits".
 pub fn trf(s: &str, args: &[&dyn std::fmt::Display]) -> String {
-    if matches!(args, [n] if n.to_string() == "1") {
-        if let Some(one) = table(LANG.load(Ordering::Relaxed)).get(s.replacen("{}", "1", 1).as_str()) {
-            return one.to_string();
+    let (mut text, mut args) = (tr(s), args);
+    if let [n, rest @ ..] = args {
+        let one = table(LANG.load(Ordering::Relaxed)).get(s.replacen("{}", "1", 1).as_str());
+        if let Some(one) = one.filter(|_| n.to_string() == "1") {
+            (text, args) = (one, rest);
         }
     }
     let mut out = String::new();
-    let mut parts = tr(s).split("{}");
+    let mut parts = text.split("{}");
     out.push_str(parts.next().unwrap_or(""));
     for (i, p) in parts.enumerate() {
         if let Some(a) = args.get(i) {
@@ -179,7 +181,7 @@ mod tests {
     /// Every text passed to tr/trf in the code must be in the dictionary.
     #[test]
     fn semua_kunci_ada() {
-        for src in [include_str!("app.rs"), include_str!("ui.rs"), include_str!("dl.rs"), include_str!("intro.rs"), include_str!("media.rs"), include_str!("../setup/src/main.rs")] {
+        for src in [include_str!("app.rs"), include_str!("ui.rs"), include_str!("dl.rs"), include_str!("intro.rs"), include_str!("media.rs"), include_str!("moving.rs"), include_str!("ext.rs"), include_str!("../setup/src/main.rs")] {
             for part in src.split("tr(\"").skip(1).chain(src.split("trf(\"").skip(1)) {
                 let key = part.split('"').next().unwrap_or("").replace("\\u{", "");
                 assert!(table(0).contains_key(key.as_str()), "belum diterjemahkan: {key}");
@@ -188,6 +190,8 @@ mod tests {
         assert_eq!(trf("{} mnt {} dtk", &[&1, &2]), "1 min 2 s");
         let visits = |n: usize| trf("{} kunjungan tersimpan di komputer ini", &[&n]);
         assert_eq!((visits(1).as_str(), visits(2).as_str()), ("1 visit saved on this computer", "2 visits saved on this computer"));
+        let added = |a: usize, b: usize| trf("{} bookmark dan {} riwayat ditambahkan. Yang sudah ada tidak digandakan.", &[&a, &b]);
+        assert!(added(1, 40).starts_with("1 bookmark and 40 history") && added(2, 1).starts_with("2 bookmarks and 1 history"));
         assert_eq!(tr("https://contoh.id"), "https://contoh.id");
         let word = ["Settings", "Pengaturan", "Ajustes", "设置", "الإعدادات", "Cài đặt", "Настройки", "設定", "설정", "Paramètres", "Einstellungen", "การตั้งค่า", "Configurações",
             "Impostazioni", "Ustawienia", "Nastavení", "Instellingen", "Tetapan", "הגדרות", "सेटिंग", "設定", "Ayarlar", "Beállítások"];

@@ -1,7 +1,7 @@
 //! Translator for pages and selected text, using Google Translate. Written by PhamTriHien.
 //! Text is only sent to Google when the user asks for a translation, and the script is only added to a page at that
 //! moment, unless quick translation is turned on.
-use crate::google::http;
+use crate::web::http;
 use crate::lang::{code, tr};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use serde::Serialize;

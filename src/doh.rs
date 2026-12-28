@@ -95,7 +95,7 @@ mod own {
             }
         }
         for kind in [A, AAAA] {
-            let raw = crate::google::http_max("POST", server, "Content-Type: application/dns-message\r\nAccept: application/dns-message", &question(host, kind)?, 65_536).ok()?;
+            let raw = crate::web::http_max("POST", server, "Content-Type: application/dns-message\r\nAccept: application/dns-message", &question(host, kind)?, 65_536).ok()?;
             let (all, life) = answer(&raw)?;
             if let Some(ip) = all.first() {
                 let mut k = KNOWN.lock().ok()?;
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     #[ignore]
     fn lewat_dns_terenkripsi() {
-        let get = |u: &str| crate::google::http("GET", u, "", &[]).map(|b| b.len());
+        let get = |u: &str| crate::web::http("GET", u, "", &[]).map(|b| b.len());
         choose("https://cloudflare-dns.com/dns-query");
         assert!(get("https://www.wikipedia.org/").unwrap() > 1000);
         assert!(get("https://github.com/favicon.ico").unwrap() > 100);

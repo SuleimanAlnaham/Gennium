@@ -6,7 +6,6 @@
 use crate::carbon;
 use crate::engine::{self, Env, View};
 use crate::gfx::*;
-use crate::google::Account;
 use crate::icon;
 use crate::keys;
 use crate::lang::{self, tr, trf};
@@ -36,8 +35,8 @@ mod ext;
 mod intro;
 #[path = "ui.rs"]
 mod ui;
-#[path = "sync.rs"]
-mod sync;
+#[path = "moving.rs"]
+mod moving;
 
 thread_local! {
     pub static APP: RefCell<Option<App>> = const { RefCell::new(None) };
@@ -62,8 +61,6 @@ thread_local! {
 pub const WM_DRAIN: u32 = WM_APP + 1;
 /// Sent by the painting thread when the wallpaper is finished.
 pub const WM_SCENE: u32 = WM_APP + 2;
-/// Sent by the Google sign-in thread when it is finished.
-pub const WM_LOGIN: u32 = WM_APP + 3;
 /// Title and explanation when a site has no encryption.
 const PLAIN: (&str, &str) = ("Situs ini tidak mendukung koneksi aman", "Orang di jaringan yang sama bisa membaca dan mengubah isinya");
 /// How long a site gets to answer with encryption before the user is asked.
@@ -73,7 +70,6 @@ pub const WM_UPDATE: u32 = WM_APP + 4;
 /// Sent by the extension thread when its download is finished.
 pub const WM_EXT: u32 = WM_APP + 5;
 
-pub const WM_SYNC: u32 = WM_APP + 6;
 /// Sent by the translation thread when its answer is ready.
 pub const WM_TRANSLATE: u32 = WM_APP + 7;
 /// Sent by a media probe when its answer is ready.
@@ -266,8 +262,6 @@ pub enum Ev {
     SideTick,
     /// The mouse's "back" side button was pressed over a web page, at this point.
     WebBack(i32, i32),
-    LoginDone,
-    SyncDone,
     Update,
     /// The first page has content: the background returns to the web's default white.
     Dom(u64),
@@ -284,6 +278,10 @@ pub enum Ev {
     /// Choose a bookmark file to import, and save the bookmarks to a file.
     ImportFile,
     ExportMarks(PathBuf),
+    /// Everything for another computer: save it, read it, and take it over once the user agrees.
+    DataOut(PathBuf),
+    DataIn(PathBuf),
+    DataGo(Box<moving::Moved>),
     Ext(ExtEv),
     ExtMsg,
     /// A `.crx` package was caught among the downloads: install it as an extension.
@@ -390,6 +388,9 @@ pub enum Modal {
     ImportPass,
     AskPass(Vec<crate::passwords::Login>, usize),
     ExportMarks,
+    ExportData,
+    ImportData,
+    AskData(Box<moving::Moved>),
     AskEngineRestart,
     RowMenu(usize),
     ExtMenu,
@@ -432,7 +433,7 @@ enum Hit {
     Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Lock, Tool(u8),
     Mark(usize), Folder(usize), MoreMarks(usize), Wall, Row(usize), RowDel(usize), ClearHistory, AddMark, Seek, SeekClear, Bar,
     Close, Max, Min, Meter, Carbon, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
-    Downloads, PickDns, Bare, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8), Login, Logout,
+    Downloads, PickDns, Bare, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -740,20 +741,6 @@ pub struct App {
     timers: (bool, bool),
     dls: Vec<dl::Dl>,
     intro: Option<intro::Intro>,
-    account: Option<Account>,
-    photo: Option<Rc<Image>>,
-    login: Option<intro::Login>,
-    /// Google refresh token (for sync through Drive), loaded from its encrypted file.
-    refresh: Option<String>,
-    syncing: Option<std::sync::mpsc::Receiver<sync::SyncMsg>>,
-    /// Timestamp of the last data version we know to be on Drive.
-    synced_at: u64,
-    /// Fingerprint of the synced files at the last push or pull (to detect changes).
-    sync_hash: u64,
-    /// 0 idle, 1 syncing, 2 finished, 3 failed.
-    sync_state: u8,
-    /// When the last periodic sync ran. None = run it on the next tick.
-    last_sync: Option<Instant>,
     /// The new version on offer, and whether its installer is being downloaded.
     news: Option<update::News>,
     fetching: bool,
@@ -951,15 +938,6 @@ impl App {
             timers: (false, false),
             dls: vec![],
             intro: None,
-            account: None,
-            photo: None,
-            login: None,
-            refresh: None,
-            syncing: None,
-            synced_at: 0,
-            sync_hash: 0,
-            sync_state: 0,
-            last_sync: None,
             news: None,
             fetching: false,
             upd: None,
@@ -983,9 +961,6 @@ impl App {
         app.load_dls();
         app.load_exts();
         app.load_icons();
-        app.load_account();
-        app.load_sync();
-        app.start_sync();
         app.mem = engine::memory_report(None);
         app.set_edit_font();
         app.apply_mode();
@@ -2515,6 +2490,9 @@ impl App {
                 };
                 self.modals.push(Modal::Msg(m));
             }
+            Ev::DataOut(f) => self.data_out(&f),
+            Ev::DataIn(f) => self.data_in(&f),
+            Ev::DataGo(m) => self.data_go(*m),
             Ev::Ext(e) => self.ext_event(e),
             Ev::ExtMsg => self.ext_msg(),
             Ev::InstallCrx(id) => self.fetch_ext(id),
@@ -2828,8 +2806,6 @@ impl App {
                 self.dl_poll();
                 paint = !self.minimized;
             }
-            Ev::LoginDone => self.login_done(),
-            Ev::SyncDone => self.sync_done(),
             Ev::Dom(id) => {
                 if let Some(i) = self.index(id) {
                     self.tabs[i].translated = false;
@@ -3221,7 +3197,6 @@ impl App {
     fn tick(&mut self) -> bool {
         dl::release_old();
         self.save_all();
-        self.maybe_sync();
         let mut changed = self.burn_out();
         if !self.minimized {
             let before = self.mem_total();
@@ -3426,23 +3401,28 @@ impl App {
         }
         // The history was readable but the bookmarks were not: do not pretend that everything was moved.
         let none = marks.as_ref().is_none_or(|m| m.is_empty());
-        let mut have: std::collections::HashSet<String> = self.marks.iter().map(|m| m.url.clone()).collect();
-        let before = self.marks.len();
-        self.marks.extend(marks.into_iter().flatten().filter(|b| have.insert(b.url.clone())));
-        self.save_marks();
-        self.load_icons();
-        let marks = self.marks.len() - before;
-        let mut msg = trf("{} bookmark ditambahkan. Yang sudah ada tidak digandakan.", &[&marks]);
-        if !visits.is_empty() && !self.private {
-            let n = self.history.len();
-            self.history = sync::merge_history(visits, &self.history);
-            self.history_dirty = true;
-            msg = trf("{} bookmark dan {} riwayat ditambahkan. Yang sudah ada tidak digandakan.", &[&marks, &self.history.len().saturating_sub(n)]);
-        }
+        let mut msg = self.add_marks(marks.unwrap_or_default(), visits);
         if none {
             msg = format!("{msg}\n\n{}", tr("Bookmark tidak ditemukan. Kalau di browser itu ada, ekspor ke berkas HTML dari sana, lalu pilih “Dari berkas HTML…”."));
         }
         self.modals.push(Modal::Msg(msg));
+    }
+
+    /// Add what is not here yet, and tell how much that was.
+    fn add_marks(&mut self, marks: Vec<Bookmark>, visits: Vec<Visit>) -> String {
+        let mut have: std::collections::HashSet<String> = self.marks.iter().map(|m| m.url.clone()).collect();
+        let before = self.marks.len();
+        self.marks.extend(marks.into_iter().filter(|b| have.insert(b.url.clone())));
+        self.save_marks();
+        self.load_icons();
+        let marks = self.marks.len() - before;
+        if visits.is_empty() || self.private {
+            return trf("{} bookmark ditambahkan. Yang sudah ada tidak digandakan.", &[&marks]);
+        }
+        let n = self.history.len();
+        self.history = moving::merge_history(visits, &self.history);
+        self.history_dirty = true;
+        trf("{} bookmark dan {} riwayat ditambahkan. Yang sudah ada tidak digandakan.", &[&marks, &self.history.len().saturating_sub(n)])
     }
 
     fn use_image(&mut self, src: PathBuf) {
@@ -3952,11 +3932,6 @@ impl App {
             Hit::Dl(i, what) => self.dl_act(i, what),
             Hit::Ext(i, what) => self.ext_act(i, what),
             Hit::Intro(how) => self.intro_go(how),
-            Hit::Login => self.login(),
-            Hit::Logout => {
-                self.login = None;
-                self.logout();
-            }
             Hit::Mark(i) => {
                 if let Some(b) = self.marks.get(i) {
                     let u = b.url.clone();
@@ -4233,6 +4208,18 @@ fn run_modal(m: Modal) {
         Modal::ExportMarks => {
             if let Some(p) = crate::save_marks_as(MAIN.get()) {
                 dispatch(Ev::ExportMarks(p));
+            }
+        }
+        Modal::ExportData => {
+            let t = unsafe { GetLocalTime() };
+            let name = format!("gennium-{:04}-{:02}-{:02}.json", t.wYear, t.wMonth, t.wDay);
+            if let Ok(Some(p)) = crate::save_file_as(MAIN.get(), std::path::Path::new(&name), true) {
+                dispatch(Ev::DataOut(p));
+            }
+        }
+        Modal::ImportData => {
+            if let Some(p) = crate::pick_data(MAIN.get()) {
+                dispatch(Ev::DataIn(p));
             }
         }
         Modal::SaveAs(s) => save_as(s),

@@ -77,7 +77,7 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 - "Reduce SSD writes" and "Hardware acceleration" are left out, because WebKit decides both by itself.
 - Websites can show notifications while they are open, but their background workers cannot.
 - Extensions need to work with WebKit. `ekstensi.js` stands in for some functions of Chromium; notifications of extensions are not shown.
-- The welcome offers to bring data from another browser and to install a password manager, instead of the sign-in with Google. That one is in the settings.
+- The welcome also offers to install a password manager.
 
 ## License
 

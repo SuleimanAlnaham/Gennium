@@ -121,7 +121,7 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
 
 /// A number for a folder that stays the same, in the form WebKit names its stores with.
 pub fn uuid_of(dir: &Path, what: &str) -> Retained<NSUUID> {
-    let h = crate::google::sha256(format!("{what}:{}", dir.display()).as_bytes());
+    let h = crate::web::sha256(format!("{what}:{}", dir.display()).as_bytes());
     let mut b: [u8; 16] = h[..16].try_into().unwrap();
     // Marks it as made from a name, by the rules of RFC 9562.
     b[6] = b[6] & 0x0f | 0x80;

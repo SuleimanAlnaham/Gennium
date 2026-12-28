@@ -20,8 +20,6 @@ mod doh;
 mod engine;
 mod find;
 mod gfx;
-#[path = "../../src/google.rs"]
-mod google;
 #[path = "../../src/icon.rs"]
 mod icon;
 mod inspeksi;
@@ -57,10 +55,12 @@ mod translate;
 mod update;
 #[cfg(feature = "uji")]
 mod uji;
+#[path = "../../src/web.rs"]
+mod web;
 mod webext;
 
 use app::{dispatch, drain, App, Cmd, Ev, APP, MAIN, SETTING_TEXT};
-pub use dialogs::{pick_crx, pick_csv, pick_folder, pick_image, pick_marks, save_file_as, save_marks_as};
+pub use dialogs::{pick_crx, pick_csv, pick_data, pick_folder, pick_image, pick_marks, save_file_as, save_marks_as};
 use objc2::rc::Retained;
 use objc2::runtime::{NSObjectProtocol, ProtocolObject};
 use objc2::{define_class, msg_send, MainThreadOnly};
@@ -337,12 +337,10 @@ fn hear(e: Event) -> bool {
         Event::Posted(_, msg, a, b) => match msg {
             app::WM_DRAIN => drain(),
             app::WM_SCENE => dispatch(Ev::SceneReady),
-            app::WM_LOGIN => dispatch(Ev::LoginDone),
             app::WM_EXT => dispatch(Ev::ExtMsg),
             app::WM_TRANSLATE => dispatch(Ev::TrMsg),
             app::WM_MEDIA => dispatch(Ev::MediaMsg),
             app::WM_NOTE => dispatch(note::from_window(a, b)),
-            app::WM_SYNC => dispatch(Ev::SyncDone),
             app::WM_UPDATE => dispatch(Ev::Update),
             _ => {}
         },

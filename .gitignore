@@ -2,9 +2,5 @@
 /dist
 /data
 /Gennium.exe
-/google.json
 .DS_Store
 /Gennium-lama.exe
-/server/.wrangler
-/server/.dev.vars
-/server/node_modules

@@ -4,7 +4,7 @@
 //! A release only counts when its file is signed with the key of the one who publishes Gennium. That key is not on GitHub,
 //! so whoever takes over the account there cannot send an update. `tools/sign.sh` makes the signature.
 use crate::crx::{signed, unb64, whole};
-use crate::google::{http, http_max, sha256};
+use crate::web::{http, http_max, sha256};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone)]

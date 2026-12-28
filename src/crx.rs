@@ -1,5 +1,5 @@
 //! Extensions from the Chrome Web Store: download the package, match its owner, unpack it, and read its manifest.
-use crate::google::{http_max, sha256};
+use crate::web::{http_max, sha256};
 use crate::lang::{tr, trf};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -598,7 +598,7 @@ fn mark(dir: &Path) -> String {
         return old;
     }
     // Without a secret nothing is marked, and the tab only opens when the extension offers its page to everyone.
-    let new = crate::google::random().map(|r| format!("gennium-{r}")).unwrap_or_default();
+    let new = crate::web::random().map(|r| format!("gennium-{r}")).unwrap_or_default();
     if std::fs::write(&file, &new).is_ok() { new } else { String::new() }
 }
 

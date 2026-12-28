@@ -9,7 +9,6 @@ mod crx;
 mod doh;
 mod engine;
 mod gfx;
-mod google;
 mod icon;
 mod inspeksi;
 mod keys;
@@ -25,6 +24,7 @@ mod shell;
 mod store;
 mod translate;
 mod update;
+mod web;
 
 use app::{dispatch, drain, key_to_cmd, App, Ev, APP, MAIN, SETTING_TEXT, WM_DRAIN};
 use std::collections::hash_map::DefaultHasher;
@@ -464,12 +464,10 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
     match msg {
         WM_DRAIN => drain(),
         app::WM_SCENE => dispatch(Ev::SceneReady),
-        app::WM_LOGIN => dispatch(Ev::LoginDone),
         app::WM_EXT => dispatch(Ev::ExtMsg),
         app::WM_TRANSLATE => dispatch(Ev::TrMsg),
         app::WM_MEDIA => dispatch(Ev::MediaMsg),
         app::WM_NOTE => dispatch(note::from_window(wp.0, lp.0)),
-        app::WM_SYNC => dispatch(Ev::SyncDone),
         app::WM_UPDATE => dispatch(Ev::Update),
         WM_KEYDOWN => dispatch(Ev::Key(wp.0 as u16)),
         WM_PAINT => {
@@ -911,6 +909,10 @@ pub fn pick_folder(owner: HWND, title: &str) -> windows::core::Result<Option<Pat
 /// Dialog for choosing a `.crx` extension file to install manually.
 pub fn pick_crx(owner: HWND) -> Option<PathBuf> {
     pick_file(owner, lang::tr("Pilih berkas ekstensi (.crx)"), "Ekstensi Chrome (.crx)\0*.crx\0\0")
+}
+
+pub fn pick_data(owner: HWND) -> Option<PathBuf> {
+    pick_file(owner, lang::tr("Impor data Gennium"), "JSON\0*.json\0\0")
 }
 
 pub fn pick_csv(owner: HWND) -> Option<PathBuf> {
