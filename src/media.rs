@@ -1321,7 +1321,7 @@ fn patch_tkhd_track_id(tkhd: &mut [u8], track_id: u32) {
 
 /// Track number in a `trak` box.
 fn track_id(trak: &[u8]) -> u32 {
-    find_child_boxes(&trak[8..]).iter().find(|b| &b.0 == b"tkhd").map_or(1, |&(_, s, e)| {
+    find_child_boxes(trak.get(8..).unwrap_or_default()).iter().find(|b| &b.0 == b"tkhd").map_or(1, |&(_, s, e)| {
         let b = &trak[8 + s..8 + e];
         let at = if b.get(8) == Some(&1) { 28 } else { 20 };
         if b.len() >= at + 4 { read_be_u32(b, at) } else { 1 }
@@ -1849,6 +1849,8 @@ mod tests {
         let mut two = make_box(b"free", b"x");
         two.extend_from_slice(&huge);
         assert_eq!(find_child_boxes(&two).len(), 1);
+        // A file without a video track.
+        assert_eq!(track_id(&[]), 1);
         for n in 8..60 {
             let b = make_box(b"trak", &vec![0; n]);
             let _ = (track_id(&b), read_mdhd_timescale(&b), patch_moof(&mut b.clone(), 1, Some(2)));

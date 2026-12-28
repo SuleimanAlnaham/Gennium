@@ -66,8 +66,9 @@ define_class!(
 
     unsafe impl NSURLSessionTaskDelegate for Hear {
         #[unsafe(method(URLSession:task:willPerformHTTPRedirection:newRequest:completionHandler:))]
-        fn redirect(&self, _s: &NSURLSession, _t: &NSURLSessionTask, _r: &NSHTTPURLResponse, to: &NSURLRequest, go: &DynBlock<dyn Fn(*mut NSURLRequest)>) {
-            let stay = self.ivars().stay.load(std::sync::atomic::Ordering::Relaxed);
+        fn redirect(&self, _s: &NSURLSession, _t: &NSURLSessionTask, r: &NSHTTPURLResponse, to: &NSURLRequest, go: &DynBlock<dyn Fn(*mut NSURLRequest)>) {
+            // From a secure address only to another one, as WinHTTP does.
+            let stay = self.ivars().stay.load(std::sync::atomic::Ordering::Relaxed) || exposes(r.URL().as_deref(), to.URL().as_deref());
             go.call((if stay { std::ptr::null_mut() } else { to as *const _ as *mut _ },));
         }
         #[unsafe(method(URLSession:task:didCompleteWithError:))]
@@ -104,6 +105,12 @@ define_class!(
         }
     }
 );
+
+/// Going from `from` to `to` would give up the encryption.
+fn exposes(from: Option<&NSURL>, to: Option<&NSURL>) -> bool {
+    let safe = |u: Option<&NSURL>| u.and_then(|u| u.scheme()).is_some_and(|s| s.to_string().eq_ignore_ascii_case("https"));
+    safe(from) && !safe(to)
+}
 
 struct Request {
     method: String,
@@ -295,6 +302,14 @@ mod tests {
     use super::*;
     use crate::base::HSTRING;
     use std::io::{Read, Write};
+
+    #[test]
+    fn stays_encrypted() {
+        let u = |s: &str| NSURL::URLWithString(&NSString::from_str(s));
+        let gives_up = |a: &str, b: &str| exposes(u(a).as_deref(), u(b).as_deref());
+        assert!(gives_up("https://a.test/", "http://a.test/") && gives_up("HTTPS://a.test/", "ftp://a.test/"));
+        assert!(!gives_up("https://a.test/", "https://b.test/") && !gives_up("http://a.test/", "http://b.test/") && !gives_up("http://a.test/", "https://a.test/"));
+    }
 
     /// One answer from a server on this computer, read back in small pieces.
     #[test]
