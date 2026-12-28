@@ -23,6 +23,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
    ```sh
    linux/build.sh --test
    ```
+   The workflow [Check](.github/workflows/check.yml) runs the same tests on all systems for every pull request.
    A change in `src/` affects all editions. With [mingw-w64](https://www.mingw-w64.org/), a Mac can check the Windows browser too: `cargo check --target x86_64-pc-windows-gnu -p gennium`. The edition for Linux builds anywhere with Docker: `linux/build.sh --docker --test`.
 3. Keep the change focused, and match the style of the surrounding code.
 4. Open a pull request that says what changed and why.
