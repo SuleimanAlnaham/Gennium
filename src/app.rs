@@ -2779,6 +2779,12 @@ impl App {
                     self.navigate(&u);
                 }
             }
+            // Where to save it has been answered when this is only another try.
+            #[cfg(windows)]
+            Ev::DlAsk(a) if self.dl_again(a.op()).is_some() => {
+                let to = self.dl_again(a.op()).map(|n| self.dl_path(n));
+                a.answer(to.as_deref());
+            }
             Ev::DlAsk(a) => self.modals.push(Modal::SaveAs(Save::File(a))),
             Ev::Zoomed(id) => {
                 if let Some(i) = self.index(id) {

@@ -34,6 +34,8 @@ pub struct Dl {
     fresh: bool,
     /// Since when the toolbar says that it has ended.
     told: Option<Instant>,
+    /// Earlier tries of the engine. It tells nothing more about the latest one when these are let go.
+    older: Vec<engine::DlOp>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -126,6 +128,9 @@ impl Dl {
         }
         if !r.path.as_os_str().is_empty() {
             self.path = r.path;
+        }
+        if r.got < self.got {
+            self.marks.clear(); // from the start again
         }
         if r.got != self.got || self.marks.is_empty() {
             self.marks.push_back((now, r.got));
@@ -232,7 +237,7 @@ impl App {
         for d in load::<Vec<Saved>>(&self.dir, "unduhan.json").unwrap_or_default() {
             self.dls.push(Dl {
                 tab: 0, op: None, job: None, keep: true, path: d.path, host: d.host, got: d.size, total: d.size, state: State::Done, why: "",
-                marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: false, told: None,
+                marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: false, told: None, older: Vec::new(),
             });
         }
     }
@@ -246,13 +251,40 @@ impl App {
         }
     }
 
+    /// The download on the list that `op` is another try of. The engine tries again by itself when a connection breaks, and
+    /// announces a new download every time; the one before is never heard of again. The name of the file may change.
+    #[cfg(windows)]
+    pub(super) fn dl_again(&self, op: &engine::DlOp) -> Option<usize> {
+        let url = Some(engine::dl_url(op)).filter(|_| engine::dl_retry(op))?;
+        let open = |d: &Dl| d.state != State::Done && d.why != "Dibatalkan";
+        self.dls.iter().position(|d| open(d) && d.op.as_ref().is_some_and(|o| engine::dl_url(o) == url))
+    }
+
+    #[cfg(windows)]
+    pub(super) fn dl_path(&self, n: usize) -> PathBuf {
+        self.dls[n].path.clone()
+    }
+
     pub(super) fn dl_new(&mut self, tab: u64, op: engine::DlOp) {
+        #[cfg(windows)]
+        if let Some(n) = self.dl_again(&op) {
+            let d = &mut self.dls[n];
+            let (ran, of) = (d.state == State::Run, d.tab);
+            d.older.extend(d.op.replace(op));
+            (d.tab, d.state, d.told) = (tab, State::Run, None);
+            d.marks.clear();
+            // The one before will not report its end to the tab.
+            if let (true, Some(i)) = (ran, self.index(of)) {
+                self.tabs[i].downloads = (self.tabs[i].downloads - 1).max(0);
+            }
+            return self.dl_poll();
+        }
         let i = self.index(tab);
         let keep = !self.private && i.is_none_or(|i| self.tabs[i].burn.is_none());
         let d = Dl {
             tab,
             host: host_of(&engine::dl_url(&op)).into(), op: Some(op), job: None, keep, path: PathBuf::new(), got: 0, total: 0, state: State::Run,
-            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None,
+            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None, older: Vec::new(),
         };
         self.dls.push(d);
         // A small file may be complete by now. That is news as well.
@@ -265,7 +297,7 @@ impl App {
         let job = crate::media::start_download(item, cookie, &dir);
         let mut d = Dl {
             tab: 0, host: job.host.clone(), op: None, job: Some(job), keep, path: PathBuf::new(), got: 0, total: 0, state: State::Run,
-            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None,
+            why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false, fresh: true, told: None, older: Vec::new(),
         };
         d.poll();
         self.dls.push(d);
@@ -332,6 +364,7 @@ impl App {
             if d.poll() {
                 d.op = None;
                 d.job = None;
+                d.older.clear();
             }
             changed |= was != (d.state == State::Done);
             if before != d.state && (d.state == State::Done || d.state == State::Stopped && d.why != "Dibatalkan") {

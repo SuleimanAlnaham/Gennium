@@ -204,6 +204,9 @@ pub struct DlAsk {
 }
 
 impl DlAsk {
+    pub fn op(&self) -> &ICoreWebView2DownloadOperation {
+        &self.op
+    }
     /// Start the download at `to`, or cancel it.
     pub fn answer(self, to: Option<&Path>) {
         unsafe {
@@ -2118,6 +2121,13 @@ pub fn dl_read(op: &ICoreWebView2DownloadOperation) -> DlRead {
 
 pub fn dl_url(op: &ICoreWebView2DownloadOperation) -> String {
     read(|p| unsafe { op.Uri(p) })
+}
+
+/// Another try of a download that broke: it is running, and yet knows why it was broken off. A new one does not.
+pub fn dl_retry(op: &ICoreWebView2DownloadOperation) -> bool {
+    let (mut st, mut why) = (COREWEBVIEW2_DOWNLOAD_STATE::default(), COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON::default());
+    let read = unsafe { op.State(&mut st).and_then(|_| op.InterruptReason(&mut why)) };
+    read.is_ok() && st == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS && why != COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON_NONE
 }
 
 pub fn dl_can_resume(op: &ICoreWebView2DownloadOperation) -> bool {
