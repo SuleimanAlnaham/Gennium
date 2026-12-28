@@ -2,7 +2,7 @@
 
 Design for an extension store that belongs to Gennium, while every extension of the Chrome Web Store stays one click away.
 
-Status: proposal. Nothing of it is built yet.
+The work is split into [four steps](#steps).
 
 ## Why
 
@@ -158,11 +158,11 @@ Each is a pull request of its own and useful without the next.
    Done when: the workflow turns down a package with a wrong key, a wrong SHA-256, or Manifest V2; and a hosted extension is installed and renewed on Windows and macOS.
 4. **What it costs.** The memory each extension takes, measured like the browser itself, next to its entry.
 
-## To be decided
+## Fixed values
 
-| Question | Proposal |
+| | |
 | --- | --- |
-| How long is the waiting time? | Three days; the harmful version of 2024 was gone after 25 hours |
-| How long is a catalog valid? | 90 days, so it has to be signed at least four times a year |
-| Who may merge entries? | Only the maintainer, until there are more people who try extensions |
-| What is it called? | "Store" on the page; the menu keeps "Extensions" |
+| Waiting time | Three days; the harmful version of 2024 was gone after 25 hours |
+| A catalog is valid for | 90 days, so it is signed at least four times a year |
+| Who merges entries | The maintainer |
+| Name | "Store" on the page; the menu keeps "Extensions" |
