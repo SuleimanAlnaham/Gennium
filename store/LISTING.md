@@ -13,7 +13,9 @@
 ## Fields
 
 - Category: Utilities & tools
-- Privacy policy, website, and support: not set up yet
+- Privacy policy: https://github.com/mubaroqadb/Gennium#privacy
+- Website: https://github.com/mubaroqadb/Gennium
+- Support: https://github.com/mubaroqadb/Gennium/issues
 - Price: Free
 - Screenshots: to be taken from a build of this version
 
@@ -23,38 +25,76 @@ Gennium is a native Win32 desktop browser written in Rust. It draws its own wind
 
 ## Short description
 
-A light web browser for Windows, written in Rust.
+A light and safe web browser, written in Rust, with a meter for the CO₂ of your browsing.
 
 ## Description
 
-Gennium is a light web browser under a sky of its own. The planet on your home page glows with the memory you use.
+Gennium is a free, open-source browser under a sky of its own. It opens fast, blocks ads from the first page on, and shows what your browsing costs: the memory of your computer and the CO₂ of the data you load. You do not need an account, and Gennium does not report what you do.
 
-- Living Sky: a home page planet that follows memory use and the time of day
-- Meteor tab: a private tab that closes itself, with its history and cookies, after 5 to 60 minutes
-- Memory meter: live memory use, and one click to put other tabs to sleep
-- 12 themes, 6 wallpapers, dark mode, and a soft light mode
+LIGHT
+- The program itself is about 4 MB
+- Tabs you leave alone go to sleep, and you decide how much memory Gennium may use
+- A meter in the toolbar shows the memory in use; one click puts the other tabs to sleep
+
+SAFE
+- Ads and trackers are blocked from the start
+- Sites open over HTTPS first, and without encryption only when you agree
+- Encrypted DNS: Google, Cloudflare, Quad9, AdGuard, OpenDNS, CleanBrowsing, or a server of your own
+- A Meteor tab closes itself after 5 to 60 minutes and takes its history and cookies with it
+
+AWARE OF ITS FOOTPRINT
+- See how many grams of CO₂ the data of today and of the last 30 days stands for
+
+COMPLETE
+- Extensions from the Chrome Web Store
+- Reader view, a translator for pages and selected text, and video in a small window
 - Downloads with real speed, time left, pause, and resume
-- Encrypted DNS: Google, Cloudflare, Quad9, AdGuard, OpenDNS, CleanBrowsing, or your own server
-- Blocking for common third-party ad networks and trackers
-- English, Indonesia, Español, and 中文
+- Tab groups, vertical tabs, and profiles
+- Import of bookmarks, history, and passwords from other browsers
 
-Web pages are displayed by Microsoft WebView2. Chrome extensions and sync are not available.
+YOURS
+- 12 themes, 6 wallpapers, and a light, dark, and black mode
+- A start page whose planet glows as more memory is in use
+- 23 languages, also from right to left
+
+Web pages are displayed by Microsoft WebView2.
+
+## Deskripsi singkat (Indonesia)
+
+Peramban web yang ringan dan aman, ditulis dengan Rust, dengan pengukur CO₂ dari penjelajahan Anda.
 
 ## Deskripsi (Indonesia)
 
-Gennium adalah browser ringan dengan langitnya sendiri. Planet di beranda bercahaya sesuai memori yang kamu pakai.
+Gennium adalah peramban gratis bersumber terbuka dengan langitnya sendiri. Gennium cepat dibuka, memblokir iklan sejak halaman pertama, dan memperlihatkan biaya penjelajahan Anda: memori komputer dan CO₂ dari data yang dimuat. Anda tidak memerlukan akun, dan Gennium tidak melaporkan kegiatan Anda.
 
-- Langit Hidup: planet di beranda yang mengikuti memori dan jam
-- Tab Meteor: tab privat yang menutup sendiri beserta riwayat dan cookie-nya setelah 5 sampai 60 menit
-- Meter memori: pemakaian memori langsung, dan satu klik untuk menidurkan tab lain
-- 12 tema, 6 wallpaper, mode gelap, dan mode terang yang lembut
+RINGAN
+- Programnya sendiri hanya sekitar 4 MB
+- Tab yang ditinggalkan akan tidur, dan Anda menentukan batas memori yang boleh dipakai
+- Pengukur di bilah alat menampilkan memori terpakai; satu klik menidurkan tab lain
+
+AMAN
+- Iklan dan pelacak diblokir sejak awal
+- Situs dibuka lewat HTTPS lebih dulu, dan tanpa enkripsi hanya bila Anda setuju
+- DNS terenkripsi: Google, Cloudflare, Quad9, AdGuard, OpenDNS, CleanBrowsing, atau server Anda sendiri
+- Tab Meteor menutup sendiri setelah 5 sampai 60 menit beserta riwayat dan cookie-nya
+
+SADAR JEJAK KARBON
+- Lihat berapa gram CO₂ dari data hari ini dan 30 hari terakhir
+
+LENGKAP
+- Ekstensi dari Chrome Web Store
+- Mode baca, penerjemah halaman dan teks pilihan, serta video di jendela kecil
 - Unduhan dengan kecepatan asli, sisa waktu, jeda, dan lanjutkan
-- DNS terenkripsi: Google, Cloudflare, Quad9, AdGuard, OpenDNS, CleanBrowsing, atau server sendiri
-- Pemblokiran jaringan iklan dan pelacak pihak ketiga yang umum
-- English, Indonesia, Español, dan 中文
+- Grup tab, tab vertikal, dan profil
+- Impor bookmark, riwayat, dan kata sandi dari peramban lain
 
-Halaman web ditampilkan oleh Microsoft WebView2. Ekstensi Chrome dan sinkronisasi belum tersedia.
+SESUAI SELERA
+- 12 tema, 6 wallpaper, serta mode terang, gelap, dan hitam
+- Halaman awal dengan planet yang makin menyala ketika memori terpakai bertambah
+- 23 bahasa, termasuk yang ditulis dari kanan ke kiri
+
+Halaman web ditampilkan oleh Microsoft WebView2.
 
 ## Search terms
 
-browser, web browser, lightweight browser, private browser, rust
+browser, web browser, light browser, private browser, ad blocker, carbon footprint, rust

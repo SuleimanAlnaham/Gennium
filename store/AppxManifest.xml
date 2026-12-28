@@ -19,10 +19,29 @@
     <Resource Language="id-id" />
     <Resource Language="es-es" />
     <Resource Language="zh-cn" />
+    <Resource Language="ar-sa" />
+    <Resource Language="vi-vn" />
+    <Resource Language="ru-ru" />
+    <Resource Language="ja-jp" />
+    <Resource Language="ko-kr" />
+    <Resource Language="fr-fr" />
+    <Resource Language="de-de" />
+    <Resource Language="th-th" />
+    <Resource Language="pt-br" />
+    <Resource Language="it-it" />
+    <Resource Language="pl-pl" />
+    <Resource Language="cs-cz" />
+    <Resource Language="nl-nl" />
+    <Resource Language="ms-my" />
+    <Resource Language="he-il" />
+    <Resource Language="hi-in" />
+    <Resource Language="zh-tw" />
+    <Resource Language="tr-tr" />
+    <Resource Language="hu-hu" />
   </Resources>
   <Applications>
     <Application Id="Gennium" Executable="Gennium.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="{DisplayName}" Description="A light web browser for Windows" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+      <uap:VisualElements DisplayName="{DisplayName}" Description="A light and safe web browser, written in Rust" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" />
       </uap:VisualElements>
     </Application>
