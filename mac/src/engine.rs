@@ -2352,8 +2352,10 @@ mod tests {
         );
         assert!(c.len() == 2 && c.values().sum::<u64>() == 1_039_026 + 26_261 + 226_759 + 12_258, "{c:?}");
         // Without web engine nobody is asked about connections, but the processor has worked for this test.
+        // A virtual Mac, such as those of GitHub, has no meter: there it stays at zero.
+        let vm = std::process::Command::new("/usr/sbin/sysctl").args(["-n", "kern.hv_vmm_present"]).output().unwrap().stdout == b"1\n";
         let (bytes, joules) = traffic(None, true);
-        assert!(bytes == 0 && joules > 0.0 && joules < 10_000.0, "{bytes} {joules}");
+        assert!(bytes == 0 && (joules > 0.0 || vm) && joules < 10_000.0, "{bytes} {joules}");
     }
 
     #[test]
