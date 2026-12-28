@@ -243,13 +243,14 @@ impl App {
     pub(super) fn dl_new(&mut self, tab: u64, op: engine::DlOp) {
         let i = self.index(tab);
         let keep = !self.private && i.is_none_or(|i| self.tabs[i].burn.is_none());
-        let mut d = Dl {
+        let d = Dl {
             tab,
             host: host_of(&engine::dl_url(&op)).into(), op: Some(op), job: None, keep, path: PathBuf::new(), got: 0, total: 0, state: State::Run,
             why: "", marks: VecDeque::new(), speed: 0.0, active: Duration::ZERO, last: Instant::now(), gone: false,
         };
-        d.poll();
         self.dls.push(d);
+        // A small file may be complete by now. That is news as well.
+        self.dl_poll();
     }
 
     /// Start downloading an item from the media menu. It no longer depends on the tab it came from.

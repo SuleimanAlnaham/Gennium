@@ -230,7 +230,8 @@ pub struct Load {
     page: Weak<Inner>,
     /// WebKit only holds its delegate weakly.
     _hand: Retained<Hand>,
-    run: RefCell<Retained<WKDownload>>,
+    /// None: the whole file was there from the start.
+    run: RefCell<Option<Retained<WKDownload>>>,
     path: RefCell<PathBuf>,
     size: Cell<(i64, i64)>,
     end: Cell<Option<DlEnd>>,
@@ -240,8 +241,9 @@ pub struct Load {
 
 impl Load {
     fn look(&self) {
+        let Some(d) = self.run.borrow().clone() else { return };
         // SAFETY: WKDownload reports its progress.
-        let p: Retained<NSProgress> = unsafe { msg_send![&**self.run.borrow(), progress] };
+        let p: Retained<NSProgress> = unsafe { msg_send![&*d, progress] };
         let (got, total) = (p.completedUnitCount(), p.totalUnitCount());
         if got > 0 {
             self.size.set((got, total.max(0)));
@@ -250,6 +252,15 @@ impl Load {
     fn finish(&self, end: DlEnd) {
         self.end.set(Some(end));
         post(Ev::Download(self.tab, -1));
+    }
+    /// The file is complete.
+    fn whole(&self) {
+        // The numbers at the very end may never have been reported.
+        let n = std::fs::metadata(&*self.path.borrow()).map_or(self.size.get().1, |m| m.len() as i64);
+        self.size.set((n, n));
+        crate::shell::mark_web(&self.path.borrow(), host_of(&self.url));
+        self.finish(DlEnd::Done);
+        LOADS.with_borrow_mut(|a| a.retain(|x| !std::ptr::eq(&**x, self)));
     }
 }
 
@@ -266,7 +277,7 @@ impl Load {
                 None => me.end.set(Some(DlEnd::Stopped("Server menolak unduhan ini"))),
             }
         });
-        self.run.borrow().cancel(Some(&done));
+        self.run.borrow().iter().for_each(|d| d.cancel(Some(&done)));
         Ok(())
     }
     pub unsafe fn Resume(self: &Rc<Self>) -> Res<()> {
@@ -280,7 +291,7 @@ impl Load {
         let done = RcBlock::new(move |d: std::ptr::NonNull<WKDownload>| {
             let d = Retained::retain(d.as_ptr()).expect("download");
             d.setDelegate(Some(ProtocolObject::from_ref(&*me._hand)));
-            me.run.replace(d);
+            me.run.replace(Some(d));
         });
         p.thaw(); // a paused download does not keep its tab awake
         p.web().resumeDownloadFromResumeData_completionHandler(&d, &done);
@@ -290,7 +301,7 @@ impl Load {
         let was = self.end.replace(Some(DlEnd::Stopped("Dibatalkan")));
         if was.is_none() {
             post(Ev::Download(self.tab, -1));
-            self.run.borrow().cancel(None);
+            self.run.borrow().iter().for_each(|d| d.cancel(None));
         }
         if !matches!(was, Some(DlEnd::Done)) {
             let _ = std::fs::remove_file(&*self.path.borrow());
@@ -343,6 +354,16 @@ impl Drop for DlAsk {
     }
 }
 
+/// Find a place for a new file, or let the user choose one. `go` is told where it is.
+fn settle(l: Rc<Load>, name: &str, go: &DynBlock<dyn Fn(*mut NSURL)>) {
+    let to = free_place(&FOLDER.with_borrow(|f| crate::media::target_dir(f)), name);
+    if ASK.get() {
+        post(Ev::DlAsk(DlAsk { load: l, go: Some(go.copy()), path: to }));
+    } else {
+        begin(&l, &to, go);
+    }
+}
+
 fn begin(l: &Rc<Load>, to: &Path, go: &DynBlock<dyn Fn(*mut NSURL)>) {
     l.path.replace(to.into());
     LOADS.with_borrow_mut(|a| a.push(l.clone()));
@@ -352,7 +373,7 @@ fn begin(l: &Rc<Load>, to: &Path, go: &DynBlock<dyn Fn(*mut NSURL)>) {
 }
 
 fn load_of(d: &WKDownload) -> Option<Rc<Load>> {
-    LOADS.with_borrow(|l| l.iter().find(|l| std::ptr::eq(&**l.run.borrow(), d)).cloned())
+    LOADS.with_borrow(|l| l.iter().find(|l| l.run.borrow().as_deref().is_some_and(|r| std::ptr::eq(r, d))).cloned())
 }
 
 // ---- notifications and menus ----
@@ -1192,6 +1213,31 @@ define_class!(
                 p.picked(i.tag());
             }
         }
+        // Not among the published methods: the button on a PDF that saves it. WebKit hands over the file and leaves the rest
+        // to Gennium.
+        #[unsafe(method(_webView:saveDataToFile:suggestedFilename:mimeType:originatingURL:))]
+        fn keep(&self, _w: &WKWebView, data: &NSData, name: &NSString, _kind: Option<&NSString>, from: Option<&NSURL>) {
+            let Some(p) = self.page() else { return };
+            let url = from.and_then(|u| u.absoluteString()).map_or(String::new(), |u| u.to_string());
+            let l = self.load(p.id, url, None, data.len() as i64);
+            let (me, data) = (l.clone(), data.retain());
+            let go = RcBlock::new(move |to: *mut NSURL| {
+                // Nowhere, when the user has changed their mind.
+                if to.is_null() {
+                    return;
+                }
+                let to = me.path.borrow().clone();
+                // SAFETY: nobody changes the file while it is written.
+                match std::fs::write(&to, unsafe { data.as_bytes_unchecked() }) {
+                    Ok(()) => me.whole(),
+                    Err(e) => {
+                        let _ = std::fs::remove_file(&to);
+                        me.finish(DlEnd::Stopped(if e.kind() == std::io::ErrorKind::StorageFull { "Ruang disk tidak cukup" } else { "Berkas gagal ditulis" }));
+                    }
+                }
+            });
+            settle(l, &name.to_string(), &go);
+        }
         // Not among the published methods: which requests the block list stopped. Never called when it is missing.
         #[unsafe(method(_webView:contentRuleListWithIdentifier:performedAction:forURL:))]
         fn blocked(&self, _w: &WKWebView, _id: &NSString, what: &AnyObject, _u: &NSURL) {
@@ -1361,27 +1407,13 @@ define_class!(
                 return post(Ev::InstallCrx(id));
             }
             let Some(p) = self.page() else { return go.call((std::ptr::null_mut(),)) };
-            let dir = FOLDER.with_borrow(|f| crate::media::target_dir(f));
-            let to = free_place(&dir, &name);
-            let l = Rc::new(Load {
-                tab: p.id, url, page: self.ivars().clone(), _hand: self.retain(), run: RefCell::new(d.retain()), path: RefCell::new(to.clone()),
-                size: Cell::new((0, r.expectedContentLength().max(0))), end: Cell::new(None), rest: RefCell::new(None),
-            });
-            if ASK.get() {
-                post(Ev::DlAsk(DlAsk { load: l, go: Some(go.copy()), path: to }));
-            } else {
-                begin(&l, &to, go);
-            }
+            settle(self.load(p.id, url, Some(d.retain()), r.expectedContentLength().max(0)), &name, go);
         }
         #[unsafe(method(downloadDidFinish:))]
         fn whole(&self, d: &WKDownload) {
-            let Some(l) = load_of(d) else { return };
-            // The numbers at the very end may never have been reported.
-            let n = std::fs::metadata(&*l.path.borrow()).map_or(l.size.get().1, |m| m.len() as i64);
-            l.size.set((n, n));
-            crate::shell::mark_web(&l.path.borrow(), host_of(&l.url));
-            l.finish(DlEnd::Done);
-            LOADS.with_borrow_mut(|a| a.retain(|x| !Rc::ptr_eq(x, &l)));
+            if let Some(l) = load_of(d) {
+                l.whole();
+            }
         }
         #[unsafe(method(download:didFailWithError:resumeData:))]
         fn broken(&self, d: &WKDownload, e: &NSError, rest: Option<&NSData>) {
@@ -1530,6 +1562,13 @@ impl Hand {
         // SAFETY: only called where it exists.
         let led = || unsafe { a.respondsToSelector(sel!(isContentRuleListRedirect)) && msg_send![a, isContentRuleListRedirect] };
         ext.is_empty() || *p.kind.borrow() == ext || led() || p.env.exts.offers(url, &p.url())
+    }
+
+    fn load(&self, tab: u64, url: String, run: Option<Retained<WKDownload>>, size: i64) -> Rc<Load> {
+        Rc::new(Load {
+            tab, url, page: self.ivars().clone(), _hand: self.retain(), run: RefCell::new(run), path: Default::default(),
+            size: Cell::new((0, size)), end: Cell::new(None), rest: RefCell::new(None),
+        })
     }
 
     fn decide(&self, w: &WKWebView, a: &WKNavigationAction) -> WKNavigationActionPolicy {
