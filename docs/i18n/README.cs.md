@@ -36,7 +36,7 @@ Gennium je bezplatný prohlížeč s otevřeným kódem pro každý den. Otevír
 - **Úplný.** Režim čtení, překladač, video v malém okně, stahování s pozastavením a pokračováním, profily a rozšíření z Chrome Web Store.
 - **Ve 23 jazycích**, i zprava doleva.
 
-**Získejte ho:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**Získejte ho:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS a Windows jsou k dispozici už teď. Linux je tu jako ukázková verze.
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Měřeno jednou, 27. prosince 2026, na Macu s M5 Pro a 24 GB paměti. Každý pr
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 nebo novější, Apple silicon nebo Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64bitový Windows 10 nebo 11 |
 | **Windows, bez instalace** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Totéž; běží z libovolné složky nebo z USB disku |
-| **Linux** (ukázková verze) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 nebo novější: `sudo apt install ./Gennium.deb` |
+| **Linux** (ukázková verze) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 nebo novější: `sudo apt install ./Gennium.deb` |
+
+**Nebo jedním řádkem.** V terminálu v systému macOS nebo Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+V PowerShellu ve Windows:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+Skript stáhne soubor pro váš počítač, ověří jeho podpis a teprve potom ho nainstaluje. Stejný řádek Gennium i aktualizuje.
 
 <details>
 <summary><b>První spuštění na Macu</b></summary>

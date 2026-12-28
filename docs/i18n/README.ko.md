@@ -36,7 +36,7 @@ Gennium은 매일 쓰는 무료 오픈 소스 브라우저입니다. 빠르게 �
 - **갖출 것은 다 있습니다.** 읽기 모드, 번역기, 작은 창 동영상, 일시 중지와 이어받기가 되는 다운로드, 프로필, Chrome Web Store 확장 프로그램.
 - **23개 언어 지원**, 오른쪽에서 왼쪽으로 쓰는 언어도 포함합니다.
 
-**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS와 Windows용이 준비되어 있습니다. Linux용은 미리보기로 제공됩니다.
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64비트 Windows 10 또는 11 |
 | **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
-| **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
+| **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
+
+**또는 한 줄로 설치하세요.** macOS나 Linux의 터미널에서:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+Windows의 PowerShell에서:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+스크립트가 컴퓨터에 맞는 파일을 내려받아 서명을 확인한 다음에야 설치합니다. 같은 한 줄로 Gennium을 업데이트할 수도 있습니다.
 
 <details>
 <summary><b>Mac에서 처음 열기</b></summary>

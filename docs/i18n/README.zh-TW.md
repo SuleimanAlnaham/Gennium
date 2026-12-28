@@ -36,7 +36,7 @@ Gennium 是供日常使用的免費開放原始碼瀏覽器。它開啟迅速，
 - **功能完整。** 閱讀模式、翻譯、小視窗影片、可暫停與繼續的下載、設定檔，以及來自 Chrome Web Store 的擴充功能。
 - **支援 23 種語言**，包括由右至左書寫的語言。
 
-**取得：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安裝版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**取得：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安裝版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 與 Windows 現已可用，Linux 提供預覽版。
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Gennium 以系統語言啟動，您可以隨時變更。翻譯功能可將網頁
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 或以上版本，Apple silicon 或 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 位元 Windows 10 或 11 |
 | **Windows 免安裝版** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上；可從任何資料夾或 USB 隨身碟執行 |
-| **Linux** (預覽版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或以上版本: `sudo apt install ./Gennium.deb` |
+| **Linux** (預覽版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或以上版本: `sudo apt install ./Gennium.deb` |
+
+**或者只用一行指令。** 在 macOS 或 Linux 的終端機中：
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+在 Windows 的 PowerShell 中：
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+指令碼會下載適合您電腦的檔案，檢查簽章，確認無誤後才安裝。同一行指令也可用來更新 Gennium。
 
 <details>
 <summary><b>在 Mac 上首次開啟</b></summary>

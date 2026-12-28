@@ -36,7 +36,7 @@ Gennium เป็นเบราว์เซอร์โอเพนซอร์
 - **ครบถ้วน** โหมดผู้อ่าน ตัวแปลภาษา วิดีโอในหน้าต่างเล็ก ดาวน์โหลดที่หยุดชั่วคราวและทำต่อได้ โปรไฟล์ และส่วนขยายจาก Chrome Web Store
 - **รองรับ 23 ภาษา** รวมถึงภาษาที่เขียนจากขวาไปซ้าย
 
-**รับได้ที่:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**รับได้ที่:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS และ Windows พร้อมใช้แล้ว ส่วน Linux มีเป็นรุ่นทดลอง
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Gennium เริ่มด้วยภาษาของระบบ และ�
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ขึ้นไป, Apple silicon หรือ Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 หรือ 11 แบบ 64 บิต |
 | **Windows แบบไม่ต้องติดตั้ง** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | เหมือนกัน เรียกใช้จากโฟลเดอร์ใดก็ได้หรือจากไดรฟ์ USB |
-| **Linux** (รุ่นทดลอง) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ขึ้นไป: `sudo apt install ./Gennium.deb` |
+| **Linux** (รุ่นทดลอง) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ขึ้นไป: `sudo apt install ./Gennium.deb` |
+
+**หรือใช้คำสั่งบรรทัดเดียว** ในเทอร์มินัลบน macOS หรือ Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+ใน PowerShell บน Windows:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+สคริปต์จะดาวน์โหลดไฟล์สำหรับคอมพิวเตอร์ของคุณ ตรวจสอบลายเซ็น แล้วจึงติดตั้ง บรรทัดเดียวกันนี้ใช้อัปเดต Gennium ได้ด้วย
 
 <details>
 <summary><b>เปิดครั้งแรกบน Mac</b></summary>

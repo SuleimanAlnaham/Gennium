@@ -36,7 +36,7 @@ Gennium là trình duyệt miễn phí, mã nguồn mở dùng hằng ngày. Nó
 - **Đầy đủ.** Chế độ đọc, trình dịch, video trong cửa sổ nhỏ, tải xuống có tạm dừng và tiếp tục, hồ sơ, cùng tiện ích từ Chrome Web Store.
 - **Bằng 23 ngôn ngữ**, cả ngôn ngữ viết từ phải sang trái.
 
-**Tải về:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**Tải về:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS và Windows đã sẵn sàng. Linux có dưới dạng bản xem trước.
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Gennium khởi động bằng ngôn ngữ của hệ thống và bạn có thể
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 trở lên, Apple silicon hoặc Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 hoặc 11 bản 64-bit |
 | **Windows, không cần cài đặt** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Như trên; chạy từ bất kỳ thư mục nào hoặc từ ổ USB |
-| **Linux** (bản xem trước) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 trở lên: `sudo apt install ./Gennium.deb` |
+| **Linux** (bản xem trước) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 trở lên: `sudo apt install ./Gennium.deb` |
+
+**Hoặc chỉ bằng một dòng lệnh.** Trong terminal trên macOS hoặc Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+Trong PowerShell trên Windows:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+Tập lệnh tải tệp phù hợp với máy tính của bạn, kiểm tra chữ ký rồi mới cài đặt. Cũng dòng lệnh đó sẽ cập nhật Gennium.
 
 <details>
 <summary><b>Lần đầu mở trên Mac</b></summary>

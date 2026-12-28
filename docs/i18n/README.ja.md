@@ -36,7 +36,7 @@ Gennium は、毎日使える無料のオープンソースブラウザーです
 - **ひととおり揃う。** リーダーモード、翻訳、小窓の動画、一時停止と再開ができるダウンロード、プロファイル、Chrome Web Store の拡張機能。
 - **23 の言語に対応**。右から左に書く言語も含みます。
 
-**入手：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**入手：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 版と Windows 版を公開中です。Linux 版はプレビューとして利用できます。
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Gennium はシステムの言語で起動し、いつでも変更できます。
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 以降、Apple silicon または Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 ビット版の Windows 10 または 11 |
 | **Windows（インストール不要）** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上。どのフォルダーや USB ドライブからでも動きます |
-| **Linux** (プレビュー) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 以降: `sudo apt install ./Gennium.deb` |
+| **Linux** (プレビュー) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 以降: `sudo apt install ./Gennium.deb` |
+
+**または 1 行のコマンドで。** macOS または Linux のターミナルで：
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+Windows の PowerShell で：
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+スクリプトはお使いのパソコンに合うファイルをダウンロードし、署名を確認してからインストールします。同じ 1 行で Gennium の更新もできます。
 
 <details>
 <summary><b>Mac で初めて開くとき</b></summary>

@@ -89,7 +89,7 @@ A release only has files that the workflow [Build](.github/workflows/build.yml) 
 
 Make a new catalog of the store as well, with `python3 tools/shop.py build`: it is valid for 90 days, and the one in `assets/shop/` comes with Gennium. `publish` brings it to those who have an older version.
 
-Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, and `Gennium-arm64.deb`; the signatures are uploaded with the release. It refuses a file without the attestation of that workflow, so sign what was downloaded from GitHub. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
+Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, `Gennium-arm64.deb`, and the two archives for Linux; the signatures are uploaded with the release, and the installers in one line check them as well. It refuses a file without the attestation of that workflow, so sign what was downloaded from GitHub. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 
 ## Security
 

@@ -36,7 +36,7 @@ Gennium est un navigateur gratuit et open source pour tous les jours. Il s’ouv
 - **Complet.** Mode lecture, traducteur, vidéo dans une petite fenêtre, téléchargements avec pause et reprise, profils et extensions du Chrome Web Store.
 - **En 23 langues**, y compris de droite à gauche.
 
-**L’obtenir :** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sans installation](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**L’obtenir :** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sans installation](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS et Windows sont déjà disponibles. Linux est proposé en avant-première.
 
 <a id="demo"></a>
@@ -113,7 +113,21 @@ Mesuré une fois, le 27 décembre 2026, sur un Mac avec M5 Pro et 24 Go de mémo
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ou plus récent, Apple silicon ou Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 ou 11 en 64 bits |
 | **Windows, sans installation** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | La même chose ; fonctionne depuis n’importe quel dossier ou une clé USB |
-| **Linux** (avant-première) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ou plus récent: `sudo apt install ./Gennium.deb` |
+| **Linux** (avant-première) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ou plus récent: `sudo apt install ./Gennium.deb` |
+
+**Ou en une seule ligne.** Dans un terminal sous macOS ou Linux :
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+Dans PowerShell sous Windows :
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+Le script télécharge le fichier adapté à votre ordinateur, vérifie sa signature et ne l’installe qu’ensuite. La même ligne met aussi Gennium à jour.
 
 <details>
 <summary><b>Premier lancement sur Mac</b></summary>

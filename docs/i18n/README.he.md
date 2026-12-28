@@ -38,7 +38,7 @@ Gennium הוא דפדפן חינמי בקוד פתוח לשימוש יומיומ
 - **שלם.** מצב קריאה, מתרגם, וידאו בחלון קטן, הורדות עם השהיה והמשך, פרופילים והרחבות מ-Chrome Web Store.
 - **ב-23 שפות**, גם מימין לשמאל.
 
-**להורדה:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**להורדה:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS ו-Windows זמינים כבר עכשיו. Linux זמין כגרסת תצוגה מקדימה.
 
 <a id="demo"></a>
@@ -115,7 +115,21 @@ Gennium נפתח בשפת המערכת, ואפשר לשנות אותה בכל ע
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ומעלה, Apple silicon או Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 או 11 בגרסת 64 סיביות |
 | **Windows, ללא התקנה** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | אותן דרישות; פועל מכל תיקייה או מכונן USB |
-| **Linux** (תצוגה מקדימה) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ומעלה: `sudo apt install ./Gennium.deb` |
+| **Linux** (תצוגה מקדימה) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ומעלה: `sudo apt install ./Gennium.deb` |
+
+**או בשורה אחת.** במסוף ב-macOS או ב-Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+ב-PowerShell ב-Windows:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+הסקריפט מוריד את הקובץ המתאים למחשב שלכם, בודק את החתימה ורק אז מתקין אותו. אותה שורה גם מעדכנת את Gennium.
 
 <details>
 <summary><b>הפעלה ראשונה ב-Mac</b></summary>

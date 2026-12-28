@@ -38,7 +38,7 @@ Gennium متصفح مجاني مفتوح المصدر للاستخدام الي�
 - **متكامل.** وضع القراءة، ومترجم، وفيديو في نافذة صغيرة، وتنزيلات تتوقف وتُستأنف، وملفات شخصية، وإضافات من Chrome Web Store.
 - **بثلاث وعشرين لغة (23)**، ومنها ما يُكتب من اليمين إلى اليسار.
 
-**احصل عليه:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+**احصل عليه:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS وWindows متاحان الآن، وLinux متاح كإصدار تجريبي.
 
 <a id="demo"></a>
@@ -115,7 +115,21 @@ macOS وWindows متاحان الآن، وLinux متاح كإصدار تجريب
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 أو أحدث، Apple silicon أو Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 أو 11 بنظام 64 بت |
 | **Windows من دون تثبيت** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | المتطلبات نفسها؛ يعمل من أي مجلد أو من وحدة USB |
-| **Linux** (تجريبي) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04 أو Debian 13 أو أحدث: `sudo apt install ./Gennium.deb` |
+| **Linux** (تجريبي) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04 أو Debian 13 أو أحدث: `sudo apt install ./Gennium.deb` |
+
+**أو بسطر واحد.** في الطرفية على macOS أو Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
+في PowerShell على Windows:
+
+```powershell
+irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 | iex
+```
+
+ينزّل البرنامج النصي الملف المناسب لجهازك، ويتحقق من توقيعه، ثم يثبّته بعد ذلك فقط. والسطر نفسه يحدّث Gennium أيضًا.
 
 <details>
 <summary><b>التشغيل الأول على Mac</b></summary>
