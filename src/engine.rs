@@ -531,6 +531,8 @@ pub struct View {
     unlit: Slot,
     /// The next navigation was asked for by Gennium itself: the address box, a bookmark, a new tab.
     ours: std::rc::Rc<Cell<bool>>,
+    /// The last page asked for was the answer to a form.
+    form: std::rc::Rc<Cell<bool>>,
     /// Ads and trackers stopped on this page.
     stopped: Count,
     /// The attempt to open a site with encryption.
@@ -605,7 +607,7 @@ impl Drop for View {
 impl View {
     pub fn new(ctl: ICoreWebView2Controller, env: &Env, id: u64) -> Res<Self> {
         let web = unsafe { ctl.CoreWebView2()? };
-        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default(), stopped: Default::default(), climb: Default::default() };
+        let v = Self { ctl, web, suspended: false, armed: Default::default(), workers: Default::default(), frames: Default::default(), follows: Default::default(), counts: Default::default(), quick: Default::default(), still: Default::default(), unlit: Default::default(), ours: Default::default(), form: Default::default(), stopped: Default::default(), climb: Default::default() };
         v.hook(env, id)?;
         let _ = v.identity();
         if id != POP_ID && TR_CFG.with(|c| c.borrow().1) {
@@ -647,6 +649,7 @@ impl View {
             let (found, clean) = (shady.clone(), shady.clone());
             let (stopped, tallied) = (self.stopped.clone(), self.stopped.clone());
             let (climb, tried, there) = (self.climb.clone(), self.climb.clone(), self.climb.clone());
+            let sent = self.form.clone();
             web.add_NavigationStarting(
                 &NavigationStartingEventHandler::create(Box::new(move |w, a| {
                     let (Some(w), Some(a)) = (w, a) else { return Ok(()) };
@@ -668,6 +671,7 @@ impl View {
                     }
                     // Encryption first, unless a form is on its way: it cannot be sent twice.
                     let form = a.RequestHeaders().is_ok_and(|h| flag(|p| h.Contains(windows::core::w!("Content-Type"), p)));
+                    sent.set(form);
                     if id != POP_ID && !form {
                         match climb.way(&read(|p| a.Uri(p)), flag(|p| a.IsRedirected(p))) {
                             Way::Stay => {}
@@ -1318,6 +1322,11 @@ impl View {
     }
     pub fn reload(&self) {
         let _ = unsafe { self.web.Reload() };
+    }
+    /// When a form did not arrive: back to the page that sent it, with what the user filled in. The message of the engine
+    /// has taken its place, one step further.
+    pub fn to_form(&self) -> bool {
+        self.form.get() && flag(|p| unsafe { self.web.CanGoBack(p) }) && unsafe { self.web.GoBack() }.is_ok()
     }
     /// See `Climb::without`.
     pub fn without(&self) -> Option<String> {

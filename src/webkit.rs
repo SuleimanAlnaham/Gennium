@@ -27,6 +27,31 @@ impl Gate {
     }
 }
 
+/// The form that was sent last. When its connection breaks, the address alone is no use: the site would be asked without
+/// what was filled in. The page that sent it is still there, so that one is shown again.
+#[derive(Default)]
+pub struct Form(RefCell<String>);
+
+impl Form {
+    /// A page is about to load. A site may pass a form on to another address, as a form or as an ordinary page.
+    pub fn asked(&self, url: &str, method: &str) {
+        if method != "GET" {
+            self.0.replace(bare(url).into());
+        } else if self.lost(url) {
+            self.0.take();
+        }
+    }
+    /// Whether the page that did not open was the answer to a form.
+    pub fn lost(&self, url: &str) -> bool {
+        !url.is_empty() && *self.0.borrow() == bare(url)
+    }
+}
+
+/// An address without the place on the page, which is not sent to the site.
+fn bare(url: &str) -> &str {
+    url.split('#').next().unwrap_or(url)
+}
+
 /// Gives the shared scripts the message channel they know from WebView2, and reports what only the page can tell:
 /// what is under a right click, links opened with the middle button, media being loaded, and whether the user touched the
 /// page or typed.
@@ -144,6 +169,24 @@ mod tests {
         go(&g, 4);
         g.ready();
         assert_eq!(seen.get(), 1234);
+    }
+
+    #[test]
+    fn formulir_yang_hilang() {
+        let f = Form::default();
+        assert!(!f.lost("") && !f.lost("https://a.example/"));
+        f.asked("https://a.example/kirim#isi", "POST");
+        // A place on the same page, or a frame, while the form is on its way.
+        f.asked("https://a.example/lain", "GET");
+        assert!(f.lost("https://a.example/kirim") && !f.lost("https://a.example/lain"));
+        // Passed on, as a form and then as a page.
+        f.asked("https://b.example/kirim", "POST");
+        assert!(f.lost("https://b.example/kirim") && !f.lost("https://a.example/kirim"));
+        f.asked("https://b.example/selesai", "GET");
+        assert!(!f.lost("https://b.example/selesai"));
+        // The same address, typed by the user.
+        f.asked("https://b.example/kirim", "GET");
+        assert!(!f.lost("https://b.example/kirim"));
     }
 
     #[test]

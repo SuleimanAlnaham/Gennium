@@ -3026,6 +3026,9 @@ impl App {
 
     fn command(&mut self, c: Cmd) {
         if c == Cmd::Reload && self.cur().err.is_some() {
+            if self.cur().view.as_ref().is_some_and(|v| v.to_form()) {
+                return;
+            }
             let u = self.cur().url.clone();
             self.navigate(&u);
             return;

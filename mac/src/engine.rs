@@ -449,6 +449,7 @@ pub struct Inner {
     stopped: Cell<u64>,
     /// The address that could not be opened. WebKit goes back to the one before it.
     missing: RefCell<String>,
+    form: crate::webkit::Form,
     /// The attempt to open a site with encryption.
     climb: crate::climb::Climb,
     /// The first page has appeared.
@@ -726,7 +727,7 @@ impl Inner {
             };
             Inner {
                 id, me: me.clone(), host, private, env: env.clone(), web: RefCell::new(web), hand: RefCell::new(hand), kind: Default::default(), frame: Cell::new(NSRect::ZERO),
-                shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), climb: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
+                shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), form: Default::default(), climb: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
                 died: Cell::new(None), logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), touched: Cell::new(None), typed: Cell::new(true), typed_below: Cell::new(false), frozen: Cell::new(false), missed: Cell::new(false), lost: Cell::new(false),
             }
         });
@@ -1297,6 +1298,7 @@ define_class!(
         #[unsafe(method(webViewWebContentProcessDidTerminate:))]
         fn dies(&self, w: &WKWebView) {
             let Some(p) = self.page() else { return };
+            p.touched.set(None); // what was filled in is gone
             // macOS took the memory of a sleeping tab.
             if p.frozen.get() {
                 return p.lost.set(true);
@@ -1560,8 +1562,10 @@ impl Hand {
         if !p.may_go(&url, asked, matches!(kind, WKNavigationType::LinkActivated | WKNavigationType::Other)) {
             return NO;
         }
+        let how = unsafe { a.request().HTTPMethod() }.map_or("GET".into(), |m| m.to_string());
+        p.form.asked(&url, &how);
         // Encryption first, unless a form is on its way: it cannot be sent twice.
-        if p.id != OWN_ID && unsafe { a.request().HTTPMethod() }.is_none_or(|m| m.to_string() == "GET") {
+        if p.id != OWN_ID && how == "GET" {
             // Not among the published methods. Without it a site that sends back and forth is stopped a little later.
             let sent = unsafe { a.respondsToSelector(sel!(_isRedirect)) && msg_send![a, _isRedirect] };
             match p.climb.way(&url, sent) {
@@ -1787,6 +1791,28 @@ impl View {
         }
         self.inner.thaw();
         unsafe { self.web().reload() };
+    }
+    /// When a form did not arrive: back to the page that sent it, which is still there behind the message. What the user
+    /// filled in is kept. A page nobody touched had sent it by script, and does so again from the start.
+    pub fn to_form(&self) -> bool {
+        let (p, url) = (&self.inner, self.inner.url());
+        if url.is_empty() || !p.form.lost(&p.missing.borrow()) {
+            return false;
+        }
+        p.missing.take();
+        p.thaw();
+        let w = self.web();
+        if p.touched.get().is_none() {
+            unsafe { w.reload() };
+            return true;
+        }
+        post(Ev::Loading(p.id));
+        post(Ev::Source(p.id, url, true));
+        if let Some(t) = unsafe { w.title() }.filter(|t| !t.is_empty()) {
+            post(Ev::Title(p.id, t.to_string()));
+        }
+        post(Ev::Loaded(p.id, true, 0));
+        true
     }
     /// See `Climb::without`.
     pub fn without(&self) -> Option<String> {

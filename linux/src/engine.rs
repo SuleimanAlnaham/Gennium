@@ -494,6 +494,7 @@ pub struct Inner {
     stopped: Cell<u64>,
     /// The address that could not be opened.
     missing: RefCell<String>,
+    form: crate::webkit::Form,
     /// The attempt to open a site with encryption.
     climb: crate::climb::Climb,
     /// The first page has appeared.
@@ -635,7 +636,7 @@ impl Inner {
             None => b.web_context(&CONTEXT.with_borrow(|c| c.clone()).unwrap_or_default()).network_session(&env.net_for(private)).build(),
         };
         let i = Rc::new(Inner {
-            id, host, private, env: env.clone(), web, frame: Default::default(), shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(),
+            id, host, private, env: env.clone(), web, frame: Default::default(), shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), form: Default::default(),
             climb: Default::default(), met: Cell::new(false), broken: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(), died: Cell::new(None),
             logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), touched: Cell::new(None), typed: Cell::new(true), typed_below: Cell::new(false),
         });
@@ -962,6 +963,7 @@ impl Inner {
             true
         }));
         w.connect_web_process_terminated(hear!(me, (), |w, why| {
+            me.touched.set(None); // what was filled in is gone
             // Once is an accident; twice in a row and the page itself is the reason.
             if why != wk::WebProcessTerminationReason::TerminatedByApi && me.died.replace(Some(Instant::now())).is_some_and(|t| t.elapsed().as_secs() < 20) {
                 post(Ev::Loaded(me.id, false, OTHER));
@@ -1131,10 +1133,12 @@ impl Inner {
             d.ignore();
             return true;
         }
+        let how = a.request().and_then(|r| r.http_method()).map_or("GET".into(), |m| m.to_string());
+        self.form.asked(&url, &how);
         // Encryption first, unless a form is on its way: it cannot be sent twice. WebKitGTK does not tell whether this is the
         // page or a frame on it, so only what is certain is decided here: Gennium's own wish, or a link. The rest follows
         // when the page starts to load.
-        if (self.ours.get() || asked) && a.request().and_then(|r| r.http_method()).is_none_or(|m| m == "GET") && self.climbs(&url, sent) {
+        if (self.ours.get() || asked) && how == "GET" && self.climbs(&url, sent) {
             d.ignore();
             return true;
         }
@@ -1387,6 +1391,26 @@ impl View {
         } else {
             self.go(&missing);
         }
+    }
+    /// When a form did not arrive: back to the page that sent it, which is still there behind the message. What the user
+    /// filled in is kept. A page nobody touched had sent it by script, and does so again from the start.
+    pub fn to_form(&self) -> bool {
+        let (p, url) = (&self.inner, self.inner.url());
+        if url.is_empty() || !p.form.lost(&p.missing.borrow()) {
+            return false;
+        }
+        p.missing.take();
+        if p.touched.get().is_none() {
+            p.web.reload();
+            return true;
+        }
+        post(Ev::Loading(p.id));
+        post(Ev::Source(p.id, url, true));
+        if let Some(t) = p.web.title().filter(|t| !t.is_empty()) {
+            post(Ev::Title(p.id, t.into()));
+        }
+        post(Ev::Loaded(p.id, true, 0));
+        true
     }
     /// See `Climb::without`.
     pub fn without(&self) -> Option<String> {
