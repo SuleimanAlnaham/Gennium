@@ -162,12 +162,19 @@ const DISCARDS: [u64; 4] = [0, 5, 15, 30];
 const LIMITS: [u64; 4] = [0, 500, 800, 1500];
 const BURNS: [u64; 4] = [5, 10, 30, 60];
 
+/// Height of a row in a menu, of a line between rows, and the room above and below all of them.
+const ROW: i32 = 28;
+const LINE: i32 = 9;
+const EDGE: i32 = 5;
+
 #[derive(Clone, Copy, PartialEq)]
 enum Look {
     Row,
+    /// How much memory is in use, with a bar.
+    Gauge,
     /// The gradient ribbon at the top of the main menu.
     Banner,
-    /// A row of the main menu, lower than the rows of other menus.
+    /// A row of the main menu, with its icon a little further in.
     Slim,
     /// Two of these share a row. The shortcut appears at the bottom of the menu while one is selected.
     Half,
@@ -2702,7 +2709,7 @@ impl App {
                     let n = self.sleepable();
                     let limit = if self.set.mem_limit == 0 { tr("tanpa batas").to_string() } else { trf("batas {} MB", &[&self.set.mem_limit]) };
                     let v = vec![
-                        item("", &trf("{} MB terpakai, {}", &[&self.mem_total(), &limit]), "", None),
+                        Item { look: Look::Gauge, ..item("", &trf("{} MB terpakai, {}", &[&self.mem_total(), &limit]), "", None) },
                         sep(),
                         item("\u{E708}", &if n > 0 { trf("Padamkan {} tab lain", &[&n]) } else { "Padamkan tab lain".into() }, "", Some(Ev::Douse)),
                         cmd("\u{E950}", "Rincian memori", "", Cmd::Memory),
@@ -2863,7 +2870,7 @@ impl App {
                 }
                 Modal::MoreMarks(n) => {
                     // As many as fit on the screen; the rest is on the Bookmarks page.
-                    let room = (unsafe { GetSystemMetrics(SM_CYFULLSCREEN) } / self.s(38) - 4).clamp(5, 18) as usize;
+                    let room = (unsafe { GetSystemMetrics(SM_CYFULLSCREEN) } / self.s(ROW) - 4).clamp(5, 18) as usize;
                     let row = |glyph, text: String, ev| Item { look: Look::Row, glyph, text, key: String::new(), on: false, ev: Some(ev) };
                     let mut v: Vec<Item> = entries(&self.marks, "").into_iter().skip(n).take(room).filter_map(|e| match e {
                         Entry::Mark(i) => Some(row("", self.marks[i].title.clone(), Ev::OpenMark(self.marks[i].url.clone()))),
@@ -3181,7 +3188,7 @@ impl App {
         let mut mi = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
         let _ = unsafe { GetMonitorInfoW(MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST), &mut mi) };
         let m = mi.rcWork;
-        let measure = |a: &Self| (a.s(width), a.menu_rects(&v, a.s(width)).last().map_or(0, |r| r.bottom) + a.s(6));
+        let measure = |a: &Self| (a.s(width), a.menu_rects(&v, a.s(width)).last().map_or(0, |r| r.bottom) + a.s(EDGE));
         let (mut w, mut h) = measure(self);
         let mut small = None;
         let room = m.bottom - m.top;
@@ -3229,7 +3236,7 @@ impl App {
     /// Position of every menu item.
     fn menu_rects(&self, v: &[Item], w: i32) -> Vec<RECT> {
         let s = |n: i32| self.s(n);
-        let mut y = s(6);
+        let mut y = s(EDGE);
         let mut out: Vec<RECT> = Vec::with_capacity(v.len());
         for (i, it) in v.iter().enumerate() {
             let same = |j: usize| v[j].look == it.look;
@@ -3237,15 +3244,14 @@ impl App {
             let n = (first..v.len()).take_while(|j| same(*j)).count() as i32;
             let at = (i - first) as i32;
             let (r, h) = match it.look {
-                Look::Row if it.text.is_empty() => (rect(s(6), y, w - s(12), s(11)), s(11)),
-                Look::Row | Look::Off => (rect(s(6), y, w - s(12), s(38)), s(38)),
-                Look::Info => (rect(s(6), y, w - s(12), s(34)), s(34)),
+                Look::Row if it.text.is_empty() => (rect(s(6), y, w - s(12), s(LINE)), s(LINE)),
+                Look::Row | Look::Off | Look::Info | Look::Slim => (rect(s(6), y, w - s(12), s(ROW)), s(ROW)),
+                Look::Gauge => (rect(s(6), y, w - s(12), s(38)), s(38)),
                 Look::Banner => (rect(s(6), y, w - s(12), s(66)), s(74)),
                 Look::Site => (rect(s(6), y, w - s(12), s(56)), s(60)),
-                Look::Slim => (rect(s(6), y, w - s(12), s(32)), s(32)),
                 Look::Half => {
                     let cw = (w - s(12)) / 2;
-                    (rect(s(6) + at % 2 * cw, y, cw, s(32)), s(32))
+                    (rect(s(6) + at % 2 * cw, y, cw, s(ROW)), s(ROW))
                 }
                 // the word "Zoom" on the left, the buttons on the right
                 Look::Zoom => {
@@ -3257,7 +3263,7 @@ impl App {
                 Look::Foot => (rect(w - s(6) - (n - at) * s(36), y + s(11), s(36), s(32)), s(43)),
             };
             out.push(r);
-            if at == n - 1 || matches!(it.look, Look::Row | Look::Off | Look::Info | Look::Slim) || it.look == Look::Half && at % 2 == 1 {
+            if at == n - 1 || matches!(it.look, Look::Row | Look::Gauge | Look::Off | Look::Info | Look::Slim) || it.look == Look::Half && at % 2 == 1 {
                 y += h;
             }
         }
@@ -3814,7 +3820,7 @@ impl App {
                             if on {
                                 c.round(&r, s(9), op(k.hover));
                             }
-                            c.text(it.glyph, &rect(r.left + s(8), r.top, s(24), s(32)), &self.fonts.icon, if on { self.ac() } else { k.dim }, CENTER);
+                            c.text(it.glyph, &rect(r.left + s(8), r.top, s(24), s(ROW)), &self.fonts.icon, if on { self.ac() } else { k.dim }, CENTER);
                             let key = &*keys::shown(if it.look == Look::Slim { it.key.as_str() } else { "" });
                             let kw = if key.is_empty() { s(4) } else { c.text_width(key, &self.fonts.small) + s(18) };
                             c.text(&it.text, &RECT { left: r.left + s(41), right: r.right - kw, ..r }, &self.fonts.ui, k.text, LEFT);
@@ -3870,7 +3876,7 @@ impl App {
                             continue;
                         }
                         Look::Info => {
-                            c.text(it.glyph, &rect(r.left + s(7), r.top + s(3), s(28), s(28)), &self.fonts.icon, k.dim, CENTER);
+                            c.text(it.glyph, &rect(r.left + s(7), r.top, s(28), s(ROW)), &self.fonts.icon, k.dim, CENTER);
                             let kw = c.text_width(&it.key, &self.fonts.small) + s(18);
                             c.text(&it.text, &RECT { left: r.left + s(44), right: r.right - kw, ..r }, &self.fonts.ui, k.text, LEFT);
                             c.text(&it.key, &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
@@ -3878,34 +3884,33 @@ impl App {
                         }
                         Look::Off => {
                             let fg = lerp(k.bar, k.dim, 0.5);
-                            c.text(it.glyph, &rect(r.left + s(7), r.top + s(5), s(28), s(28)), &self.fonts.icon, fg, CENTER);
+                            c.text(it.glyph, &rect(r.left + s(7), r.top, s(28), s(ROW)), &self.fonts.icon, fg, CENTER);
                             c.text(&it.text, &RECT { left: r.left + s(44), ..r }, &self.fonts.ui, fg, LEFT);
                             c.text(&keys::shown(&it.key), &RECT { right: r.right - s(12), ..r }, &self.fonts.small, fg, RIGHT);
+                            continue;
+                        }
+                        Look::Gauge => {
+                            c.text(&it.text, &rect(r.left + s(12), r.top, r.right - s(24), s(24)), &self.fonts.semi, k.text, LEFT);
+                            let b = rect(r.left + s(12), r.top + s(27), r.right - r.left - s(24), s(5));
+                            c.round(&b, s(2), op(k.hover));
+                            let w = ((b.right - b.left) as f32 * self.heat()) as i32;
+                            c.round2(&RECT { right: b.left + w.max(s(5)), ..b }, s(2), ga, gb);
                             continue;
                         }
                         Look::Row => {}
                     }
                     if it.text.is_empty() {
-                        c.fill(&rect(s(14), r.top + s(5), p.w - s(28), 1), k.hover);
+                        c.fill(&rect(s(14), r.top + s(LINE / 2), p.w - s(28), 1), k.hover);
                         continue;
                     }
                     if it.ev.is_none() {
-                        // Section title; only the Fire Meter menu uses the memory bar.
-                        if p.tag != 2 {
-                            c.text(&it.text, &rect(r.left + s(12), r.top, r.right - s(24), s(38)), &self.fonts.semi, k.dim, LEFT);
-                            continue;
-                        }
-                        c.text(&it.text, &rect(r.left + s(12), r.top, r.right - s(24), s(24)), &self.fonts.semi, k.text, LEFT);
-                        let b = rect(r.left + s(12), r.top + s(27), r.right - r.left - s(24), s(5));
-                        c.round(&b, s(2), op(k.hover));
-                        let w = ((b.right - b.left) as f32 * self.heat()) as i32;
-                        c.round2(&RECT { right: b.left + w.max(s(5)), ..b }, s(2), ga, gb);
+                        c.text(&it.text, &RECT { left: r.left + s(12), ..r }, &self.fonts.semi, k.dim, LEFT);
                         continue;
                     }
                     if on {
-                        c.round2(&r, s(10), 0x4c << 24 | ga & 0xffffff, 0x24 << 24 | gb & 0xffffff);
+                        c.round2(&r, s(8), 0x4c << 24 | ga & 0xffffff, 0x24 << 24 | gb & 0xffffff);
                     }
-                    let g = rect(r.left + s(7), r.top + s(5), s(28), s(28));
+                    let g = rect(r.left + s(7), r.top, s(28), s(ROW));
                     let fg = if on || it.on { self.ac() } else { k.dim };
                     match &it.ev {
                         Some(Ev::OpenMark(u)) => self.badge(&c, u, &it.text, g.left + s(5), g.top + s(5), s(18), self.logo(host_of(u)).as_ref()),
@@ -3917,7 +3922,7 @@ impl App {
                     c.text(&it.text, &RECT { left: r.left + s(44), top: r.top, right: r.right - kw, bottom: r.bottom }, &self.fonts.ui, k.text, LEFT);
                     c.text(&key, &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
                     if it.on {
-                        c.text("\u{E73E}", &rect(r.right - s(34), r.top, s(22), s(38)), &self.fonts.icon, self.ac(), CENTER);
+                        c.text("\u{E73E}", &rect(r.right - s(34), r.top, s(22), s(ROW)), &self.fonts.icon, self.ac(), CENTER);
                     }
                 }
             }
