@@ -51,7 +51,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `setup/` | The installer and uninstaller for Windows |
 | `assets/` | Icons (made by `tools/icons.py`; those of the interface on Linux by `tools/fluent.py`), the ad blocker, and the texts of the interface |
 | `store/` | Packaging for the Microsoft Store |
-| `docs/` | The README in other languages, and its pictures |
+| `docs/` | The README in other languages with its pictures, and designs for larger changes, such as [the extension store](docs/extension-store.md) |
 
 ## Translations
 
