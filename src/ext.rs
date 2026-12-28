@@ -84,6 +84,14 @@ impl App {
         for v in self.tabs.iter().filter_map(|t| t.view.as_ref()) {
             v.use_blocker(false);
         }
+        #[cfg(target_os = "macos")]
+        if let Some(e) = self.live_exts().map(|(_, e)| e).find(|e| e.id == crx::UBLOCK) {
+            let dir = crx::folder(&self.dir, &e.id);
+            let view = self.tabs.iter().filter(|t| t.burn.is_none()).find_map(|t| t.view.as_ref());
+            if let (true, Some(v)) = (crx::tune(&dir), view) {
+                v.reload_ext(e.id.clone(), &dir, e.on, true);
+            }
+        }
     }
 
     pub(super) fn load_exts(&mut self) {

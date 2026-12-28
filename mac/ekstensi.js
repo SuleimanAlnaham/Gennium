@@ -22,6 +22,13 @@
   const events = (o, names) => names.forEach(n => add(o, n, event()));
   const names = kind => new Proxy({}, { get: (_, k) => typeof k === "string" ? k : undefined, has: () => true, ownKeys: () => [], ...kind });
 
+  // Settings an administrator would make, here Gennium itself; see `admin` in src/crx.rs.
+  const admin = JSON.parse('__ADMIN__'), chosen = k => {
+    if (k === undefined || k === null) return { ...admin };
+    const list = typeof k === "string" ? [k] : Array.isArray(k) ? k : Object.keys(k);
+    return { ...(typeof k === "object" && !Array.isArray(k) ? k : {}), ...Object.fromEntries(list.filter(n => n in admin).map(n => [n, admin[n]])) };
+  };
+
   let asked = new Set;
   try { asked = new Set(all[0].runtime.getManifest().permissions) } catch {}
 
@@ -74,7 +81,7 @@
       }
     }
     if (c.storage) {
-      add(c.storage, "managed", { get: is({}), getBytesInUse: is(0), onChanged: event() });
+      add(c.storage, "managed", { get: answer(chosen), getBytesInUse: is(0), onChanged: event() });
       add(c.storage.managed, "onChanged", event());
     }
     if (rest) add(c, "idle", rest);

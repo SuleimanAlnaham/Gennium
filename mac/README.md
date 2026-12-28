@@ -41,7 +41,7 @@ Files in `../src` are shared. Name, colors, and page addresses of both editions 
 
 ## Extensions that come with it
 
-Every new profile gets [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) once, from the package in `ekstensi/`. It can be switched off or removed like any other, and new versions come from the Chrome Web Store. The older uBlock Origin needs to look at every request while it is under way, which WebKit does not allow. To renew the package, replace the `.crx` file under the same name.
+Every new profile gets [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) once, from the package in `ekstensi/`. It can be switched off or removed like any other, and new versions come from the Chrome Web Store. Its lists EasyList and EasyPrivacy stay off while Gennium blocks ads itself, because Gennium has the same two; see `admin` in `../src/crx.rs`. The older uBlock Origin needs to look at every request while it is under way, which WebKit does not allow. To renew the package, replace the `.crx` file under the same name.
 
 The welcome offers password managers from the Chrome Web Store; they are downloaded only when chosen. The list is `VAULTS` in `../src/intro.rs`. Before one is added, `python3 mac/bench/ekstensi.py ID` has to show its background running and its window filled. Known not to work yet:
 
@@ -64,6 +64,7 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 - A site asked for without encryption is tried with it first, and opens without only when the user agrees; see `../src/climb.rs`.
 - With encrypted DNS, Gennium's own requests go through the same proxy as the pages; see `PROXY` in `win/src/net.rs`. A name that cannot be looked up that way is not asked for in the open.
 - Extension packages need good signatures, from the store as well as from a file; see `genuine` in `../src/crx.rs`.
+- Logos of websites are opened by a process of their own that can read nothing but the libraries of macOS, and answers with plain pixels; see `../src/logo.rs`. In a build with `--uji`, `printf sekat | Gennium --logo` shows what it can reach.
 - Websites only reach those pages of an extension that it offers to them.
 - From its second dialog on, a site can be silenced. Dialogs of tabs in the background wait until the tab is opened.
 

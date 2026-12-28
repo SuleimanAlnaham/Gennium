@@ -612,8 +612,27 @@ pub fn unmarked<'a>(dir: &Path, url: &'a str) -> Option<&'a str> {
 }
 /// WebKit has real tabs, popups, and clicks for extensions, but not every function of Chrome.
 #[cfg(target_os = "macos")]
-fn shim(_dir: &Path) -> String {
-    include_str!("../mac/ekstensi.js").replace("__CHROME__", crate::engine::CHROME)
+fn shim(dir: &Path) -> String {
+    include_str!("../mac/ekstensi.js").replace("__CHROME__", crate::engine::CHROME).replace("__ADMIN__", admin(dir, crate::engine::ADBLOCK.get()))
+}
+
+/// uBlock Origin Lite, which comes with Gennium on macOS.
+#[cfg(target_os = "macos")]
+pub const UBLOCK: &str = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+
+/// While Gennium blocks ads itself, uBlock does not have to hold the same two lists a second time. Its other lists stay.
+#[cfg(target_os = "macos")]
+fn admin(dir: &Path, own: bool) -> &'static str {
+    let ublock = dir.file_stem().is_some_and(|n| n == UBLOCK);
+    if ublock && own { r#"{"rulesets":["-easylist","-easyprivacy"]}"# } else { "{}" }
+}
+
+/// Renew the adapter in the folder of an extension. True when it changed, so that the extension has to be loaded again.
+#[cfg(target_os = "macos")]
+pub fn tune(dir: &Path) -> bool {
+    let read = || std::fs::read(dir.join("gennium-ekstensi.js")).ok();
+    let old = read();
+    adapt(dir, true).is_ok() && old != read()
 }
 const WORKER: &str = "gennium-latar.js";
 const TAG: &str = "<script src=\"/gennium-ekstensi.js\"></script>";
@@ -988,6 +1007,15 @@ mod tests {
             assert_eq!(two_numbers(bad), None, "{bad:?}");
         }
         assert_eq!(two_numbers(&[&[0x30, 38, 2, 33][..], &[1; 33], &[2, 1, 1]].concat()), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn daftar_iklan_sekali_saja() {
+        let at = |n: &str| admin(&Path::new("/data/ekstensi").join(n), true).contains("-easylist");
+        assert!(at(UBLOCK) && at(&format!("{UBLOCK}.baru")) && !at("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+        assert_eq!(admin(&Path::new("/data/ekstensi").join(UBLOCK), false), "{}");
+        assert!(serde_json::from_str::<Value>(admin(Path::new(UBLOCK), true)).is_ok());
     }
 
     #[cfg(target_os = "macos")]

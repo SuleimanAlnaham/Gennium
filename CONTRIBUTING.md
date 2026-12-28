@@ -33,6 +33,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `src/scene.rs`, `src/sky.rs`, `src/orbs.rs`, `src/mark.rs` | The wallpapers, the sky above the built-in pages, and the shapes of the logo, the comet, and the leaf |
 | `src/engine.rs` | WebView2 |
 | `src/climb.rs`, `src/doh.rs` | HTTPS first, and encrypted DNS |
+| `src/icon.rs`, `src/logo.rs` | Logos of websites, and the locked process that opens them |
 | `src/carbon.rs` | The carbon footprint: the model, and the totals per day |
 | `src/crx.rs`, `src/ext.rs` | Extensions of the Chrome Web Store |
 | `src/passwords.rs` | Import of passwords from a CSV file, on Windows |
@@ -52,6 +53,8 @@ The texts of the interface are in `assets/lang.txt`, and those that only exist o
 The README is in `docs/i18n/`, one file per language.
 
 ## Releases
+
+Renew the lists of the ad blocker first: `python3 tools/filters.py easylist.txt easyprivacy.txt assets/blocker.zip`, with both files from [easylist.to](https://easylist.to/). On macOS uBlock Origin Lite leaves these two lists to Gennium.
 
 Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe` and `Gennium.dmg`; both signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 
