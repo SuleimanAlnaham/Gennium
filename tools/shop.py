@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The catalog of extensions: one file per extension in extensions/, signed as a whole. See docs/extension-store.md.
+"""The catalog of extensions: one file per extension in extensions/, and one per harmful extension in extensions/bad/,
+signed as a whole. See docs/extension-store.md.
 
     python3 tools/shop.py check              every entry is complete and well formed
     python3 tools/shop.py tried ID [SYSTEM=yes|part|no ...]
@@ -20,10 +21,39 @@ LANGUAGES = "en id es zh ar vi ru ja ko fr de th pt it pl cs nl ms he hi zh-TW t
 STORE = "https://clients2.google.com/service/update2/crx?response=redirect&os=mac&arch=arm64&os_arch=arm64&prod=chromiumcrx&prodchannel=&prodversion=150.0.0.0&lang=en&acceptformat=crx3&x=id%3D{}%26uc"
 FIELDS = {"name": str, "by": str, "about": dict, "from": str, "source": str, "works": dict, "tried": dict, "may": list}
 MORE = {"kind": str, "note": dict}
+BAD = {"name": str, "why": dict, "source": str}
 
 
-def entries():
-    return {f[:-5]: json.load(open(os.path.join(ENTRIES, f), encoding="utf-8")) for f in sorted(os.listdir(ENTRIES)) if f.endswith(".json")}
+def entries(folder=ENTRIES):
+    return {f[:-5]: json.load(open(os.path.join(folder, f), encoding="utf-8")) for f in sorted(os.listdir(folder)) if f.endswith(".json")} if os.path.isdir(folder) else {}
+
+
+def harmful():
+    return entries(os.path.join(ENTRIES, "bad"))
+
+
+def texts(e, *fields):
+    for f in fields:
+        text = e.get(f, {})
+        if text and "en" not in text:
+            yield f"`{f}` has no English text"
+        for l, t in text.items():
+            if l not in LANGUAGES or not isinstance(t, str) or not 0 < len(t) <= 140 or "\n" in t:
+                yield f"`{f}` in {l}: one line of up to 140 letters, in a language of Gennium"
+
+
+def wrong_bad(i, e):
+    """What is wrong with an entry in extensions/bad/."""
+    if not re.fullmatch("[a-p]{32}", i):
+        yield "the file is not named after the id of the extension"
+    if e.keys() != BAD.keys() or any(not isinstance(e[f], kind) or not e[f] for f, kind in BAD.items()):
+        yield "it needs `name`, `why`, and `source`, and nothing else"
+        return
+    yield from texts(e, "why")
+    if not e["source"].startswith("https://"):
+        yield "`source` is not the https address of a report"
+    if i in entries():
+        yield "it is in the store as well"
 
 
 def wrong(i, e):
@@ -38,13 +68,7 @@ def wrong(i, e):
         yield f"`{f}` is unknown"
     if len(e["name"]) > 60 or len(e["by"]) > 60:
         yield "the name or the author is longer than 60 letters"
-    for f in ("about", "note"):
-        text = e.get(f, {})
-        if text and "en" not in text:
-            yield f"`{f}` has no English text"
-        for l, t in text.items():
-            if l not in LANGUAGES or not isinstance(t, str) or not 0 < len(t) <= 140 or "\n" in t:
-                yield f"`{f}` in {l}: one line of up to 140 letters, in a language of Gennium"
+    yield from texts(e, "about", "note")
     if e["from"] != "chrome":
         yield "`from` can only be `chrome` so far"
     if not e["source"].startswith("https://"):
@@ -59,8 +83,8 @@ def wrong(i, e):
 
 
 def check():
-    bad = [f"{i}: {w}" for i, e in entries().items() for w in wrong(i, e)]
-    print("\n".join(bad) or f"{len(entries())} entries are fine")
+    bad = [f"{i}: {w}" for i, e in entries().items() for w in wrong(i, e)] + [f"bad/{i}: {w}" for i, e in harmful().items() for w in wrong_bad(i, e)]
+    print("\n".join(bad) or f"{len(entries())} entries are fine, and {len(harmful())} harmful ones")
     return not bad
 
 
@@ -100,12 +124,12 @@ def build():
     name, seal = os.path.join(OUT, "catalog.json"), os.path.join(OUT, "catalog.sig")
     number = json.load(open(name))["number"] + 1 if os.path.exists(name) else 1
     today = datetime.date.today()
-    c = {"number": number, "made": str(today), "until": str(today + datetime.timedelta(DAYS)), "list": sorted(({"id": i, **e} for i, e in entries().items()), key=lambda e: e["name"].lower()), "bad": []}
+    c = {"number": number, "made": str(today), "until": str(today + datetime.timedelta(DAYS)), "list": sorted(({"id": i, **e} for i, e in entries().items()), key=lambda e: e["name"].lower()), "bad": [{"id": i, **e} for i, e in harmful().items()]}
     raw = json.dumps(c, ensure_ascii=False, separators=(",", ":")).encode()
     os.makedirs(OUT, exist_ok=True)
     open(name, "wb").write(raw)
     open(seal, "w").write(f"{number} {sign(f'Gennium catalog {number} {hashlib.sha256(raw).hexdigest()}')}\n")
-    print(f"catalog {number}: {len(c['list'])} extensions, {len(raw)} bytes, until {c['until']}")
+    print(f"catalog {number}: {len(c['list'])} extensions, {len(c['bad'])} harmful ones, {len(raw)} bytes, until {c['until']}")
     return True
 
 

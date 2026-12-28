@@ -3,14 +3,14 @@ use std::io::{Read, Write};
 use std::sync::{Arc, Mutex};
 
 /// The public half of a key that was thrown away, and two catalogs it signed: number 7, and number 8 with a day in the past.
-const TRIED: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEp0GCJ3vCsfBMgW7SD/VyiHRBJs8NGrMeUBl4U3mNfeb+QecOj3SfvHUu9CPqt62Kihz+KTfsdJ2f6URKNNcc7A==";
+const TRIED: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgECNsxtCsPIaXqkdvpNxzF3rb5HBkrySiEfRMZQrcl9wAe2cJ0AJgFMF2SYM9rrmJWbU1KqKGCsjmYKM29O2oA==";
 const SEVEN: (&str, &str) = (
-    r#"{"number":7,"made":"2026-12-28","until":"2099-01-01","list":[{"id":"nngceckbapebfimnlniiiahkandclblb","name":"Contoh","by":"Pembuat","about":{"en":"Keeps passwords","id":"Menyimpan kata sandi"},"from":"chrome","source":"https://contoh.test/","works":{"windows":"yes","macos":"yes","linux":"yes"},"tried":{"version":"1.2","sha256":"","date":"2026-12-28"},"may":["storage"]}],"bad":[]}"#,
-    "7 MEUCIQDcwhndiN6v18YCen+cFnhZfEWCl60pfw7WxXPE+LkXtQIgTooPMT+9SSkc3Gg7XZuLTmGffK5i/3JzQ+8TetVM+Ck=",
+    r#"{"number":7,"made":"2026-12-28","until":"2099-01-01","list":[{"id":"nngceckbapebfimnlniiiahkandclblb","name":"Contoh","by":"Pembuat","about":{"en":"Keeps passwords","id":"Menyimpan kata sandi"},"from":"chrome","source":"https://contoh.test/","works":{"windows":"yes","macos":"yes","linux":"yes"},"tried":{"version":"1.2","sha256":"7755d70c2970a14b8a6fbdb768dadf252ab813990c112ba47d2b368410603f84","date":"2026-12-28"},"may":["storage"]}],"bad":[{"id":"aeblfdkhhhdcdjpifhhbdiojplfjncoa","name":"Penyusup","why":{"en":"Sends passwords to somebody else","id":"Mengirim kata sandi ke orang lain"},"source":"https://lapor.test/1"}]}"#,
+    "7 MEUCIQCr6z9/ZeT0Uz7YpnOJCffSHQScs+wHhIUW663DE4RlwAIgaYgRPR0cZZJ7oWc5tawDJ9TevNmVKrK6HORs3qUPfXc=",
 );
 const EIGHT: (&str, &str) = (
-    r#"{"number":8,"made":"2026-12-28","until":"2026-12-01","list":[{"id":"nngceckbapebfimnlniiiahkandclblb","name":"Contoh","by":"Pembuat","about":{"en":"Keeps passwords","id":"Menyimpan kata sandi"},"from":"chrome","source":"https://contoh.test/","works":{"windows":"yes","macos":"yes","linux":"yes"},"tried":{"version":"1.2","sha256":"","date":"2026-12-28"},"may":["storage"]}],"bad":[]}"#,
-    "8 MEYCIQDlNaMX55BtgNngeUVwj4jnDLogmEL//kYZkLzWxGcIoQIhANQJ5ytSdmHOC0jyhJUuDKcYw7Gzy4PB44/6IrMcTKL4",
+    r#"{"number":8,"made":"2026-12-28","until":"2026-12-01","list":[{"id":"nngceckbapebfimnlniiiahkandclblb","name":"Contoh","by":"Pembuat","about":{"en":"Keeps passwords","id":"Menyimpan kata sandi"},"from":"chrome","source":"https://contoh.test/","works":{"windows":"yes","macos":"yes","linux":"yes"},"tried":{"version":"1.2","sha256":"7755d70c2970a14b8a6fbdb768dadf252ab813990c112ba47d2b368410603f84","date":"2026-12-28"},"may":["storage"]}],"bad":[{"id":"aeblfdkhhhdcdjpifhhbdiojplfjncoa","name":"Penyusup","why":{"en":"Sends passwords to somebody else","id":"Mengirim kata sandi ke orang lain"},"source":"https://lapor.test/1"}]}"#,
+    "8 MEQCIBJd0AsKl4p7MG1swJya/2g+BE6/Ah2IykOiHzVmMrUZAiBPAK9DhQy5GtoDRtvM/Jon0RyXVpumFcLduXXDVzWc5g==",
 );
 
 #[test]
@@ -31,6 +31,17 @@ fn mencari() {
     assert_eq!(n("https://chromewebstore.google.com/detail/contoh/nngceckbapebfimnlniiiahkandclblb?hl=id"), 1);
     assert_eq!((n("nngceckbapebfimnlniiiahkandclblb"), n("aeblfdkhhhdcdjpifhhbdiojplfjncoa")), (1, 0));
     assert_eq!((c.old("2099-01-01"), c.old("2099-01-02")), (false, true));
+}
+
+#[test]
+fn berbahaya_dan_sudah_dicoba() {
+    let c = read(TRIED, SEVEN.0.as_bytes(), SEVEN.1).unwrap();
+    let (own, bad) = ("nngceckbapebfimnlniiiahkandclblb", "aeblfdkhhhdcdjpifhhbdiojplfjncoa");
+    assert!(c.bad(own).is_none() && c.bad(bad).is_some_and(|b| b.why().ends_with("\nhttps://lapor.test/1")));
+    let sum: String = sha256(b"paket").iter().map(|b| format!("{b:02x}")).collect();
+    assert!(c.tried(own, &sum) && !c.tried(bad, &sum) && !c.tried(own, "") && !c.tried(own, &sum[1..]));
+    // The list may be missing, as in the catalogs of older versions.
+    assert!(serde_json::from_str::<Catalog>(r#"{"number":1,"made":"","until":"","list":[]}"#).is_ok_and(|c| c.bad(bad).is_none()));
 }
 
 /// A fake server replaces GitHub. Only a catalog that is signed, newer, and still good is taken.

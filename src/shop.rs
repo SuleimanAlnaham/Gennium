@@ -9,7 +9,10 @@ use std::collections::HashMap;
 use std::path::Path;
 
 /// The public half of the key that signs catalogs. Like the one for new versions of Gennium, it is not on GitHub.
-const KEY: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEu11D/EFnUbArDZZ/NUTS+0TsOR1G7q5BQqV0Do6MkFtOBSg1U30ZecWxGU4fxmvtX95psetdaHx5yWZBfpua2Q==";
+const KEY: &str = match option_env!("GENNIUM_UJI_KATALOG") {
+    Some(k) => k, // only for test builds
+    None => "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEu11D/EFnUbArDZZ/NUTS+0TsOR1G7q5BQqV0Do6MkFtOBSg1U30ZecWxGU4fxmvtX95psetdaHx5yWZBfpua2Q==",
+};
 const OWN: (&[u8], &str) = (include_bytes!("../assets/shop/catalog.json"), include_str!("../assets/shop/catalog.sig"));
 const FILES: (&str, &str) = ("toko.json", "toko.sig");
 /// Name of the release, and the most a catalog may weigh.
@@ -31,6 +34,23 @@ pub enum Works {
 pub struct Tried {
     pub version: String,
     pub date: String,
+    /// Of its package, as Google names it too.
+    sha256: String,
+}
+
+/// An extension that turned out to be harmful.
+#[derive(Deserialize)]
+pub struct Bad {
+    id: String,
+    why: Texts,
+    /// Address of the report.
+    source: String,
+}
+
+impl Bad {
+    pub fn why(&self) -> String {
+        format!("{}\n{}", told(&self.why), self.source)
+    }
 }
 
 /// The present day as the catalog writes it.
@@ -98,6 +118,9 @@ pub struct Catalog {
     /// After this day it is known to be old: somebody may be keeping newer ones away.
     until: String,
     pub list: Vec<Entry>,
+    /// Gennium switches these off, wherever they came from, and does not install them.
+    #[serde(default)]
+    bad: Vec<Bad>,
 }
 
 /// The number in the signature file, when the rest of it is a good signature of the catalog `raw` under that number.
@@ -115,7 +138,7 @@ fn read(key: &str, raw: &[u8], seal: &str) -> Option<Catalog> {
 /// The newest catalog there is: the one from GitHub, or the one that came with Gennium.
 pub fn open(dir: &Path) -> Catalog {
     let kept = || read(KEY, &std::fs::read(dir.join(FILES.0)).ok()?, &std::fs::read_to_string(dir.join(FILES.1)).ok()?);
-    let own = read(KEY, OWN.0, OWN.1).unwrap_or_else(|| Catalog { number: 0, made: String::new(), until: String::new(), list: Vec::new() });
+    let own = read(KEY, OWN.0, OWN.1).unwrap_or_else(|| Catalog { number: 0, made: String::new(), until: String::new(), list: Vec::new(), bad: Vec::new() });
     kept().filter(|k| k.number > own.number).unwrap_or(own)
 }
 
@@ -143,6 +166,13 @@ fn fetch(key: &str, base: &str, have: u64, today: &str) -> Option<(Vec<u8>, Stri
 }
 
 impl Catalog {
+    pub fn bad(&self, id: &str) -> Option<&Bad> {
+        self.bad.iter().find(|b| b.id == id)
+    }
+    /// The package with this SHA-256 is the one that was tried.
+    pub fn tried(&self, id: &str, sum: &str) -> bool {
+        !sum.is_empty() && self.list.iter().any(|e| e.id == id && e.tried.sha256 == sum)
+    }
     pub fn old(&self, today: &str) -> bool {
         self.until.as_str() < today
     }

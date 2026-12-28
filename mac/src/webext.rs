@@ -27,8 +27,9 @@ struct State {
     hear: RefCell<Option<Retained<Hear>>>,
     window: RefCell<Option<Retained<Win>>>,
     known: RefCell<HashMap<String, Retained<WKWebExtensionContext>>>,
-    /// Being read right now.
-    coming: RefCell<Vec<String>>,
+    /// Being read right now, each under a number of its own: one that was unloaded meanwhile must not start.
+    coming: RefCell<HashMap<String, u64>>,
+    count: Cell<u64>,
     tabs: RefCell<Vec<Retained<One>>>,
     active: Cell<u64>,
     /// Extensions that asked for a new tab and wait to hear which one it became.
@@ -67,7 +68,7 @@ impl Exts {
             how.setDefaultWebsiteDataStore(Some(store));
             let ctrl = WKWebExtensionController::initWithConfiguration(WKWebExtensionController::alloc(mtm()), &how);
             let s = Rc::new(State {
-                ctrl, hear: Default::default(), window: Default::default(), known: Default::default(), coming: Default::default(), tabs: Default::default(),
+                ctrl, hear: Default::default(), window: Default::default(), known: Default::default(), coming: Default::default(), count: Default::default(), tabs: Default::default(),
                 active: Cell::new(0), asked: Default::default(), waiting: Default::default(), offers: Default::default(), anchor: Cell::new((HWND::default(), RECT::default())),
             });
             let hear = Hear::new(Rc::downgrade(&s));
@@ -111,15 +112,20 @@ impl Exts {
     }
 
     pub fn load(&self, id: &str, dir: &Path, then: impl FnOnce(String, windows::core::Result<()>) + 'static) {
-        if self.0.known.borrow().contains_key(id) || self.0.coming.borrow().iter().any(|c| c == id) {
+        if self.0.known.borrow().contains_key(id) || self.0.coming.borrow().contains_key(id) {
             return;
         }
-        self.0.coming.borrow_mut().push(id.into());
+        let number = self.0.count.get() + 1;
+        self.0.count.set(number);
+        self.0.coming.borrow_mut().insert(id.into(), number);
         self.0.offers.borrow_mut().insert(id.into(), offered(dir));
         let (me, id, then) = (Rc::downgrade(&self.0), id.to_string(), Cell::new(Some(then)));
         let made = RcBlock::new(move |x: *mut WKWebExtension, e: *mut NSError| {
             let Some(me) = me.upgrade() else { return };
-            me.coming.borrow_mut().retain(|c| *c != id);
+            if me.coming.borrow().get(&id) != Some(&number) {
+                return;
+            }
+            me.coming.borrow_mut().remove(&id);
             // SAFETY: null or alive for the length of this call.
             let r = match unsafe { x.as_ref() } {
                 Some(x) => me.start(&id, x),
@@ -153,6 +159,7 @@ impl Exts {
     }
 
     pub fn unload(&self, id: &str) {
+        self.0.coming.borrow_mut().remove(id);
         if let Some(c) = self.0.known.borrow_mut().remove(id) {
             let _ = unsafe { self.0.ctrl.unloadExtensionContext_error(&c) };
         }

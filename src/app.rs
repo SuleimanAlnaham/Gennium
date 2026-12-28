@@ -408,6 +408,8 @@ pub enum Modal {
     Shop(String),
     /// The new version of an extension wants more: its id, name, version, and what it wants.
     AskExtMore(String, String, String, Vec<String>),
+    /// The new version of an extension still waits: its id, name, version, and until when.
+    AskExtNow(String, String, String, String),
     AskExtRestart(String),
     AskExtGone(String),
     Meter,
@@ -776,10 +778,10 @@ pub struct App {
     ext_synced: bool,
     /// The ad blocker package is being unpacked; the answer tells whether its content is new.
     blocker: Option<std::thread::JoinHandle<Option<bool>>>,
-    ext_asked: Option<Instant>,
+    /// When extensions were last looked after, and whether the network was asked as well.
+    ext_asked: Option<(Instant, bool)>,
     /// See `App::shop`.
     shop: std::cell::OnceCell<Rc<crate::shop::Catalog>>,
-    shop_asked: Option<Instant>,
     ext_tx: std::sync::mpsc::Sender<crate::crx::Msg>,
     ext_rx: std::sync::mpsc::Receiver<crate::crx::Msg>,
     tr_tx: std::sync::mpsc::Sender<(u64, String)>,
@@ -964,7 +966,6 @@ impl App {
             blocker,
             ext_asked: None,
             shop: Default::default(),
-            shop_asked: None,
             ext_tx,
             ext_rx,
             tr_tx,
@@ -2460,8 +2461,7 @@ impl App {
             }
             Ev::Tick => {
                 self.ask_update();
-                self.refresh_exts();
-                self.refresh_shop();
+                self.look_exts();
                 paint = self.tick();
                 self.close_shop();
             }

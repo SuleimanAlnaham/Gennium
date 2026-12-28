@@ -78,13 +78,13 @@ It is built from one small file per extension in a new folder `extensions/`, nam
 | `source` | Address of the source code, or of its maker; the source code is required for `gennium` |
 | `package` | Only for `gennium`: address and size of the package |
 
-The catalog adds three things of its own: a **number** that only grows, a date **until** which it may be used, and a list of **bad** extensions with the reason.
+The catalog adds three things of its own: a **number** that only grows, a date **until** which it may be used, and a list of **bad** extensions. Each of those has a file of its own in `extensions/bad/`, named after the id, with its `name`, `why` in one sentence, and as `source` the address of a report.
 
 Google's answer about new versions names the SHA-256 of the package. So Gennium can tell whether the version on offer is exactly the one that was tried, and the page says "newer than the one that was tried" when it is not.
 
 **Where it lives.** In a release named `extensions` of this repository, next to the hosted packages. GitHub sets [no limit on the traffic](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) of releases, and allows 1,000 files in each, which is enough for some 400 hosted extensions in two versions. The release is marked as a pre-release, because the search for new versions of Gennium asks for the latest one, and [pre-releases do not count there](https://docs.github.com/en/rest/releases/releases).
 
-**When it is fetched.** Once a day, together with the search for new versions of extensions, and under the same setting. First only the signature file, `catalog.sig`, which holds the number; the catalog, `catalog-NUMBER.json`, follows only when it is new.
+**When it is fetched.** Once a day, before the search for new versions of extensions, and under the same setting. First only the signature file, `catalog.sig`, which holds the number; the catalog, `catalog-NUMBER.json`, follows only when it is new. Without that setting Gennium still looks through the catalog it has for harmful extensions, and asks nobody.
 
 **What it costs.** The aim is less than 300 KB for 300 entries. It is read from disk when the page opens and let go of when the page closes.
 
@@ -104,7 +104,9 @@ The rule for updates of Gennium holds here too: whoever takes over the GitHub ac
 
 The second and the third are the rollback and freeze attacks that [The Update Framework](https://theupdateframework.github.io/specification/latest/) describes. One key and one file are enough to answer them here.
 
-**The waiting time.** A new version from the Chrome Web Store is installed three days after Gennium first saw it. It is installed at once when the catalog has tried exactly that version, or when the user asks for it on the Extensions page. When yet another version takes its place meanwhile, the time starts again, for two weeks at most, so that extensions with frequent versions are renewed as well. The price is that a repaired weakness also takes three days, unless one of the two happens.
+**The waiting time.** A new version from the Chrome Web Store is installed three days after Gennium first saw it. It is installed at once when the catalog has tried exactly that version, or when the user asks for it on the Extensions page. When yet another version takes its place meanwhile, the time starts again, for two weeks at most, so that extensions with frequent versions are renewed as well. Until then the package is not even downloaded, and the Extensions page says how long it waits. The price is that a repaired weakness also takes three days, unless one of the two happens.
+
+**Harmful extensions.** Gennium switches them off and says why, with the address of the report. They cannot be switched on or installed while they are on the list, whether they came from the store, a file, or a folder, and they get no new versions. When an entry is taken off the list, the extension stays off until the user switches it on.
 
 Unchanged: a version that asks for more permissions waits until the user agrees, and extensions do not run in private windows.
 
@@ -165,7 +167,7 @@ Each is a pull request of its own and useful without the next.
 
 | | |
 | --- | --- |
-| Waiting time | Three days; the harmful version of 2024 was gone after 25 hours |
+| Waiting time | Three days, and two weeks at most when more versions follow; the harmful version of 2024 was gone after 25 hours |
 | A catalog is valid for | 90 days, so it is signed at least four times a year |
 | Who merges entries | The maintainer |
 | Name | "Store" on the page; the menu keeps "Extensions" |

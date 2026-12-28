@@ -65,6 +65,16 @@ python3 tools/shop.py check
 
 `mac/bench/ekstensi.py ID` shows whether its background and its window run on a Mac. The maintainer signs the catalog.
 
+A harmful extension is reported with a file in `extensions/bad/`, also named after its id. Gennium switches it off for everyone who has it, wherever it came from, so the report has to show what it does:
+
+```json
+{
+  "name": "Name of the extension",
+  "why": { "en": "Sends the passwords you type to somebody else" },
+  "source": "https://example.com/the-report"
+}
+```
+
 ## Translations
 
 The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS or Linux in `mac/lang.txt` and `linux/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).

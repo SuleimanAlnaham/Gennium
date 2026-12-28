@@ -3096,6 +3096,12 @@ impl App {
                     what.iter().for_each(|a| t.push_str(&format!("\n·  {a}")));
                     self.open_ask(t, "Setujui", Some(Ev::Ext(ExtEv::Accept(id))), true)
                 }
+                Modal::AskExtNow(id, name, v, end) => self.open_ask(
+                    trf("{} versi {} baru terbit. Gennium memasangnya sendiri setelah {}, supaya versi yang disusupi sempat ketahuan lebih dulu. Pasang sekarang?", &[&name, &v, &end]),
+                    "Pasang sekarang",
+                    Some(Ev::Ext(ExtEv::Accept(id))),
+                    true,
+                ),
                 Modal::AskEngineRestart => self.open_ask(
                     "Setelan ini berlaku setelah mesin web dinyalakan ulang. Semua tab akan dimuat ulang. Lanjutkan sekarang?".into(),
                     "Nyalakan ulang",

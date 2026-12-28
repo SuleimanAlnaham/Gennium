@@ -48,9 +48,42 @@ impl Info {
 /// Permissions that reach neither the websites nor the data of the user.
 const HARMLESS: [&str; 9] = ["activeTab", "alarms", "contextMenus", "idle", "offscreen", "scripting", "sidePanel", "storage", "unlimitedStorage"];
 
+/// How long a new version from the Chrome Web Store waits, and how long at most when more versions keep coming. A version
+/// that somebody slipped into the store is usually found within a day; see docs/extension-store.md.
+const WAIT: u64 = 3 * 86_400;
+const LONGEST: u64 = 14 * 86_400;
+
+/// A new version that waits. Times are seconds since 1970.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Wait {
+    version: String,
+    /// When Gennium first saw this version, and when it saw the first of all that have been waiting.
+    since: u64,
+    first: u64,
+}
+
+impl Wait {
+    /// `old`: what has been waiting so far.
+    fn on(version: &str, now: u64, old: Option<&Wait>) -> Wait {
+        // A clock that was ahead of time must not make it wait for years.
+        match old.filter(|o| o.first <= o.since && o.since <= now) {
+            Some(o) if o.version == version => o.clone(),
+            o => Wait { version: version.into(), since: now, first: o.map_or(now, |o| o.first) },
+        }
+    }
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+    pub fn end(&self) -> u64 {
+        (self.since + WAIT).min(self.first + LONGEST)
+    }
+}
+
 /// Why a new version of an extension is not installed by itself.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Held {
+    /// It has only just come out.
+    New(Wait),
     /// The package is damaged, or somebody else made it.
     Bad(String),
     /// It asks for more than the user agreed to: the version, the new permissions, and what they mean.
@@ -60,7 +93,7 @@ pub enum Held {
 impl Held {
     pub fn version(&self) -> &str {
         match self {
-            Held::Bad(v) | Held::More(v, ..) => v,
+            Held::New(Wait { version: v, .. }) | Held::Bad(v) | Held::More(v, ..) => v,
         }
     }
 }
@@ -72,12 +105,14 @@ pub enum Msg {
     Imported(Option<Vec<crate::store::Bookmark>>, Vec<crate::store::Visit>),
     /// The logo of a site (host name) was just saved.
     Icon(String),
-    /// A newer catalog of the store is there.
-    Shop,
+    /// The catalog of the store was looked at, and these installed extensions are on its list of harmful ones: id and reason.
+    Shop(Vec<(String, String)>),
+    /// Something the user has to know.
+    Say(String),
     Ready(String, Info),
-    /// A new version of this extension stays out.
-    Held(String, Held),
-    /// The user agreed to more permissions, but by now it asks for yet others.
+    /// What the search for a new version of this extension came to: why it stays out, or None when nothing does.
+    Held(String, Option<Held>),
+    /// The user asked for a new version, but it is another one by now, or it asks for other permissions.
     Asks(String, Held),
     /// A fresh copy of the developer folder was prepared in `<id>.baru`.
     Fresh(String),
@@ -511,7 +546,7 @@ pub fn open_file(dir: &Path, file: &Path) -> Result<(String, Info), String> {
     let raw = std::fs::read(file).map_err(|e| e.to_string())?;
     let id = header_id(&raw).ok_or_else(bad)?;
     let (key, zip) = checked(&raw, &id).ok_or_else(bad)?;
-    let info = unpack(dir, &id, key, zip, true)?;
+    let (info, _) = unpack(dir, &id, key, zip, true, |_| None)?;
     Ok((id, info))
 }
 
@@ -569,7 +604,7 @@ pub fn open_folder(dir: &Path, from: &Path, have: &[String]) -> Result<(String, 
     Ok((id, info))
 }
 
-/// Copy the developer folder to `<id>.baru` again.
+/// Prepare the developer folder again.
 pub fn reload(dir: &Path, id: &str) -> Result<(), String> {
     let from = source(dir, id).ok_or_else(|| tr("Paket ekstensinya rusak.").to_string())?;
     let key = json(&folder(dir, id).join("manifest.json")).and_then(|m| unb64(m["key"].as_str()?)).ok_or_else(|| tr("Paket ekstensinya rusak.").to_string())?;
@@ -582,12 +617,7 @@ fn take(dir: &Path, id: &str, from: &Path, key: &[u8]) -> Result<Info, String> {
     if full(dir).starts_with(full(from)) {
         return Err(tr("Folder ekstensinya terlalu besar.").into());
     }
-    let new = fresh(dir, id)?;
-    let out = copy(from, &new, 0, &mut (MAX as u64)).and_then(|_| settle(&new, key, true));
-    if out.is_err() {
-        let _ = std::fs::remove_dir_all(&new);
-    }
-    out
+    prepare(dir, id, |new| copy(from, new, 0, &mut (MAX as u64)).and_then(|_| settle(new, key, true)), |_| None).map(|r| r.0)
 }
 
 /// Tab API adapter for extensions. WebView2 does not inject scripts into extension pages, so `adapt` puts it into
@@ -787,16 +817,20 @@ fn covered(have: &[String], w: &String) -> bool {
     have.contains(w) || w.contains("://") && have.iter().any(|h| h == "<all_urls>")
 }
 
-/// Download an extension and prepare it in `<id>.baru`. It is not installed in the engine yet. The download comes
-/// over HTTPS from Google, and the package must be signed by the owner of `id`.
-pub fn fetch(dir: &Path, id: &str, wide: bool) -> Result<Info, String> {
+/// Download an extension and prepare it. It is not installed in the engine yet. The download comes over HTTPS from
+/// Google, and the package must be signed by the owner of `id`.
+pub fn fetch(dir: &Path, id: &str) -> Result<Info, String> {
+    get(dir, id, true, |_| None).map(|r| r.0)
+}
+
+fn get(dir: &Path, id: &str, wide: bool, stop: impl FnOnce(&Info) -> Option<Held>) -> Result<(Info, Option<Held>), String> {
     let bad = || tr("Paket ekstensinya rusak.").to_string();
     if !valid(id) {
         return Err(bad());
     }
     let raw = download(id)?;
     let (key, zip) = checked(&raw, id).ok_or_else(bad)?;
-    unpack(dir, id, key, zip, wide)
+    unpack(dir, id, key, zip, wide, stop)
 }
 
 fn download(id: &str) -> Result<Vec<u8>, String> {
@@ -806,15 +840,43 @@ fn download(id: &str) -> Result<Vec<u8>, String> {
     })
 }
 
-/// An empty `<id>.baru` folder.
-fn fresh(dir: &Path, id: &str) -> Result<PathBuf, String> {
+/// The folder of an extension while it is being written, and once it is ready to be installed.
+fn part(dir: &Path, id: &str) -> PathBuf {
+    dir.join("ekstensi").join(format!("{id}.buka"))
+}
+fn ready(dir: &Path, id: &str) -> PathBuf {
+    dir.join("ekstensi").join(format!("{id}.baru"))
+}
+
+/// Let `fill` write an extension, and make it ready unless `stop` has a reason against it. Whatever is ready is installed
+/// the next time Gennium opens, so half of an extension, or one with a reason against it, must never have that name.
+fn prepare(dir: &Path, id: &str, fill: impl FnOnce(&Path) -> Result<Info, String>, stop: impl FnOnce(&Info) -> Option<Held>) -> Result<(Info, Option<Held>), String> {
+    // One at a time: the daily search and the user may want the same one.
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock();
     let e = |e: std::io::Error| e.to_string();
-    let new = dir.join("ekstensi").join(format!("{id}.baru"));
-    if new.exists() {
-        std::fs::remove_dir_all(&new).map_err(e)?;
-    }
-    std::fs::create_dir_all(&new).map_err(e)?;
-    Ok(new)
+    let empty = |p: &Path| if p.exists() { std::fs::remove_dir_all(p).map_err(e) } else { Ok(()) };
+    let (part, ready) = (part(dir, id), ready(dir, id));
+    empty(&part)?;
+    std::fs::create_dir_all(&part).map_err(e)?;
+    let out = fill(&part).and_then(|i| match stop(&i) {
+        Some(h) => Ok((i, Some(h))),
+        None => {
+            empty(&ready)?;
+            // On Windows a virus scanner may still be reading the files.
+            let mut tries = 0;
+            while let Err(x) = std::fs::rename(&part, &ready) {
+                tries += 1;
+                if tries == 20 {
+                    return Err(e(x));
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            Ok((read(&ready)?, None)) // its icon is in the folder with the new name
+        }
+    });
+    let _ = empty(&part);
+    out
 }
 
 /// Adapt the content of a freshly written folder, then read its manifest.
@@ -836,17 +898,16 @@ fn settle(new: &Path, key: &[u8], wide: bool) -> Result<Info, String> {
     read(new)
 }
 
-fn unpack(dir: &Path, id: &str, key: &[u8], zip: &[u8], wide: bool) -> Result<Info, String> {
+fn unpack(dir: &Path, id: &str, key: &[u8], zip: &[u8], wide: bool, stop: impl FnOnce(&Info) -> Option<Held>) -> Result<(Info, Option<Held>), String> {
     let e = |e: std::io::Error| e.to_string();
-    let new = fresh(dir, id)?;
-    let out = (|| {
+    let open = |new: &Path| {
         let file = new.join("paket.zip");
         std::fs::write(&file, zip).map_err(e)?;
         let quiet = std::process::Stdio::null;
-        let mut run = crate::blocker::tar().arg("-xf").arg(&file).arg("-C").arg(&new).stdout(quiet()).stderr(quiet()).spawn().map_err(e)?;
+        let mut run = crate::blocker::tar().arg("-xf").arg(&file).arg("-C").arg(new).stdout(quiet()).stderr(quiet()).spawn().map_err(e)?;
         let whole = loop {
             let end = run.try_wait().map_err(e)?;
-            if weigh(&new).is_none_or(|n| n > MAX_OPEN) {
+            if weigh(new).is_none_or(|n| n > MAX_OPEN) {
                 let _ = (run.kill(), run.wait());
                 break false;
             }
@@ -861,20 +922,18 @@ fn unpack(dir: &Path, id: &str, key: &[u8], zip: &[u8], wide: bool) -> Result<In
         }
         // The engine does not accept the store's signature folder in extensions loaded from a folder.
         let _ = std::fs::remove_dir_all(new.join("_metadata"));
-        settle(&new, key, wide)
-    })();
-    if out.is_err() {
-        let _ = std::fs::remove_dir_all(&new);
-    } else {
+        settle(new, key, wide)
+    };
+    let out = prepare(dir, id, open, stop)?;
+    if out.1.is_none() {
         forget(dir, id); // from a package, no longer from a developer folder
     }
-    out
+    Ok(out)
 }
 
 /// Install a prepared folder. The old folder is only deleted once its replacement is in place.
 pub fn swap(dir: &Path, id: &str) -> std::io::Result<()> {
-    let base = dir.join("ekstensi");
-    let (now, new, old) = (base.join(id), base.join(format!("{id}.baru")), base.join(format!("{id}.lama")));
+    let (now, new, old) = (folder(dir, id), ready(dir, id), dir.join("ekstensi").join(format!("{id}.lama")));
     if new.join("manifest.json").is_file() {
         if now.exists() {
             if old.exists() {
@@ -892,14 +951,37 @@ pub fn swap(dir: &Path, id: &str) -> std::io::Result<()> {
 }
 
 pub fn discard(dir: &Path, id: &str) {
-    let _ = std::fs::remove_dir_all(dir.join("ekstensi").join(format!("{id}.baru")));
+    let _ = std::fs::remove_dir_all(ready(dir, id));
 }
 
-fn offered(xml: &str) -> Option<&str> {
+/// When Gennium opens: clear away what was left half written, and what was ready but never installed, because the user said
+/// no. `have`: the installed ones, whose new versions stay.
+pub fn sweep(dir: &Path, have: &[&str]) {
+    for f in std::fs::read_dir(dir.join("ekstensi")).into_iter().flatten().flatten() {
+        let name = f.file_name().to_string_lossy().into_owned();
+        if name.ends_with(".buka") || name.strip_suffix(".baru").is_some_and(|id| !have.contains(&id)) {
+            let _ = std::fs::remove_dir_all(f.path());
+        }
+    }
+}
+
+/// Install the new version that is ready. True when there was one.
+pub fn renew(dir: &Path, id: &str) -> bool {
+    let new = ready(dir, id).join("manifest.json").is_file();
+    swap(dir, id).is_ok() && new
+}
+
+/// Google's answer about new versions: the version and the SHA-256 of its package, or an empty version when there is none.
+/// None when the answer says neither.
+fn offered(xml: &str) -> Option<(&str, &str)> {
     let t = &xml[xml.find("<updatecheck")?..];
     let t = &t[..t.find('>')?];
-    let v = t.split(" version=\"").nth(1)?.split('"').next()?;
-    (t.contains("status=\"ok\"") && !v.is_empty()).then_some(v)
+    let says = |n: &str| t.split(&format!(" {n}=\"")).nth(1).and_then(|v| v.split('"').next()).unwrap_or("");
+    match says("status") {
+        "noupdate" => Some(("", "")),
+        "ok" if !says("version").is_empty() => Some((says("version"), says("hash_sha256"))),
+        _ => None,
+    }
 }
 
 /// Extensions from old Gennium versions have not been approved for the access that replaces `activeTab`.
@@ -907,30 +989,52 @@ fn wide(dir: &Path, id: &str, now: &Info) -> bool {
     now.wants.iter().any(|w| w == "<all_urls>") || json(&folder(dir, id).join("manifest.json")).is_some_and(|m| agreed(&m))
 }
 
-/// Prepare a new version of an extension, used the next time Gennium opens. A package that is not genuine is refused, and
-/// a version that asks for additional permissions waits until the user agrees: then the answer says why.
-pub fn refresh(dir: &Path, id: &str, now: &Info) -> Option<Held> {
-    let ask = address(id, &format!("%26v%3D{}", now.version), "updatecheck");
-    let raw = http_max("GET", &ask, "", &[], 1_000_000).ok()?;
-    let xml = String::from_utf8_lossy(&raw);
-    let version = offered(&xml).filter(|v| *v != now.version)?;
-    let raw = download(id).ok()?; // no connection: another time
-    let Some((key, zip)) = checked(&raw, id) else { return Some(Held::Bad(version.into())) };
-    let new = unpack(dir, id, key, zip, wide(dir, id, now)).ok()?;
-    let more = new.beyond(&now.wants)?;
-    discard(dir, id);
-    Some(more)
+/// Look for a new version of an extension and prepare it, for the next time Gennium opens. It waits first, unless `tried`
+/// says that this very package was tried for the catalog. A package that is not genuine is refused, and a version that asks
+/// for additional permissions waits until the user agrees. The answer says why a version stays out; None when none does.
+pub fn refresh(dir: &Path, id: &str, now: &Info, wait: Option<&Wait>, tried: impl Fn(&str) -> bool) -> Result<Option<Held>, String> {
+    let ask = || http_max("GET", &address(id, &format!("%26v%3D{}", now.version), "updatecheck"), "", &[], 1_000_000);
+    look(dir, id, now, wait, tried, crate::store::now(), ask, || download(id))
 }
 
-/// Prepare the version for which the user has agreed to `more` permissions than it has `now`. When it asks for yet others
-/// by the time it arrives, the user is asked again.
-pub fn accept(dir: &Path, id: &str, now: &Info, more: &[String]) -> Result<Option<Held>, String> {
-    let new = fetch(dir, id, wide(dir, id, now))?;
-    let held = new.beyond(&[&now.wants, more].concat());
-    if held.is_some() {
+#[allow(clippy::too_many_arguments)]
+fn look(dir: &Path, id: &str, now: &Info, wait: Option<&Wait>, tried: impl Fn(&str) -> bool, clock: u64, ask: impl Fn() -> Result<Vec<u8>, String>, load: impl Fn() -> Result<Vec<u8>, String>) -> Result<Option<Held>, String> {
+    let xml = ask()?;
+    let xml = String::from_utf8_lossy(&xml);
+    let (version, sum) = offered(&xml).ok_or_else(String::new)?;
+    if version.is_empty() {
+        // A version that is ready but no longer in the store was taken back.
         discard(dir, id);
+        return Ok(None);
     }
-    Ok(held)
+    let prepared = read(&ready(dir, id)).ok().map(|i| i.version);
+    if version == now.version || prepared.as_deref() == Some(version) {
+        return Ok(None);
+    }
+    // What is installed or ready has had its time; a version after it starts anew.
+    let wait = Wait::on(version, clock, wait.filter(|w| prepared.is_none() && w.version != now.version));
+    if clock < wait.end() && !tried(sum) {
+        return Ok(Some(Held::New(wait)));
+    }
+    let raw = load()?;
+    let Some((key, zip)) = checked(&raw, id) else { return Ok(Some(Held::Bad(version.into()))) };
+    // Another package may have come out since the question.
+    let found: String = sha256(&raw).iter().map(|b| format!("{b:02x}")).collect();
+    if clock < wait.end() && !tried(&found) {
+        return Ok(Some(Held::New(wait)));
+    }
+    unpack(dir, id, key, zip, wide(dir, id, now), |new| agree(new, now, version, &[], clock)).map(|r| r.1)
+}
+
+/// Prepare `version` because the user asked for it, and agreed to `more` permissions than it has `now`. When it is another
+/// version by the time it arrives, or it asks for yet others, the user is asked again.
+pub fn accept(dir: &Path, id: &str, now: &Info, version: &str, more: &[String]) -> Result<Option<Held>, String> {
+    get(dir, id, wide(dir, id, now), |new| agree(new, now, version, more, crate::store::now())).map(|r| r.1)
+}
+
+fn agree(new: &Info, now: &Info, version: &str, more: &[String], clock: u64) -> Option<Held> {
+    let other = (new.version != version).then(|| Held::New(Wait::on(&new.version, clock, None)));
+    other.or_else(|| new.beyond(&[&now.wants, more].concat()))
 }
 
 #[cfg(test)]
@@ -1114,9 +1218,118 @@ mod tests {
     fn izin_dan_versi() {
         let w = |v: &[&str]| access(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>()).len();
         assert_eq!((w(&["storage"]), w(&["<all_urls>", "*://*/*", "tabs"]), w(&["https://a.com/*"])), (0, 2, 1));
-        assert_eq!(offered("<app><updatecheck codebase=\"x\" version=\"1.2\" status=\"ok\"/></app>"), Some("1.2"));
-        assert_eq!(offered("<app><updatecheck status=\"noupdate\"/></app>"), None);
+        assert_eq!(offered("<app><updatecheck codebase=\"x\" hash_sha256=\"ab\" version=\"1.2\" status=\"ok\"/></app>"), Some(("1.2", "ab")));
+        assert_eq!(offered("<app><updatecheck version=\"1.2\" status=\"ok\"/></app>"), Some(("1.2", "")));
+        assert_eq!(offered("<app><updatecheck status=\"noupdate\"/></app>"), Some(("", "")));
+        assert_eq!((offered("<app><updatecheck status=\"ok\"/></app>"), offered("<app status=\"error-unknownApplication\"/>"), offered("<html>")), (None, None, None));
         assert_eq!(page(&"../x.html".into()), "");
+    }
+
+    /// The way of a new version, with the real package of uBlock Origin Lite and a clock of our own.
+    #[test]
+    fn versi_baru_menunggu() {
+        const ID: &str = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+        const DAY: u64 = 86_400;
+        let raw = include_bytes!("../mac/ekstensi/ublock-origin-lite.crx");
+        let hex = |b: &[u8]| sha256(b).iter().map(|b| format!("{b:02x}")).collect::<String>();
+        let base = std::env::temp_dir().join(format!("gennium-tunggu-{}", std::process::id()));
+        let dir = base.as_path();
+        std::fs::create_dir_all(dir).unwrap();
+        let file = dir.join("a.crx");
+        std::fs::write(&file, raw).unwrap();
+        let new = open_file(dir, &file).unwrap().1;
+        discard(dir, ID);
+        let old = Info { version: "1.0".into(), ..new.clone() };
+        let v = new.version.as_str();
+        let loads = std::cell::Cell::new(0);
+        // What Google offers, what it then sends, what the catalog has tried, and the day.
+        let go = |now: &Info, wait: Option<&Wait>, offer: (&str, &str), sent: &[u8], tried: &str, clock: u64| {
+            let xml = format!("<updatecheck hash_sha256=\"{}\" status=\"ok\" version=\"{}\"/>", offer.1, offer.0);
+            let load = || {
+                loads.set(loads.get() + 1);
+                Ok(sent.to_vec())
+            };
+            look(dir, ID, now, wait, |s| s == tried, clock, || Ok(xml.clone().into_bytes()), load).unwrap()
+        };
+        let waits = |h: Option<Held>| match h {
+            Some(Held::New(w)) => w,
+            h => panic!("{h:?}"),
+        };
+        let there = || (part(dir, ID).exists(), read(&ready(dir, ID)).ok().map(|i| i.version));
+        let (sum, t) = (hex(raw), 1000 * DAY);
+
+        // Three days, and not a second less. Until then nothing is downloaded.
+        let w = waits(go(&old, None, (v, &sum), raw, "", t));
+        assert_eq!((w.version(), w.end()), (v, t + 3 * DAY));
+        assert_eq!(waits(go(&old, Some(&w), (v, &sum), raw, "", t + 2 * DAY)), w);
+        assert_eq!(waits(go(&old, Some(&w), (v, &sum), raw, "", t + 3 * DAY - 1)), w);
+        assert_eq!((loads.get(), there()), (0, (false, None)));
+        assert!(go(&old, Some(&w), (v, &sum), raw, "", t + 3 * DAY).is_none());
+        assert_eq!((loads.get(), there()), (1, (false, Some(v.into()))));
+        // It is ready now: not downloaded again, and the version after it has a time of its own.
+        assert!(go(&old, Some(&w), (v, &sum), raw, "", t + 4 * DAY).is_none() && loads.get() == 1);
+        assert_eq!(waits(go(&old, Some(&w), ("9.1", "ab"), raw, "", t + 13 * DAY)).end(), t + 16 * DAY);
+        discard(dir, ID);
+
+        // The same when the user did not want to wait for it.
+        let done = Wait { version: "1.0".into(), since: t, first: t };
+        assert_eq!(waits(go(&old, Some(&done), (v, &sum), raw, "", t + 20 * DAY)).end(), t + 23 * DAY);
+
+        // Other versions take its place: the time starts again, for two weeks at most.
+        let x = waits(go(&old, Some(&w), ("9.1", "ab"), raw, "", t + 2 * DAY));
+        assert_eq!((x.version(), x.end()), ("9.1", t + 5 * DAY));
+        assert_eq!(waits(go(&old, Some(&x), ("9.2", "ab"), raw, "", t + 12 * DAY)).end(), t + 14 * DAY);
+        // A clock that was in the future.
+        assert_eq!(waits(go(&old, Some(&w), (v, &sum), raw, "", t - DAY)).end(), t + 2 * DAY);
+
+        // The very package that was tried for the catalog comes at once, and no other under its name.
+        assert!(go(&old, None, (v, &sum), raw, &sum, t).is_none());
+        assert_eq!(there(), (false, Some(v.into())));
+        discard(dir, ID);
+        assert_eq!(waits(go(&old, None, (v, "ab"), raw, "ab", t)).version(), v);
+        // After the wait yet another version arrives: that one waits.
+        let late = Wait { version: "9.1".into(), since: t, first: t };
+        assert_eq!(waits(go(&old, Some(&late), ("9.1", "ab"), raw, "", t + 3 * DAY)), Wait { version: v.into(), since: t + 3 * DAY, first: t + 3 * DAY });
+        // Damaged, or with more permissions than the user agreed to: nothing is left that could be installed.
+        let mut other = raw.to_vec();
+        other[raw.len() / 2] ^= 1;
+        assert!(matches!(go(&old, Some(&w), (v, &sum), &other, "", t + 3 * DAY), Some(Held::Bad(b)) if b == v));
+        let less = Info { wants: vec!["storage".into()], ..old.clone() };
+        assert!(matches!(go(&less, None, (v, &sum), raw, &sum, t), Some(Held::More(m, ..)) if m == v));
+        assert_eq!(there(), (false, None));
+
+        // An answer that says nothing, and no answer: what is ready stays. It goes when the store has taken it back.
+        let say = |xml: &'static str| look(dir, ID, &old, None, |_| true, t, || Ok(xml.into()), || panic!());
+        std::fs::create_dir_all(ready(dir, ID)).unwrap();
+        assert!(say("<html>").is_err() && look(dir, ID, &old, None, |_| true, t, || Err(String::new()), || panic!()).is_err() && ready(dir, ID).exists());
+        assert!(matches!(say("<updatecheck status=\"noupdate\"/>"), Ok(None)) && !ready(dir, ID).exists());
+
+        // The user does not want to wait: only for the version and the permissions that were shown.
+        assert!(agree(&new, &old, v, &[], t).is_none());
+        assert!(matches!(agree(&new, &old, "9.1", &[], t), Some(Held::New(n)) if n.version() == v));
+        assert!(matches!(agree(&new, &less, v, &[], t), Some(Held::More(..))) && agree(&new, &less, v, &new.wants, t).is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Gennium was closed while a new version was being unpacked, or while it asked whether to install an extension.
+    #[test]
+    fn setengah_jadi() {
+        const UNWANTED: &str = "nngceckbapebfimnlniiiahkandclblb";
+        let (dir, id) = (std::env::temp_dir().join(format!("gennium-setengah-{}", std::process::id())), "ddkjiahejlhfcafbddmgiahcphecmpfh");
+        let put = |p: PathBuf, v: &str| {
+            std::fs::create_dir_all(&p).unwrap();
+            std::fs::write(p.join("manifest.json"), format!(r#"{{"manifest_version":3,"name":"Uji","version":"{v}"}}"#)).unwrap();
+        };
+        let have = || read(&folder(&dir, id)).unwrap().version;
+        put(folder(&dir, id), "1.0");
+        put(part(&dir, id), "2.0");
+        assert!(!renew(&dir, id) && have() == "1.0");
+        put(ready(&dir, id), "2.0");
+        put(ready(&dir, UNWANTED), "1.0");
+        sweep(&dir, &[id]);
+        assert!(!part(&dir, id).exists() && !ready(&dir, UNWANTED).exists() && have() == "1.0");
+        assert!(renew(&dir, id) && have() == "2.0" && !renew(&dir, id));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

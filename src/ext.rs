@@ -2,8 +2,9 @@
 use super::ui::*;
 use super::*;
 use crate::orbs::Orb;
-use crate::crx::{self, Held, Info};
+use crate::crx::{self, Held, Info, Wait};
 use crate::engine::POP_ID;
+use crate::shop;
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
 
 fn yes() -> bool {
@@ -26,6 +27,9 @@ struct Saved {
     /// The version the user was last told about because it stays out; see `Ext::held`.
     #[serde(default)]
     told: String,
+    /// The new version that is out but still waits.
+    #[serde(default)]
+    wait: Option<Wait>,
 }
 
 pub struct Ext {
@@ -40,8 +44,37 @@ pub struct Ext {
     /// Its folder content was replaced, but the web engine has not loaded it again yet.
     stale: bool,
     told: String,
+    wait: Option<Wait>,
     /// A new version is out but not installed, and why.
     held: Option<Held>,
+    /// The catalog says that it is harmful, and why. It stays off.
+    bad: Option<String>,
+}
+
+impl Ext {
+    /// Why it stays off, when the catalog calls it harmful.
+    fn why_off(&self) -> Option<String> {
+        let why = self.bad.as_ref()?;
+        Some(format!("{}\n\n{why}", trf("{} dimatikan karena ada di daftar ekstensi berbahaya.", &[&self.info.name])))
+    }
+}
+
+/// The question before installing an extension from a file or folder, or why it is not installed.
+fn vetted(dir: &std::path::Path, got: Result<(String, Info), String>) -> crx::Msg {
+    match got.map(|(id, info)| (banned(dir, &id), id, info)) {
+        Ok((None, id, info)) => crx::Msg::Ready(id, info),
+        Ok((Some(why), id, _)) => {
+            crx::discard(dir, &id);
+            crx::forget(dir, &id);
+            crx::Msg::Failed(why)
+        }
+        Err(e) => crx::Msg::Failed(e),
+    }
+}
+
+/// Why this extension is not installed, when the catalog calls it harmful.
+fn banned(dir: &std::path::Path, id: &str) -> Option<String> {
+    Some(format!("{}\n\n{}", tr("Ekstensi ini ada di daftar ekstensi berbahaya."), shop::open(dir).bad(id)?.why()))
 }
 
 /// The small window that belongs to an extension button.
@@ -108,11 +141,13 @@ impl App {
         #[cfg(not(windows))]
         let gifts = crate::bundle::unpack(&self.dir);
         #[cfg(not(windows))]
-        list.extend(gifts.iter().filter(|id| !list.iter().any(|s| s.id == **id)).map(|id| Saved { id: id.clone(), on: true, gone: false, pin: true, stale: false, told: String::new() }).collect::<Vec<_>>());
+        list.extend(gifts.iter().filter(|id| !list.iter().any(|s| s.id == **id)).map(|id| Saved { id: id.clone(), on: true, gone: false, pin: true, stale: false, told: String::new(), wait: None }).collect::<Vec<_>>());
+        crx::sweep(&self.dir, &list.iter().filter(|s| !s.gone).map(|s| s.id.as_str()).collect::<Vec<_>>());
         for s in list {
             // Downloaded updates are installed here, while the web engine is not running yet.
+            let mut fresh = false;
             if !s.gone {
-                let _ = crx::swap(&self.dir, &s.id);
+                fresh = crx::renew(&self.dir, &s.id);
                 let _ = crx::adapt(&crx::folder(&self.dir, &s.id), true);
             }
             let info = crx::read(&crx::folder(&self.dir, &s.id));
@@ -121,6 +156,7 @@ impl App {
             if let Some(e) = self.exts.last_mut() {
                 e.stale = s.stale;
                 e.told = s.told;
+                e.wait = s.wait.filter(|_| !fresh);
             }
         }
         #[cfg(not(windows))]
@@ -133,11 +169,11 @@ impl App {
         let icon = info.icon.as_deref().and_then(Image::from_file);
         self.exts.retain(|e| e.id != id);
         let dev = crx::source(&self.dir, &id).is_some();
-        self.exts.push(Ext { id, on, gone, pin, info, icon, dev, stale: false, told: String::new(), held: None });
+        self.exts.push(Ext { id, on, gone, pin, info, icon, dev, stale: false, told: String::new(), wait: None, held: None, bad: None });
     }
 
     fn save_exts(&mut self) {
-        let v: Vec<Saved> = self.exts.iter().map(|e| Saved { id: e.id.clone(), on: e.on, gone: e.gone, pin: e.pin, stale: e.stale, told: e.told.clone() }).collect();
+        let v: Vec<Saved> = self.exts.iter().map(|e| Saved { id: e.id.clone(), on: e.on, gone: e.gone, pin: e.pin, stale: e.stale, told: e.told.clone(), wait: e.wait.clone() }).collect();
         Self::store(&self.dir, &mut self.save_warned, &mut self.modals, "ekstensi.json", &v);
     }
 
@@ -202,20 +238,32 @@ impl App {
         });
     }
 
-    /// Look for new extension versions once a day.
-    pub(super) fn refresh_exts(&mut self) {
-        let due = self.ext_asked.is_none_or(|t| t.elapsed() > Duration::from_secs(24 * 3600));
-        if self.private || !self.set.updates || !due || self.exts.iter().all(|e| e.gone || e.dev) {
+    /// Once a day: a newer catalog of the store, harmful ones among the installed extensions, and new versions of the
+    /// others. When the user does not want updates, only the catalog that is there is looked at.
+    pub(super) fn look_exts(&mut self) {
+        let net = self.set.updates;
+        let due = self.ext_asked.is_none_or(|(t, all)| net && !all || t.elapsed() > Duration::from_secs(24 * 3600));
+        // Where the web engine cannot run extensions, there are none, and no store.
+        if cfg!(target_os = "linux") || self.private || !due {
             return;
         }
-        self.ext_asked = Some(Instant::now());
-        let (dir, list) = (self.dir.clone(), self.live_exts().filter(|(_, e)| !e.dev).map(|(_, e)| (e.id.clone(), e.info.clone())).collect::<Vec<_>>());
-        let (tx, hwnd) = (self.ext_tx.clone(), self.hwnd.0 as isize);
+        self.ext_asked = Some((Instant::now(), net));
+        let list: Vec<_> = self.live_exts().map(|(_, e)| (e.id.clone(), e.info.clone(), e.wait.clone(), e.dev)).collect();
+        let (dir, tx, hwnd) = (self.dir.clone(), self.ext_tx.clone(), self.hwnd.0 as isize);
+        let tell = move |m| {
+            let _ = tx.send(m);
+            let _ = unsafe { PostMessageW(Some(HWND(hwnd as _)), WM_EXT, WPARAM(0), LPARAM(0)) };
+        };
         self.ext_job(move || {
-            for (id, i) in list {
-                if let Some(h) = crx::refresh(&dir, &id, &i) {
-                    let _ = tx.send(crx::Msg::Held(id, h));
-                    let _ = unsafe { PostMessageW(Some(HWND(hwnd as _)), WM_EXT, WPARAM(0), LPARAM(0)) };
+            if net {
+                shop::refresh(&dir);
+            }
+            let shop = shop::open(&dir);
+            tell(crx::Msg::Shop(list.iter().filter_map(|e| Some((e.0.clone(), shop.bad(&e.0)?.why()))).collect()));
+            // A new version of a harmful one would not make it better: its entry has to go first.
+            for (id, info, wait, _) in list.into_iter().filter(|e| net && !e.3 && shop.bad(&e.0).is_none()) {
+                if let Ok(h) = crx::refresh(&dir, &id, &info, wait.as_ref(), |sum| shop.tried(&id, sum)) {
+                    tell(crx::Msg::Held(id, h));
                 }
             }
             None
@@ -233,8 +281,9 @@ impl App {
                 let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
                 continue;
             }
-            if let crx::Msg::Shop = m {
+            if let crx::Msg::Shop(bad) = m {
                 self.shop.take();
+                self.ban_exts(bad);
                 continue;
             }
             if let crx::Msg::Imported(marks, visits) = m {
@@ -247,12 +296,16 @@ impl App {
                 return;
             }
             if let crx::Msg::Held(id, h) = m {
-                self.hold_ext(&id, h);
+                self.hold_ext(&id, h, false);
+                continue;
+            }
+            if let crx::Msg::Say(t) = m {
+                self.modals.push(Modal::Msg(t));
                 continue;
             }
             self.ext_busy = None;
             match m {
-                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Shop | crx::Msg::Imported(..) | crx::Msg::Held(..) => {}
+                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Shop(_) | crx::Msg::Imported(..) | crx::Msg::Held(..) | crx::Msg::Say(_) => {}
                 // Already installed: do not overwrite the folder the web engine is using.
                 crx::Msg::Ready(id, _) if self.live_exts().any(|(_, e)| e.id == id) => {
                     crx::discard(&self.dir, &id);
@@ -260,42 +313,74 @@ impl App {
                 }
                 crx::Msg::Ready(id, info) => self.modals.push(Modal::AskExt(id, info)),
                 crx::Msg::Fresh(id) => self.fresh_ext(&id),
-                crx::Msg::Asks(id, h) => self.hold_ext(&id, h),
+                crx::Msg::Asks(id, h) => self.hold_ext(&id, Some(h), true),
                 crx::Msg::Failed(e) => self.modals.push(Modal::Msg(format!("{}\n\n{e}", tr("Ekstensi tidak bisa dipasang.")))),
             }
         }
     }
 
-    /// A new version of an extension stays out: say so once for every version. The Extensions page keeps saying it.
-    fn hold_ext(&mut self, id: &str, h: Held) {
-        let Some(i) = self.exts.iter().position(|e| e.id == id && !e.gone) else { return };
-        let news = self.exts[i].told != h.version();
-        self.exts[i].told = h.version().into();
-        self.exts[i].held = Some(h);
-        if news {
+    /// Switch off what the catalog calls harmful. This happens at once; the message waits for the window.
+    fn ban_exts(&mut self, bad: Vec<(String, String)>) {
+        let mut say = Vec::new();
+        for e in self.exts.iter_mut().filter(|e| !e.gone) {
+            e.bad = bad.iter().find(|b| b.0 == e.id).map(|b| b.1.clone());
+            if e.bad.is_some() && std::mem::take(&mut e.on) {
+                say.extend(e.why_off());
+            }
+        }
+        if !say.is_empty() {
+            self.ext_pop = None;
             self.save_exts();
+            self.sync_exts();
+            let _ = self.ext_tx.send(crx::Msg::Say(say.join("\n\n")));
+        }
+    }
+
+    /// What the search for a new version came to. One that asks for more or is not genuine is news to the user, once for
+    /// every version; the Extensions page keeps saying it. `asked`: the user is waiting for the answer.
+    fn hold_ext(&mut self, id: &str, h: Option<Held>, asked: bool) {
+        let Some(i) = self.exts.iter().position(|e| e.id == id && !e.gone) else { return };
+        let e = &mut self.exts[i];
+        // The user was faster than the daily search.
+        let h = h.filter(|h| h.version() != e.info.version);
+        let before = (e.wait.clone(), e.told.clone());
+        match &h {
+            Some(Held::New(w)) => e.wait = Some(w.clone()),
+            Some(h) => e.told = h.version().into(),
+            None => e.wait = None,
+        }
+        let news = asked || e.told != before.1;
+        let changed = (&e.wait, &e.told) != (&before.0, &before.1);
+        e.held = h;
+        if changed {
+            self.save_exts();
+        }
+        if news {
             self.review_ext(i);
         }
     }
 
     fn review_ext(&mut self, i: usize) {
         let Some(e) = self.exts.get(i) else { return };
-        let modal = match &e.held {
-            Some(Held::Bad(v)) => Modal::Msg(trf("{} versi {} ditolak karena paketnya rusak atau bukan yang asli. Versi yang terpasang tetap dipakai.", &[&e.info.name, v])),
-            Some(Held::More(v, _, what)) => Modal::AskExtMore(e.id.clone(), e.info.name.clone(), v.clone(), what.clone()),
-            None => return,
+        let modal = match (e.why_off(), &e.held) {
+            (Some(t), _) => Modal::Msg(t),
+            (_, Some(Held::New(w))) => Modal::AskExtNow(e.id.clone(), e.info.name.clone(), w.version().into(), when(w.end())),
+            (_, Some(Held::Bad(v))) => Modal::Msg(trf("{} versi {} ditolak karena paketnya rusak atau bukan yang asli. Versi yang terpasang tetap dipakai.", &[&e.info.name, v])),
+            (_, Some(Held::More(v, _, what))) => Modal::AskExtMore(e.id.clone(), e.info.name.clone(), v.clone(), what.clone()),
+            _ => return,
         };
         self.modals.push(modal);
     }
 
-    /// The user agrees to the additional permissions of the new version.
+    /// The user wants the new version now, or agrees to its additional permissions.
     fn accept_ext(&mut self, id: String) {
         let Some(e) = self.exts.iter().find(|e| e.id == id && !e.gone) else { return };
-        let (Some(Held::More(_, more, _)), None) = (e.held.clone(), &self.ext_busy) else { return };
+        let (Some(h), None) = (e.held.clone(), &self.ext_busy) else { return };
+        let more = if let Held::More(_, more, _) = &h { more.clone() } else { Vec::new() };
         let (dir, now) = (self.dir.clone(), e.info.clone());
         self.ext_busy = Some(id.clone());
         self.ext_job(move || {
-            Some(match crx::accept(&dir, &id, &now, &more) {
+            Some(match crx::accept(&dir, &id, &now, h.version(), &more) {
                 Ok(None) => crx::Msg::Fresh(id),
                 Ok(Some(h)) => crx::Msg::Asks(id, h),
                 Err(e) => crx::Msg::Failed(e),
@@ -327,8 +412,10 @@ impl App {
                 self.sync_exts();
             }
             ExtEv::Added(id, r) => {
-                let name = self.exts.iter().find(|e| e.id == id).map(|e| e.info.name.clone()).unwrap_or_default();
+                let (name, on) = self.exts.iter().find(|e| e.id == id).map(|e| (e.info.name.clone(), e.on)).unwrap_or_default();
                 match r {
+                    // Switched off while the web engine was still loading it.
+                    Ok(true) if !on => self.sync_exts(),
                     Ok(true) if self.needs_restart(&id) => self.modals.push(Modal::AskExtRestart(name)),
                     Ok(true) => self.modals.push(Modal::Msg(trf("{} sudah terpasang. Muat ulang halaman yang sudah terbuka supaya ikut berjalan di sana.", &[&name]))),
                     Ok(false) => {}
@@ -438,7 +525,7 @@ impl App {
         self.ext_busy = Some(id.clone());
         let dir = self.dir.clone();
         self.ext_job(move || {
-            Some(match crx::fetch(&dir, &id, true) {
+            Some(match banned(&dir, &id).map_or_else(|| crx::fetch(&dir, &id), Err) {
                 Ok(i) => crx::Msg::Ready(id, i),
                 Err(e) => crx::Msg::Failed(e),
             })
@@ -453,10 +540,8 @@ impl App {
         self.ext_busy = Some(String::new()); // its id is only known after the file has been read
         let dir = self.dir.clone();
         self.ext_job(move || {
-            Some(match crx::open_file(&dir, &path) {
-                Ok((id, info)) => crx::Msg::Ready(id, info),
-                Err(e) => crx::Msg::Failed(e),
-            })
+            let got = crx::open_file(&dir, &path);
+            Some(vetted(&dir, got))
         });
     }
 
@@ -468,10 +553,8 @@ impl App {
         self.ext_busy = Some(String::new());
         let (dir, have) = (self.dir.clone(), self.exts.iter().map(|e| e.id.clone()).collect::<Vec<_>>());
         self.ext_job(move || {
-            Some(match crx::open_folder(&dir, &path, &have) {
-                Ok((id, info)) => crx::Msg::Ready(id, info),
-                Err(e) => crx::Msg::Failed(e),
-            })
+            let got = crx::open_folder(&dir, &path, &have);
+            Some(vetted(&dir, got))
         });
     }
 
@@ -499,7 +582,8 @@ impl App {
                 let e = &mut self.exts[i];
                 e.icon = info.icon.as_deref().and_then(Image::from_file);
                 e.info = info;
-                e.held = None;
+                (e.held, e.wait) = (None, None);
+                self.save_exts();
             }
             Err(e) => return self.modals.push(Modal::Msg(format!("{}\n\n{e}", tr("Ekstensi tidak bisa dimuat ulang.")))),
         }
@@ -518,6 +602,9 @@ impl App {
     }
 
     fn switch_ext(&mut self, i: usize) {
+        if self.exts[i].bad.is_some() {
+            return self.review_ext(i);
+        }
         self.exts[i].on ^= true;
         let (id, on, name) = (self.exts[i].id.clone(), self.exts[i].on, self.exts[i].info.name.clone());
         self.save_exts();
@@ -747,12 +834,17 @@ impl App {
                 self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E72C}", Hit::Ext(i, RELOAD), true, Some(k.dim));
                 end -= s(34);
             }
-            let held = self.exts[i].held.as_ref().map(|h| match h {
+            let bad = self.exts[i].bad.as_ref().map(|b| trf("Berbahaya: {}", &[&b.lines().next().unwrap_or("")]));
+            let held = bad.or(self.exts[i].held.as_ref().map(|h| match h {
+                Held::New(w) => trf("Versi {} menunggu sampai {}", &[&w.version(), &when(w.end())]),
                 Held::Bad(v) => trf("Versi {} ditolak: paketnya rusak atau bukan yang asli", &[v]),
                 Held::More(v, ..) => trf("Versi {} meminta izin tambahan", &[v]),
-            });
+            }));
             if held.is_some() {
-                self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E7BA}", Hit::Ext(i, REVIEW), true, Some(0xe0912f));
+                // A version that waits is no reason to worry.
+                let calm = self.exts[i].bad.is_none() && matches!(self.exts[i].held, Some(Held::New(_)));
+                let (glyph, ink) = if calm { ("\u{E896}", k.dim) } else { ("\u{E7BA}", 0xe0912f) };
+                self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), glyph, Hit::Ext(i, REVIEW), true, Some(ink));
                 end -= s(34);
             }
             let pinned = self.exts[i].pin;

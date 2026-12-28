@@ -27,18 +27,6 @@ impl App {
         self.shop.get_or_init(|| Rc::new(shop::open(&self.dir))).clone()
     }
 
-    /// Look for a newer catalog once a day, like for new versions of extensions.
-    pub(super) fn refresh_shop(&mut self) {
-        let due = self.shop_asked.is_none_or(|t| t.elapsed() > Duration::from_secs(24 * 3600));
-        // Where the web engine cannot run extensions, there is no store.
-        if cfg!(target_os = "linux") || self.private || !self.set.updates || !due {
-            return;
-        }
-        self.shop_asked = Some(Instant::now());
-        let dir = self.dir.clone();
-        self.ext_job(move || shop::refresh(&dir).then_some(crx::Msg::Shop));
-    }
-
     /// Forget the catalog when nothing shows it.
     pub(super) fn close_shop(&mut self) {
         if self.intro.is_none() && self.tabs.iter().all(|t| !t.shown || t.page != Page::Store) && self.cur().page != Page::Store {
