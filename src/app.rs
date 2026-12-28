@@ -1427,8 +1427,8 @@ impl App {
     /// Ask for a new version shortly after opening, then every six hours.
     fn ask_update(&mut self) {
         let due = self.asked.is_none_or(|t| t.elapsed() > Duration::from_secs(6 * 3600));
-        // The Store version is updated by the Microsoft Store, and the releases only hold installers for Windows.
-        if self.private || !self.set.updates || !due || self.fetching || crate::store::package().is_some() || cfg!(target_os = "macos") {
+        // The Store version is updated by the Microsoft Store.
+        if self.private || !self.set.updates || !due || self.fetching || crate::store::package().is_some() {
             return;
         }
         self.asked = Some(Instant::now());
@@ -1439,6 +1439,11 @@ impl App {
 
     fn upgrade(&mut self) {
         let (Some(n), false) = (self.news.clone(), self.fetching) else { return };
+        // Replacing the app is up to the user on macOS.
+        if let (true, Some(page)) = (cfg!(target_os = "macos"), update::page()) {
+            self.news = None;
+            return self.open_new(&page);
+        }
         if self.dl_running() {
             self.modals.push(Modal::Msg(tr("Tunggu unduhan selesai dulu, lalu coba lagi.").into()));
             return;
@@ -1476,7 +1481,10 @@ impl App {
         let fail = |e: String| Modal::Msg(format!("{}\n\n{e}", tr("Pembaruan gagal. Coba lagi nanti.")));
         match m {
             update::Msg::News(n) => {
-                self.tell(trf("Gennium {} sudah tersedia", &[&n.version]), tr("Klik untuk membuka Gennium dan memperbarui.").into(), None);
+                // The first notification makes macOS ask whether Gennium may send any, so there the window says it alone.
+                if cfg!(windows) {
+                    self.tell(trf("Gennium {} sudah tersedia", &[&n.version]), tr("Klik untuk membuka Gennium dan memperbarui.").into(), None);
+                }
                 self.news = Some(n);
             }
             update::Msg::Ready(setup) => {

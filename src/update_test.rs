@@ -12,6 +12,7 @@ fn sumber_rilis() {
     let (api, trusted) = at("https://github.com/orang/proyek/").unwrap();
     assert_eq!(api, "https://api.github.com/repos/orang/proyek/releases/latest");
     assert_eq!(trusted, "https://github.com/orang/proyek/releases/download/");
+    assert!(source().is_some() && page().is_some_and(|p| p.ends_with("latest")));
     assert!(at("").is_none() && at("https://lain.test/orang/proyek").is_none());
 }
 
@@ -22,7 +23,7 @@ fn unduh_dan_cocokkan_sidik() {
     let base = format!("http://{}/", srv.local_addr().unwrap());
     let good: String = sha256(b"ISI INSTALLER").iter().map(|b| format!("{b:02X}")).collect();
     let json = |sha: &str, host: &str| {
-        format!(r#"{{"tag_name":"v9.1.0","assets":[{{"name":"Gennium-Setup.exe","browser_download_url":"{host}setup","digest":"sha256:{sha}"}}]}}"#)
+        format!(r#"{{"tag_name":"v9.1.0","assets":[{{"name":"{SETUP}","browser_download_url":"{host}setup","digest":"sha256:{sha}"}}]}}"#)
     };
     let pages = [json(&good, &base), json(&"0".repeat(64), &base), json(&good, "http://lain.test/")];
     std::thread::spawn(move || {

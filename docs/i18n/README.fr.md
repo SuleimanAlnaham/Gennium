@@ -180,7 +180,7 @@ Sur Windows, Gennium les enregistre et les importe depuis un fichier CSV. Sur Ma
 <details>
 <summary><b>Comment obtenir une nouvelle version ?</b></summary>
 
-Sur Windows, Gennium vous prévient et l’installe avec votre accord. Sur Mac, téléchargez la nouvelle image disque et remplacez l’application.
+Gennium vous prévient. Sur Windows, il installe la nouvelle version avec votre accord. Sur Mac, le bouton ouvre la page de téléchargement : prenez la nouvelle image disque et remplacez l’application.
 
 </details>
 
@@ -195,7 +195,7 @@ Sur Windows, dans Paramètres, Applications. Sur Mac, faites glisser Gennium dan
 
 ## Confidentialité
 
-Gennium n’envoie aucune donnée d’utilisation. L’historique, les favoris, les paramètres et les totaux de l’empreinte carbone restent sur votre ordinateur. Il ne contacte d’autres serveurs que pour ce que vous utilisez : les sites ouverts ou mis en favoris, le moteur de recherche, le traducteur, la boutique d’extensions, le DNS choisi et GitHub pour les nouvelles versions sur Windows.
+Gennium n’envoie aucune donnée d’utilisation. L’historique, les favoris, les paramètres et les totaux de l’empreinte carbone restent sur votre ordinateur. Il ne contacte d’autres serveurs que pour ce que vous utilisez : les sites ouverts ou mis en favoris, le moteur de recherche, le traducteur, la boutique d’extensions, le DNS choisi et GitHub pour les nouvelles versions.
 
 <a id="license"></a>
 

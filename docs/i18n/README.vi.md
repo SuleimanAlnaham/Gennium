@@ -180,7 +180,7 @@ Trên Windows, Gennium lưu và nhập mật khẩu từ tệp CSV. Trên Mac, h
 <details>
 <summary><b>Làm sao để có phiên bản mới?</b></summary>
 
-Trên Windows, Gennium báo cho bạn và cài đặt khi bạn đồng ý. Trên Mac, hãy tải ảnh đĩa mới và thay ứng dụng.
+Gennium báo cho bạn. Trên Windows, phiên bản mới được cài đặt khi bạn đồng ý. Trên Mac, nút này mở trang tải xuống: hãy tải ảnh đĩa mới và thay ứng dụng.
 
 </details>
 
@@ -195,7 +195,7 @@ Trên Windows, vào Cài đặt, Ứng dụng. Trên Mac, kéo Gennium vào Thù
 
 ## Quyền riêng tư
 
-Gennium không gửi dữ liệu sử dụng. Lịch sử, dấu trang, cài đặt và tổng dấu chân carbon ở lại trên máy tính của bạn. Nó chỉ liên hệ máy chủ khác cho những gì bạn dùng: trang web bạn mở hoặc lưu, công cụ tìm kiếm, trình dịch, cửa hàng tiện ích, DNS bạn chọn, và GitHub cho phiên bản mới trên Windows.
+Gennium không gửi dữ liệu sử dụng. Lịch sử, dấu trang, cài đặt và tổng dấu chân carbon ở lại trên máy tính của bạn. Nó chỉ liên hệ máy chủ khác cho những gì bạn dùng: trang web bạn mở hoặc lưu, công cụ tìm kiếm, trình dịch, cửa hàng tiện ích, DNS bạn chọn, và GitHub cho phiên bản mới.
 
 <a id="license"></a>
 

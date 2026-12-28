@@ -180,7 +180,7 @@ W Windows Gennium je zapisuje i importuje z pliku CSV. Na Macu użyj menedżera 
 <details>
 <summary><b>Jak dostać nową wersję?</b></summary>
 
-W Windows Gennium o niej powiadomi i zainstaluje ją za twoją zgodą. Na Macu pobierz nowy obraz dysku i zastąp aplikację.
+Gennium o niej powiadomi. W Windows zainstaluje nową wersję za twoją zgodą. Na Macu przycisk otwiera stronę pobierania: pobierz nowy obraz dysku i zastąp aplikację.
 
 </details>
 
@@ -195,7 +195,7 @@ W Windows przez Ustawienia, Aplikacje. Na Macu przeciągnij Gennium do Kosza.
 
 ## Prywatność
 
-Gennium nie wysyła danych o użyciu. Historia, zakładki, ustawienia i sumy śladu węglowego pozostają na twoim komputerze. Z innymi serwerami łączy się tylko w sprawie tego, czego używasz: otwieranych i zapisanych witryn, wyszukiwarki, tłumacza, sklepu z rozszerzeniami, wybranego DNS oraz GitHub w sprawie nowych wersji w Windows.
+Gennium nie wysyła danych o użyciu. Historia, zakładki, ustawienia i sumy śladu węglowego pozostają na twoim komputerze. Z innymi serwerami łączy się tylko w sprawie tego, czego używasz: otwieranych i zapisanych witryn, wyszukiwarki, tłumacza, sklepu z rozszerzeniami, wybranego DNS oraz GitHub w sprawie nowych wersji.
 
 <a id="license"></a>
 

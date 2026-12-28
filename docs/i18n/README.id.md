@@ -180,7 +180,7 @@ Di Windows, Gennium menyimpannya dan mengimpornya dari berkas CSV. Di Mac, gunak
 <details>
 <summary><b>Bagaimana mendapatkan versi baru?</b></summary>
 
-Di Windows, Gennium memberi tahu dan memasangnya setelah Anda setuju. Di Mac, unduh image disk yang baru lalu ganti aplikasinya.
+Gennium memberi tahu Anda. Di Windows, versi baru dipasang setelah Anda setuju. Di Mac, tombolnya membuka halaman unduhan: unduh image disk yang baru lalu ganti aplikasinya.
 
 </details>
 
@@ -195,7 +195,7 @@ Di Windows melalui Setelan, lalu Aplikasi. Di Mac, seret Gennium ke Tong Sampah.
 
 ## Privasi
 
-Gennium tidak mengirim data pemakaian. Riwayat, bookmark, pengaturan, dan jumlah jejak karbon tetap di komputer Anda. Server lain dihubungi hanya untuk yang Anda pakai: situs yang dibuka atau ditandai, mesin pencari, penerjemah, toko ekstensi, DNS pilihan Anda, dan GitHub untuk versi baru di Windows.
+Gennium tidak mengirim data pemakaian. Riwayat, bookmark, pengaturan, dan jumlah jejak karbon tetap di komputer Anda. Server lain dihubungi hanya untuk yang Anda pakai: situs yang dibuka atau ditandai, mesin pencari, penerjemah, toko ekstensi, DNS pilihan Anda, dan GitHub untuk versi baru.
 
 <a id="license"></a>
 

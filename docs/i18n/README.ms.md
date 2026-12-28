@@ -180,7 +180,7 @@ Pada Windows, Gennium menyimpannya dan mengimportnya daripada fail CSV. Pada Mac
 <details>
 <summary><b>Bagaimana mendapatkan versi baharu?</b></summary>
 
-Pada Windows, Gennium memberitahu anda dan memasangnya apabila anda bersetuju. Pada Mac, muat turun imej cakera baharu dan gantikan aplikasinya.
+Gennium memberitahu anda. Pada Windows, versi baharu dipasang apabila anda bersetuju. Pada Mac, butangnya membuka halaman muat turun: muat turun imej cakera baharu dan gantikan aplikasinya.
 
 </details>
 
@@ -195,7 +195,7 @@ Pada Windows melalui Tetapan, kemudian Aplikasi. Pada Mac, seret Gennium ke Tong
 
 ## Privasi
 
-Gennium tidak menghantar data penggunaan. Sejarah, penanda buku, tetapan dan jumlah jejak karbon kekal pada komputer anda. Pelayan lain dihubungi hanya untuk perkara yang anda gunakan: laman web yang dibuka atau ditanda, enjin carian, penterjemah, kedai sambungan, DNS pilihan anda, dan GitHub untuk versi baharu pada Windows.
+Gennium tidak menghantar data penggunaan. Sejarah, penanda buku, tetapan dan jumlah jejak karbon kekal pada komputer anda. Pelayan lain dihubungi hanya untuk perkara yang anda gunakan: laman web yang dibuka atau ditanda, enjin carian, penterjemah, kedai sambungan, DNS pilihan anda, dan GitHub untuk versi baharu.
 
 <a id="license"></a>
 

@@ -180,7 +180,7 @@ Op Windows bewaart Gennium ze en importeert ze uit een CSV-bestand. Op een Mac g
 <details>
 <summary><b>Hoe krijg ik een nieuwe versie?</b></summary>
 
-Op Windows meldt Gennium het en installeert die als je akkoord gaat. Op een Mac download je de nieuwe schijfkopie en vervang je de app.
+Gennium meldt het je. Op Windows installeert het de nieuwe versie als je akkoord gaat. Op een Mac opent de knop de downloadpagina: download de nieuwe schijfkopie en vervang de app.
 
 </details>
 
@@ -195,7 +195,7 @@ Op Windows via Instellingen, Apps. Op een Mac sleep je Gennium naar de Prullenma
 
 ## Privacy
 
-Gennium verstuurt geen gebruiksgegevens. Geschiedenis, bladwijzers, instellingen en de totalen van de CO₂-voetafdruk blijven op je computer. Andere servers worden alleen benaderd voor wat je gebruikt: de websites die je opent of bewaart, de zoekmachine, de vertaler, de extensiewinkel, de gekozen DNS en GitHub voor nieuwe versies op Windows.
+Gennium verstuurt geen gebruiksgegevens. Geschiedenis, bladwijzers, instellingen en de totalen van de CO₂-voetafdruk blijven op je computer. Andere servers worden alleen benaderd voor wat je gebruikt: de websites die je opent of bewaart, de zoekmachine, de vertaler, de extensiewinkel, de gekozen DNS en GitHub voor nieuwe versies.
 
 <a id="license"></a>
 

@@ -180,7 +180,7 @@ Windowson a Gennium menti őket, és CSV-fájlból importálja. Macen használj 
 <details>
 <summary><b>Hogyan kapok új verziót?</b></summary>
 
-Windowson a Gennium szól, és a hozzájárulásoddal telepíti. Macen töltsd le az új lemezképet, és cseréld le az alkalmazást.
+A Gennium szól. Windowson a hozzájárulásoddal telepíti az új verziót. Macen a gomb a letöltési oldalt nyitja meg: töltsd le az új lemezképet, és cseréld le az alkalmazást.
 
 </details>
 
@@ -195,7 +195,7 @@ Windowson a Gépház, Alkalmazások részben. Macen húzd a Genniumot a Kukába.
 
 ## Adatvédelem
 
-A Gennium nem küld használati adatokat. Az előzmények, a könyvjelzők, a beállítások és a szénlábnyom összegei a számítógépeden maradnak. Más kiszolgálókhoz csak azért fordul, amit használsz: a megnyitott vagy elmentett webhelyekért, a keresőért, a fordítóért, a bővítmények áruházáért, a választott DNS-ért és a GitHubért az új verziók miatt Windowson.
+A Gennium nem küld használati adatokat. Az előzmények, a könyvjelzők, a beállítások és a szénlábnyom összegei a számítógépeden maradnak. Más kiszolgálókhoz csak azért fordul, amit használsz: a megnyitott vagy elmentett webhelyekért, a keresőért, a fordítóért, a bővítmények áruházáért, a választott DNS-ért és a GitHubért az új verziók miatt.
 
 <a id="license"></a>
 

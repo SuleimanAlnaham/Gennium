@@ -1,5 +1,5 @@
 //! Updates: read the latest release on GitHub, download its installer, and match the SHA-256 digest. The repository
-//! address comes from `repository` in Cargo.toml.
+//! address comes from `repository` in Cargo.toml. On macOS the user downloads the disk image from the page of the release.
 use crate::google::{http, sha256};
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ pub enum Msg {
     Failed(String),
 }
 
-const SETUP: &str = "Gennium-Setup.exe";
+const SETUP: &str = if cfg!(target_os = "macos") { "Gennium.dmg" } else { "Gennium-Setup.exe" };
 
 /// (release API address, trusted prefix of download addresses)
 pub fn source() -> Option<(String, String)> {
@@ -31,6 +31,11 @@ fn at(repo: &str) -> Option<(String, String)> {
     let repo = repo.trim_end_matches('/');
     let path = repo.strip_prefix("https://github.com/")?;
     Some((format!("https://api.github.com/repos/{path}/releases/latest"), format!("{repo}/releases/download/")))
+}
+
+/// The page of the latest release.
+pub fn page() -> Option<String> {
+    source().map(|(_, files)| format!("{}latest", files.trim_end_matches("download/")))
 }
 
 fn numbers(v: &str) -> Option<[u32; 3]> {

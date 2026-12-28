@@ -180,7 +180,7 @@ mac/build.sh --test --dmg    # macOS
 <details>
 <summary><b>如何获取新版本？</b></summary>
 
-在 Windows 上，Gennium 会通知您，经您同意后安装。在 Mac 上，请下载新的磁盘映像并替换应用。
+Gennium 会通知您。在 Windows 上，经您同意后安装新版本。在 Mac 上，按钮会打开下载页面：请下载新的磁盘映像并替换应用。
 
 </details>
 
@@ -195,7 +195,7 @@ mac/build.sh --test --dmg    # macOS
 
 ## 隐私
 
-Gennium 不发送使用数据。历史记录、书签、设置和碳足迹总计都留在您的电脑上。只有在您使用相应功能时，它才会联系其他服务器：您打开或收藏的网站、搜索引擎、翻译、扩展商店、您选择的 DNS，以及在 Windows 上查询新版本的 GitHub。
+Gennium 不发送使用数据。历史记录、书签、设置和碳足迹总计都留在您的电脑上。只有在您使用相应功能时，它才会联系其他服务器：您打开或收藏的网站、搜索引擎、翻译、扩展商店、您选择的 DNS，以及查询新版本的 GitHub。
 
 <a id="license"></a>
 

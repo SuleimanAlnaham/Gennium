@@ -180,7 +180,7 @@ Windows’ta Gennium onları saklar ve CSV dosyasından içe aktarır. Mac’te 
 <details>
 <summary><b>Yeni sürümü nasıl alırım?</b></summary>
 
-Windows’ta Gennium haber verir ve onayınızla kurar. Mac’te yeni disk görüntüsünü indirip uygulamayı değiştirin.
+Gennium size haber verir. Windows’ta yeni sürümü onayınızla kurar. Mac’te düğme indirme sayfasını açar: yeni disk görüntüsünü indirip uygulamayı değiştirin.
 
 </details>
 
@@ -195,7 +195,7 @@ Windows’ta Ayarlar, Uygulamalar bölümünden. Mac’te Gennium’u Çöp Sepe
 
 ## Gizlilik
 
-Gennium kullanım verisi göndermez. Geçmiş, yer imleri, ayarlar ve karbon ayak izi toplamları bilgisayarınızda kalır. Diğer sunuculara yalnızca kullandıklarınız için bağlanır: açtığınız veya kaydettiğiniz siteler, arama motoru, çevirmen, uzantı mağazası, seçtiğiniz DNS ve Windows’ta yeni sürümler için GitHub.
+Gennium kullanım verisi göndermez. Geçmiş, yer imleri, ayarlar ve karbon ayak izi toplamları bilgisayarınızda kalır. Diğer sunuculara yalnızca kullandıklarınız için bağlanır: açtığınız veya kaydettiğiniz siteler, arama motoru, çevirmen, uzantı mağazası, seçtiğiniz DNS ve yeni sürümler için GitHub.
 
 <a id="license"></a>
 

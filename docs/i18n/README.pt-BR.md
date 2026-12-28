@@ -180,7 +180,7 @@ No Windows, o Gennium as salva e as importa de um arquivo CSV. No Mac, use um ge
 <details>
 <summary><b>Como recebo uma nova versão?</b></summary>
 
-No Windows, o Gennium avisa e a instala quando você concorda. No Mac, baixe a nova imagem de disco e substitua o aplicativo.
+O Gennium avisa você. No Windows, ele instala a nova versão quando você concorda. No Mac, o botão abre a página de download: baixe a nova imagem de disco e substitua o aplicativo.
 
 </details>
 
@@ -195,7 +195,7 @@ No Windows, em Configurações, Aplicativos. No Mac, arraste o Gennium para o Li
 
 ## Privacidade
 
-O Gennium não envia dados de uso. Histórico, favoritos, configurações e os totais da pegada de carbono ficam no seu computador. Ele só contata outros servidores para o que você usa: os sites que você abre ou salva, o buscador, o tradutor, a loja de extensões, o DNS escolhido e o GitHub para novas versões no Windows.
+O Gennium não envia dados de uso. Histórico, favoritos, configurações e os totais da pegada de carbono ficam no seu computador. Ele só contata outros servidores para o que você usa: os sites que você abre ou salva, o buscador, o tradutor, a loja de extensões, o DNS escolhido e o GitHub para novas versões.
 
 <a id="license"></a>
 

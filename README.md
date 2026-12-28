@@ -168,7 +168,7 @@ On Windows, Gennium saves them and imports them from a CSV file. On a Mac, use a
 <details>
 <summary><b>How do I get a new version?</b></summary>
 
-On Windows, Gennium tells you and installs it when you agree. On a Mac, download the new disk image and replace the app.
+Gennium tells you. On Windows it installs the new version when you agree. On a Mac, the button opens the download page: get the new disk image and replace the app.
 
 </details>
 
@@ -181,7 +181,7 @@ On Windows through Settings, then Apps. On a Mac, drag Gennium to the Trash.
 
 ## Privacy
 
-Gennium sends no usage data. History, bookmarks, settings, and the totals of the carbon footprint stay on your computer. It contacts other servers only for what you use: the websites you open or bookmark, the search engine, the translator, the extension store, the DNS you choose, and GitHub for new versions on Windows.
+Gennium sends no usage data. History, bookmarks, settings, and the totals of the carbon footprint stay on your computer. It contacts other servers only for what you use: the websites you open or bookmark, the search engine, the translator, the extension store, the DNS you choose, and GitHub for new versions.
 
 ## License
 

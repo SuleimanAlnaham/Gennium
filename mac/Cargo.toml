@@ -4,6 +4,7 @@ version = "1.2.1"
 edition = "2021"
 description = "Gennium, a light web browser for macOS: the shared code on AppKit and WebKit"
 license = "Apache-2.0"
+repository = "https://github.com/mubaroqadb/Gennium"
 build = "build.rs"
 
 # A workspace of its own, so that the Windows build and its lock file stay as they are.

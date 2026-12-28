@@ -180,7 +180,7 @@ Ve Windows je Gennium ukládá a importuje ze souboru CSV. Na Macu použijte spr
 <details>
 <summary><b>Jak získám novou verzi?</b></summary>
 
-Ve Windows vás Gennium upozorní a po souhlasu ji nainstaluje. Na Macu stáhněte nový obraz disku a aplikaci nahraďte.
+Gennium vás upozorní. Ve Windows novou verzi po souhlasu nainstaluje. Na Macu tlačítko otevře stránku ke stažení: stáhněte nový obraz disku a aplikaci nahraďte.
 
 </details>
 
@@ -195,7 +195,7 @@ Ve Windows v Nastavení, Aplikace. Na Macu přetáhněte Gennium do Koše.
 
 ## Soukromí
 
-Gennium neposílá žádné údaje o používání. Historie, záložky, nastavení i součty uhlíkové stopy zůstávají ve vašem počítači. Jiné servery kontaktuje jen kvůli tomu, co používáte: weby, které otevřete nebo uložíte, vyhledávač, překladač, obchod s rozšířeními, zvolené DNS a GitHub kvůli novým verzím ve Windows.
+Gennium neposílá žádné údaje o používání. Historie, záložky, nastavení i součty uhlíkové stopy zůstávají ve vašem počítači. Jiné servery kontaktuje jen kvůli tomu, co používáte: weby, které otevřete nebo uložíte, vyhledávač, překladač, obchod s rozšířeními, zvolené DNS a GitHub kvůli novým verzím.
 
 <a id="license"></a>
 

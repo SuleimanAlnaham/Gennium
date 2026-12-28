@@ -180,7 +180,7 @@ Unter Windows speichert Gennium sie und importiert sie aus einer CSV-Datei. Auf 
 <details>
 <summary><b>Wie bekomme ich eine neue Version?</b></summary>
 
-Unter Windows meldet sich Gennium und installiert sie, wenn du zustimmst. Auf dem Mac lädst du das neue Image und ersetzt die App.
+Gennium meldet sich. Unter Windows installiert es die neue Version, wenn du zustimmst. Auf dem Mac öffnet die Taste die Download-Seite: Lade das neue Image und ersetze die App.
 
 </details>
 
@@ -195,7 +195,7 @@ Unter Windows über Einstellungen, Apps. Auf dem Mac ziehst du Gennium in den Pa
 
 ## Datenschutz
 
-Gennium sendet keine Nutzungsdaten. Verlauf, Lesezeichen, Einstellungen und die Summen des CO₂-Fußabdrucks bleiben auf deinem Computer. Andere Server werden nur für das kontaktiert, was du nutzt: geöffnete oder gemerkte Websites, die Suchmaschine, den Übersetzer, den Erweiterungsladen, das gewählte DNS und GitHub für neue Versionen unter Windows.
+Gennium sendet keine Nutzungsdaten. Verlauf, Lesezeichen, Einstellungen und die Summen des CO₂-Fußabdrucks bleiben auf deinem Computer. Andere Server werden nur für das kontaktiert, was du nutzt: geöffnete oder gemerkte Websites, die Suchmaschine, den Übersetzer, den Erweiterungsladen, das gewählte DNS und GitHub für neue Versionen.
 
 <a id="license"></a>
 
