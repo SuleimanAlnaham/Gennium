@@ -124,7 +124,9 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
         | COREWEBVIEW2_WEB_ERROR_STATUS_CLIENT_CERTIFICATE_CONTAINS_ERRORS
         | COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_REVOKED
         | COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_IS_INVALID => Some(("Koneksi ke situs ini tidak aman", "Sertifikatnya bermasalah, jadi Gennium tidak membukanya")),
-        COREWEBVIEW2_WEB_ERROR_STATUS_SERVER_UNREACHABLE
+        // The server hung up without a word, or said something that is no answer. An error page of the site comes as "unknown".
+        COREWEBVIEW2_WEB_ERROR_STATUS_ERROR_HTTP_INVALID_SERVER_RESPONSE
+        | COREWEBVIEW2_WEB_ERROR_STATUS_SERVER_UNREACHABLE
         | COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_RESET
         | COREWEBVIEW2_WEB_ERROR_STATUS_DISCONNECTED
         | COREWEBVIEW2_WEB_ERROR_STATUS_CANNOT_CONNECT
