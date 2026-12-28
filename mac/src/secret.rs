@@ -1,6 +1,7 @@
 //! Encryption for the Google refresh token, and the signatures of extension packages.
 //! The key is random and lives in the Keychain of the user, so a copy of the
 //! data folder alone does not open it. DPAPI does the same on Windows.
+use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2_core_foundation::{CFDictionary, CFRetained, CFString, CFType};
 use objc2_foundation::*;
@@ -42,7 +43,7 @@ fn random<const N: usize>() -> [u8; N] {
     b
 }
 
-fn ask(extra: &[(&CFString, &AnyObject)]) -> objc2::rc::Retained<NSDictionary<NSString, AnyObject>> {
+fn ask(extra: &[(&CFString, &AnyObject)]) -> Retained<NSDictionary<NSString, AnyObject>> {
     let ns = |s: &'static CFString| -> &'static NSString { unsafe { &*(s as *const CFString as *const NSString) } };
     // SAFETY: constants of the framework.
     unsafe {
@@ -137,6 +138,11 @@ fn bare(key: &[u8]) -> Option<&[u8]> {
     item(bits, 3)?.0.strip_prefix(&[0])
 }
 
+/// The text that was signed, in the form `signed` takes it.
+pub fn whole(data: Vec<u8>) -> Retained<NSData> {
+    NSData::from_vec(data)
+}
+
 /// `signature` over `data` was made with the private half of `key`. `curve`: an elliptic curve instead of RSA; both with
 /// SHA-256.
 pub fn signed(key: &[u8], signature: &[u8], data: &NSData, curve: bool) -> bool {
@@ -148,7 +154,7 @@ pub fn signed(key: &[u8], signature: &[u8], data: &NSData, curve: bool) -> bool 
             true => (kSecAttrKeyTypeECSECPrimeRandom, kSecKeyAlgorithmECDSASignatureMessageX962SHA256),
             false => (kSecAttrKeyTypeRSA, kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256),
         };
-        let about: objc2::rc::Retained<NSDictionary<NSString, NSString>> = NSDictionary::from_slices(&[ns(kSecAttrKeyType), ns(kSecAttrKeyClass)], &[ns(kind), ns(kSecAttrKeyClassPublic)]);
+        let about: Retained<NSDictionary<NSString, NSString>> = NSDictionary::from_slices(&[ns(kSecAttrKeyType), ns(kSecAttrKeyClass)], &[ns(kind), ns(kSecAttrKeyClassPublic)]);
         let key = SecKeyCreateWithData(&NSData::with_bytes(key), &*(&*about as *const _ as *const CFDictionary), std::ptr::null_mut());
         let Some(key) = std::ptr::NonNull::new(key) else { return false };
         let key = CFRetained::from_raw(key);

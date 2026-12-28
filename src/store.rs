@@ -496,6 +496,17 @@ pub fn host_of(url: &str) -> &str {
     host.split(':').next().unwrap_or("")
 }
 
+/// Whether the page at `from` may open `to` in another tab. Files of this computer are only for pages that are files
+/// themselves, and an address that carries its own content could pass for a site, so neither opens from a website.
+pub fn may_open(from: &str, to: &str) -> bool {
+    let kind = |u: &str| u.split_once(':').map_or("", |x| x.0).trim().to_ascii_lowercase();
+    match kind(to).as_str() {
+        "http" | "https" | "blob" | "about" | "chrome-extension" => true,
+        "file" => kind(from) == "file",
+        _ => false,
+    }
+}
+
 /// Site name from user input or a page address, without `www.`. None when it is not a site name.
 pub fn site_of(text: &str) -> Option<String> {
     let t = text.trim().to_lowercase();
@@ -695,6 +706,18 @@ pub fn doh_url(t: &str) -> Option<String> {
 mod tests {
     use super::*;
     const G: &str = ENGINES[0].1;
+
+    #[test]
+    fn local_files_stay_closed() {
+        let web = "https://a.test/";
+        for to in ["https://b.test/", "http://192.0.2.1/", "blob:https://a.test/1", "about:blank", "chrome-extension://abc/p.html"] {
+            assert!(may_open(web, to), "{to}");
+        }
+        for to in ["file:///etc/hosts", "FILE:///C:/", " file:///etc/hosts", "data:text/html,x", "javascript:alert(1)", "view-source:file:///", "gennium://settings", ""] {
+            assert!(!may_open(web, to), "{to}");
+        }
+        assert!(may_open("file:///a/index.html", "file:///a/b.html") && !may_open("", "file:///a") && !may_open("data:text/html,x", "file:///a"));
+    }
 
     #[test]
     fn ad_scripts_by_shape() {

@@ -53,24 +53,6 @@ fn offered(dir: &Path) -> Vec<Offer> {
     all.map(|e| (list(&e["resources"]), list(&e["matches"]).into_iter().filter_map(site).collect())).collect()
 }
 
-/// `path` fits a pattern in which `*` stands for anything.
-fn fits(pattern: &str, path: &str) -> bool {
-    let mut parts = pattern.trim_start_matches('/').split('*');
-    let Some(mut rest) = path.trim_start_matches('/').strip_prefix(parts.next().unwrap_or("")) else { return false };
-    let mut parts = parts.peekable();
-    if parts.peek().is_none() {
-        return rest.is_empty();
-    }
-    while let Some(p) = parts.next() {
-        if parts.peek().is_none() {
-            return rest.ends_with(p);
-        }
-        let Some(at) = rest.find(p) else { return false };
-        rest = &rest[at + p.len()..];
-    }
-    true
-}
-
 pub struct Exts(Rc<State>);
 
 impl Exts {
@@ -125,7 +107,7 @@ impl Exts {
         let Some(from) = NSURL::URLWithString(&NSString::from_str(from)) else { return false };
         let all = self.0.offers.borrow();
         // SAFETY: on the main thread with live objects.
-        all.get(id).into_iter().flatten().any(|(files, sites)| files.iter().any(|f| fits(f, path)) && sites.iter().any(|s| unsafe { s.matchesURL(Some(&from)) }))
+        all.get(id).into_iter().flatten().any(|(files, sites)| files.iter().any(|f| crate::crx::fits(f, path)) && sites.iter().any(|s| unsafe { s.matchesURL(Some(&from)) }))
     }
 
     pub fn load(&self, id: &str, dir: &Path, then: impl FnOnce(String, windows::core::Result<()>) + 'static) {
@@ -437,6 +419,11 @@ define_class!(
             let (url, front) = unsafe { (how.url(), how.shouldBeActive()) };
             let from = self.ivars().upgrade().map_or(0, |s| s.active.get());
             match url.and_then(|u| u.absoluteString()).map(|u| u.to_string()) {
+                // The tab in front is not the one that asks, so what it may open does not count.
+                Some(u) if !crate::store::may_open("", &u) => {
+                    let e = unsafe { NSError::errorWithDomain_code_userInfo(ns_string!("Gennium"), 1, None) };
+                    done.call((std::ptr::null_mut(), Retained::as_ptr(&e) as *mut _));
+                }
                 Some(u) => {
                     if let Some(s) = self.ivars().upgrade() {
                         s.asked.borrow_mut().push(done.copy());
@@ -535,19 +522,4 @@ fn ask(c: &WKWebExtensionContext, what: &str, then: impl FnOnce(bool) + 'static)
     let text = crate::lang::trf("{} meminta izin tambahan: {}", &[&name, &what]);
     let window = host::place(host::hwnd(host::MAIN)).map(|p| p.1);
     crate::dialogs::question(window.as_deref(), &text, "Izinkan", then);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pola_berkas() {
-        for (p, f) in [("/a.html", "a.html"), ("*", "x/y.js"), ("img/*", "img/a.png"), ("*.js", "x/y.js"), ("a*b*c", "a1b2c"), ("/web/*.html", "web/x.html")] {
-            assert!(fits(p, f), "{p} {f}");
-        }
-        for (p, f) in [("/a.html", "dashboard.html"), ("a.html", "a.html2"), ("img/*", "js/a.png"), ("*.js", "x.json"), ("a*b*c", "a1c2b"), ("", "a.html")] {
-            assert!(!fits(p, f), "{p} {f}");
-        }
-    }
 }

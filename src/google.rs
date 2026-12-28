@@ -81,7 +81,7 @@ fn b64url(b: &[u8]) -> String {
     out
 }
 
-fn random() -> Result<String, String> {
+pub fn random() -> Result<String, String> {
     let mut b = [0u8; 32];
     match unsafe { BCryptGenRandom(None, &mut b, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_ok() {
         true => Ok(b64url(&b)),

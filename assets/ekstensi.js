@@ -195,7 +195,16 @@
     }
     return {};
   };
-  put(T, 'create', async (o = {}) => { const { r, t } = await born(() => raw.create(o)); return r || norm(t, t); });
+  // Situs dan ekstensi tampak sama saat membuka tab. Tanda ini hanya diketahui ekstensi, dan dibuang oleh Gennium.
+  const sign = o => {
+    try {
+      const u = new URL(o.url, c.runtime.getURL('/'));
+      if (u.protocol !== 'chrome-extension:' || u.host !== c.runtime.id) return o;
+      u.hash = (u.hash || '#') + '__TANDA__';
+      return { ...o, url: u.href };
+    } catch { return o; }
+  };
+  put(T, 'create', async (o = {}) => { const { r, t } = await born(() => raw.create(sign(o))); return r || norm(t, t); });
   if (!W) return;
   const win = async (o, a) => {
     a = a || await active();
@@ -206,7 +215,7 @@
   put(W, 'getLastFocused', o => win(o));
   put(W, 'getAll', async o => [await win(o)]);
   put(W, 'get', async (id, o) => { await raw.wget(id); return win(o); });
-  put(W, 'create', async (o = {}) => { const { r, t } = await born(() => raw.wcreate(o)); return r || (t && { ...(await win(null, t)), tabs: [norm(t, t)] }); });
+  put(W, 'create', async (o = {}) => { const { r, t } = await born(() => raw.wcreate(o.width || o.height ? o : sign(o))); return r || (t && { ...(await win(null, t)), tabs: [norm(t, t)] }); });
 
   if (!self.document) {
     c.runtime.onMessage.addListener((x, from) => {

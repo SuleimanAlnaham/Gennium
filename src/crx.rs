@@ -136,7 +136,6 @@ fn split<'a>(raw: &'a [u8], id: &str) -> Option<(&'a [u8], &'a [u8])> {
 
 /// Every signature in the package is good, as Chrome demands. The key alone proves nothing: it is public, so anybody could
 /// put other files into a package under the name of a known extension.
-#[cfg(target_os = "macos")]
 fn genuine(raw: &[u8]) -> Option<()> {
     let size = u32::from_le_bytes(raw.get(8..12)?.try_into().ok()?) as usize;
     let end = size.checked_add(12)?;
@@ -147,13 +146,12 @@ fn genuine(raw: &[u8]) -> Option<()> {
     }
     let all = fields(head)?;
     let about = all.iter().find(|f| f.0 == 10000)?.1;
-    let data = [&b"CRX3 SignedData\0"[..], &(about.len() as u32).to_le_bytes(), about, zip].concat();
-    let data = objc2_foundation::NSData::from_vec(data);
+    let data = whole([&b"CRX3 SignedData\0"[..], &(about.len() as u32).to_le_bytes(), about, zip].concat());
     let mut any = false;
     for (kind, proof) in all.into_iter().filter(|f| f.0 == 2 || f.0 == 3) {
         let part = fields(proof)?;
         let get = |n: u64| part.iter().find(|f| f.0 == n).map(|f| f.1);
-        if !crate::secret::signed(get(1)?, get(2)?, &data, kind == 3) {
+        if !signed(get(1)?, get(2)?, &data, kind == 3) {
             return None;
         }
         any = true;
@@ -161,10 +159,61 @@ fn genuine(raw: &[u8]) -> Option<()> {
     any.then_some(())
 }
 
-/// Not yet on Windows: there the key is matched, but the signature is not checked.
+#[cfg(target_os = "macos")]
+use crate::secret::{signed, whole};
+
+/// What `signed` needs of the text that was signed: its digest.
 #[cfg(windows)]
-fn genuine(_raw: &[u8]) -> Option<()> {
-    Some(())
+fn whole(data: Vec<u8>) -> [u8; 32] {
+    sha256(&data)
+}
+
+/// `signature` belongs to the text with this digest and was made with the private half of `key`. `curve`: an elliptic
+/// curve instead of RSA; both with SHA-256.
+#[cfg(windows)]
+fn signed(key: &[u8], signature: &[u8], digest: &[u8; 32], curve: bool) -> bool {
+    use windows::Win32::Foundation::{LocalFree, HLOCAL};
+    use windows::Win32::Security::Cryptography::*;
+    // SAFETY: the decoder allocates `info`, which is freed once the key is made; the key is destroyed after its use.
+    unsafe {
+        let (mut info, mut n, mut k) = (std::ptr::null_mut::<CERT_PUBLIC_KEY_INFO>(), 0, BCRYPT_KEY_HANDLE::default());
+        let read = CryptDecodeObjectEx(X509_ASN_ENCODING, X509_PUBLIC_KEY_INFO, key, CRYPT_DECODE_ALLOC_FLAG, None, Some(&mut info as *mut _ as *mut _), &mut n);
+        if read.is_err() || info.is_null() {
+            return false;
+        }
+        let made = CryptImportPublicKeyInfoEx2(X509_ASN_ENCODING, info, CRYPT_IMPORT_PUBLIC_KEY_FLAGS(0), None, &mut k);
+        let _ = LocalFree(Some(HLOCAL(info as _)));
+        if made.is_err() {
+            return false;
+        }
+        let good = if curve {
+            two_numbers(signature).is_some_and(|s| BCryptVerifySignature(k, None, digest, &s, BCRYPT_FLAGS(0)).is_ok())
+        } else {
+            let how = BCRYPT_PKCS1_PADDING_INFO { pszAlgId: BCRYPT_SHA256_ALGORITHM };
+            BCryptVerifySignature(k, Some(&how as *const _ as *const _), digest, signature, BCRYPT_PAD_PKCS1).is_ok()
+        };
+        let _ = BCryptDestroyKey(k);
+        good
+    }
+}
+
+/// The two numbers of a signature on the curve P-256, 32 bytes each. In the package they are a sequence in DER.
+#[cfg(any(windows, test))]
+fn two_numbers(der: &[u8]) -> Option<[u8; 64]> {
+    fn item(b: &[u8], tag: u8) -> Option<(&[u8], &[u8])> {
+        let (n, rest) = (*b.get(1)? as usize, b.get(2..)?);
+        (b[0] == tag && n < 0x80).then(|| rest.split_at_checked(n)).flatten()
+    }
+    let (inside, after) = item(der, 0x30)?;
+    let (r, rest) = item(inside, 2)?;
+    let (s, end) = item(rest, 2)?;
+    let mut out = [0; 64];
+    for (n, to) in [r, s].into_iter().zip(out.chunks_mut(32)) {
+        let n = &n[n.iter().take_while(|b| **b == 0).count()..];
+        let at = 32usize.checked_sub(n.len())?;
+        to[at..].copy_from_slice(n);
+    }
+    (after.is_empty() && end.is_empty()).then_some(out)
 }
 
 /// `split`, for packages that are what they claim to be.
@@ -296,6 +345,51 @@ fn access(wants: &[String]) -> Vec<String> {
         }
     }
     out
+}
+
+/// `path` fits a pattern in which `*` stands for anything.
+pub fn fits(pattern: &str, path: &str) -> bool {
+    let mut parts = pattern.trim_start_matches('/').split('*');
+    let Some(mut rest) = path.trim_start_matches('/').strip_prefix(parts.next().unwrap_or("")) else { return false };
+    let mut parts = parts.peekable();
+    if parts.peek().is_none() {
+        return rest.is_empty();
+    }
+    while let Some(p) = parts.next() {
+        if parts.peek().is_none() {
+            return rest.ends_with(p);
+        }
+        let Some(at) = rest.find(p) else { return false };
+        rest = &rest[at + p.len()..];
+    }
+    true
+}
+
+/// A site matches a pattern of a manifest, such as `https://*.example.com/*`. The path is not looked at, as in Chrome.
+#[cfg(any(windows, test))]
+fn matches(pattern: &str, from: &str) -> bool {
+    let Some((kind, _)) = from.split_once("://").filter(|f| matches!(f.0, "http" | "https")) else { return false };
+    if pattern == "<all_urls>" {
+        return true;
+    }
+    let Some((want, rest)) = pattern.split_once("://") else { return false };
+    let (host, at) = (rest.split('/').next().unwrap_or("").split(':').next().unwrap_or(""), crate::store::host_of(from));
+    let same = match host.strip_prefix("*.") {
+        Some(d) => at == d || at.strip_suffix(d).is_some_and(|r| r.ends_with('.')),
+        None => host == "*" || at == host,
+    };
+    (want == "*" || want == kind) && same
+}
+
+/// The page `url` of an extension may be opened by the website at `from`: the extension offers it in
+/// `web_accessible_resources`. The web engine sees to that itself, except when Gennium opens the address in a new tab.
+#[cfg(any(windows, test))]
+pub fn offers(dir: &Path, url: &str, from: &str) -> bool {
+    let Some((id, path)) = url.strip_prefix("chrome-extension://").and_then(|r| r.split_once('/')).filter(|r| valid(r.0)) else { return false };
+    let path = path.split(['?', '#']).next().unwrap_or("");
+    let m = json(&folder(dir, id).join("manifest.json")).unwrap_or_default();
+    let any = |v: &Value, f: &dyn Fn(&str) -> bool| v.as_array().into_iter().flatten().filter_map(|x| x.as_str()).any(f);
+    m["web_accessible_resources"].as_array().into_iter().flatten().any(|o| any(&o["resources"], &|p| fits(p, path)) && any(&o["matches"], &|p| matches(p, from)))
 }
 
 /// Read the manifest of an unpacked extension.
@@ -458,12 +552,35 @@ fn take(dir: &Path, id: &str, from: &Path, key: &[u8]) -> Result<Info, String> {
 /// Tab API adapter for extensions. WebView2 does not inject scripts into extension pages, so `adapt` puts it into
 /// the extension's own files.
 #[cfg(windows)]
-fn shim() -> String {
-    include_str!("../assets/ekstensi.js").into()
+fn shim(dir: &Path) -> String {
+    include_str!("../assets/ekstensi.js").replace("__TANDA__", &mark(dir))
+}
+
+/// The secret with which the extension in the folder `dir` marks the tabs it opens; see `sign` in `assets/ekstensi.js`.
+/// The same for the installed folder and the one prepared next to it.
+#[cfg(any(windows, test))]
+fn mark(dir: &Path) -> String {
+    let file = dir.with_extension("tanda");
+    let old = std::fs::read_to_string(&file).unwrap_or_default();
+    if old.len() > 40 {
+        return old;
+    }
+    // Without a secret nothing is marked, and the tab only opens when the extension offers its page to everyone.
+    let new = crate::google::random().map(|r| format!("gennium-{r}")).unwrap_or_default();
+    if std::fs::write(&file, &new).is_ok() { new } else { String::new() }
+}
+
+/// The address without the mark, when the extension itself opened it.
+#[cfg(any(windows, test))]
+pub fn unmarked<'a>(dir: &Path, url: &'a str) -> Option<&'a str> {
+    let id = url.strip_prefix("chrome-extension://")?.split('/').next().filter(|i| valid(i))?;
+    let mark = std::fs::read_to_string(folder(dir, id).with_extension("tanda")).ok().filter(|m| m.len() > 40)?;
+    let u = url.strip_suffix(&mark)?;
+    Some(u.strip_suffix('#').unwrap_or(u))
 }
 /// WebKit has real tabs, popups, and clicks for extensions, but not every function of Chrome.
 #[cfg(target_os = "macos")]
-fn shim() -> String {
+fn shim(_dir: &Path) -> String {
     include_str!("../mac/ekstensi.js").replace("__CHROME__", crate::engine::CHROME)
 }
 const WORKER: &str = "gennium-latar.js";
@@ -537,7 +654,7 @@ pub fn nudge(dir: &Path) {
 pub fn adapt(dir: &Path, known: bool) -> std::io::Result<()> {
     let file = dir.join("manifest.json");
     let Some(mut m) = json(&file) else { return Ok(()) };
-    let mut changed = put(&dir.join("gennium-ekstensi.js"), shim().as_bytes())?;
+    let mut changed = put(&dir.join("gennium-ekstensi.js"), shim(dir).as_bytes())?;
     // The rest stands in for things WebView2 lacks and WebKit has.
     let windows = cfg!(windows) || cfg!(test);
     if windows {
@@ -772,6 +889,56 @@ mod tests {
         assert_eq!((b64(b"abcd"), b64(b"abc")), ("YWJjZA==".into(), "YWJj".into()));
     }
 
+    /// A real package passes, and no longer does once anything in it is changed.
+    #[test]
+    fn tanda_tangan() {
+        const ID: &str = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+        let raw = include_bytes!("../mac/ekstensi/ublock-origin-lite.crx");
+        assert!(checked(raw, ID).is_some());
+        assert!(checked(raw, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").is_none());
+        let head = 12 + u32::from_le_bytes(raw[8..12].try_into().unwrap()) as usize;
+        // In the signatures with RSA and on the curve, in the middle of the archive, and in its last byte.
+        for at in [400, 1000, head - 30, head + (raw.len() - head) / 2, raw.len() - 1] {
+            let mut b = raw.to_vec();
+            b[at] ^= 1;
+            assert!(checked(&b, ID).is_none(), "{at}");
+        }
+        assert!(checked(&[&raw[..], b"x"].concat(), ID).is_none());
+        // The known key without any signature.
+        let about = fields(&raw[12..head]).unwrap();
+        let field = |n: u64, b: &[u8]| {
+            let num = |mut v: u64| {
+                let mut o = vec![];
+                while v > 127 {
+                    o.push(v as u8 | 128);
+                    v >>= 7;
+                }
+                o.push(v as u8);
+                o
+            };
+            [num(n << 3 | 2), num(b.len() as u64), b.to_vec()].concat()
+        };
+        let key = about.iter().find_map(|(n, p)| Some(fields(p)?.into_iter().find(|f| *n < 4 && f.0 == 1 && id_of(f.1) == ID)?.1)).unwrap();
+        let own = about.iter().find(|f| f.0 == 10000).unwrap().1;
+        for proof in [field(1, key), [field(1, key), field(2, b"")].concat(), [field(1, key), field(2, &[0; 256])].concat()] {
+            let h = [field(2, &proof), field(10000, own)].concat();
+            let b = [&raw[..8], &(h.len() as u32).to_le_bytes(), &h, &raw[head..]].concat();
+            assert!(split(&b, ID).is_some() && checked(&b, ID).is_none());
+        }
+    }
+
+    #[test]
+    fn tanda_tangan_kurva() {
+        let mut want = [0; 64];
+        (want[31], want[32], want[63]) = (7, 0x80, 9);
+        let s = [&[0x30, 38, 2, 1, 7, 2, 33, 0, 0x80][..], &[0; 30], &[9]].concat();
+        assert_eq!(two_numbers(&s), Some(want));
+        for bad in [&[][..], &[0x30], &[0x30, 0x80], &[0x30, 3, 2, 1, 7], &[0x31, 6, 2, 1, 7, 2, 1, 7], &[0x30, 6, 2, 1, 7, 2, 1, 7, 0], &[0x30, 7, 2, 1, 7, 2, 1, 7, 0], &[0x30, 6, 2, 9, 7, 2, 1, 7]] {
+            assert_eq!(two_numbers(bad), None, "{bad:?}");
+        }
+        assert_eq!(two_numbers(&[&[0x30, 38, 2, 33][..], &[1; 33], &[2, 1, 1]].concat()), None);
+    }
+
     #[cfg(target_os = "macos")]
     #[test]
     fn isi_folder() {
@@ -811,6 +978,48 @@ mod tests {
         assert_eq!(read(&folder(&dir, &id)).unwrap().name, "Baru");
         assert!(open_folder(&dir, &base, &[]).is_err() && reload(&dir, "tidakada").is_err());
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn pola_berkas() {
+        for (p, f) in [("/a.html", "a.html"), ("*", "x/y.js"), ("img/*", "img/a.png"), ("*.js", "x/y.js"), ("a*b*c", "a1b2c"), ("/web/*.html", "web/x.html")] {
+            assert!(fits(p, f), "{p} {f}");
+        }
+        for (p, f) in [("/a.html", "dashboard.html"), ("a.html", "a.html2"), ("img/*", "js/a.png"), ("*.js", "x.json"), ("a*b*c", "a1c2b"), ("", "a.html")] {
+            assert!(!fits(p, f), "{p} {f}");
+        }
+    }
+
+    #[test]
+    fn tab_ekstensi_sendiri() {
+        let (dir, id) = (std::env::temp_dir().join(format!("gennium-tanda-{}", std::process::id())), "ddkjiahejlhfcafbddmgiahcphecmpfh");
+        let own = folder(&dir, id);
+        std::fs::create_dir_all(&own).unwrap();
+        let u = format!("chrome-extension://{id}/a.html");
+        assert!(unmarked(&dir, &u).is_none());
+        let m = mark(&own);
+        assert!(m.len() > 40 && m == mark(&own) && m == mark(&dir.join("ekstensi").join(format!("{id}.baru"))));
+        assert_eq!(unmarked(&dir, &format!("{u}#{m}")), Some(&u[..]));
+        assert_eq!(unmarked(&dir, &format!("{u}?q#b{m}")).map(String::from), Some(format!("{u}?q#b")));
+        assert!(unmarked(&dir, &u).is_none() && unmarked(&dir, &format!("{u}#gennium-")).is_none() && unmarked(&dir, &format!("https://a.test/#{m}")).is_none());
+        std::fs::write(own.with_extension("tanda"), "").unwrap();
+        assert!(unmarked(&dir, &u).is_none());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn halaman_yang_ditawarkan() {
+        let (dir, id) = (std::env::temp_dir().join(format!("gennium-tawar-{}", std::process::id())), "ddkjiahejlhfcafbddmgiahcphecmpfh");
+        std::fs::create_dir_all(folder(&dir, id)).unwrap();
+        let m = r#"{"web_accessible_resources":[{"resources":["/strict.html","img/*"],"matches":["https://*.a.test/*"]},{"resources":["umum.html"],"matches":["<all_urls>"]},{"resources":["lain.html"],"extension_ids":["*"]}]}"#;
+        std::fs::write(folder(&dir, id).join("manifest.json"), m).unwrap();
+        let may = |page: &str, from: &str| offers(&dir, &format!("chrome-extension://{id}/{page}"), from);
+        assert!(may("strict.html?u=1", "https://a.test/x") && may("img/a.png", "https://b.a.test/") && may("umum.html#x", "http://c.test/"));
+        assert!(!may("strict.html", "http://a.test/") && !may("strict.html", "https://xa.test/") && !may("strict.html", "https://a.test.evil/"));
+        assert!(!may("dashboard.html", "https://a.test/") && !may("lain.html", "https://a.test/") && !may("umum.html", "file:///a") && !may("", "https://a.test/"));
+        assert!(!offers(&dir, "chrome-extension://../umum.html", "https://a.test/") && !offers(&dir, "https://a.test/umum.html", "https://a.test/"));
+        assert!(matches("*://b.test:8080/x", "http://b.test:8080/") && !matches("ftp://*/*", "https://a.test/") && !matches("", "https://a.test/"));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

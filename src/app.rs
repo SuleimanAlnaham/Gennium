@@ -488,6 +488,8 @@ struct Tab {
     /// The page is showing a translation, or is still being translated.
     translated: bool,
     translating: bool,
+    /// The user asked for a translation on this page. On Windows any page can send what the translator sends.
+    tr_asked: bool,
     /// Ticks left until the memory left over from loading the page is cleaned up; 0 = none.
     tidy: u8,
     /// A new page has just appeared, so a zoom change comes from the engine and not from the user.
@@ -1260,7 +1262,7 @@ impl App {
             icon: self.logo(host_of(url)),
             view: None, creating: false, shown: false, err: None, loading: false, back: false, fwd: false,
             audio: false, muted: false, downloads: 0, seen: Instant::now(), pip: false, burn: None, pinned: false, group: 0,
-            translated: false, translating: false, tidy: 0, zoom_due: false, tidied: None,
+            translated: false, translating: false, tr_asked: false, tidy: 0, zoom_due: false, tidied: None,
             #[cfg(target_os = "macos")]
             kept: None,
             #[cfg(target_os = "macos")]
@@ -1523,6 +1525,13 @@ impl App {
         let at = if self.tabs.is_empty() { 0 } else { self.active + 1 };
         self.tabs.insert(at, t);
         self.activate(at);
+    }
+
+    /// Whether the page in this tab may open `to` in another one.
+    fn may_open(&self, id: u64, to: &str) -> bool {
+        // What really is in the tab: `Tab::url` runs ahead of that.
+        let from = self.index(id).and_then(|i| self.tabs[i].view.as_ref()).map_or(String::new(), |v| v.source());
+        store::may_open(&from, to)
     }
 
     /// Links from the same tab line up in the order they were opened.
@@ -1909,6 +1918,7 @@ impl App {
                         t.tidy = 3;
                     }
                     self.tabs[i].url = url;
+                    self.tabs[i].tr_asked &= !new_doc;
                     if moved || new_doc {
                         self.hear_notes(i);
                     }
@@ -2006,6 +2016,7 @@ impl App {
                     self.page_full = on;
                 }
             }
+            Ev::OpenTab(id, u) | Ev::OpenBack(id, u) if !self.may_open(id, &u) => {}
             Ev::OpenTab(id, u) => {
                 // Links from a Meteor tab stay in one, with the same time left.
                 let burn = self.index(id).and_then(|i| self.tabs[i].burn);
@@ -2017,9 +2028,11 @@ impl App {
                 self.handle(Ev::OpenTab(id, u));
             }
             Ev::TrText(id, t, at) => {
-                if let Some(v) = self.index(id).and_then(|i| self.tabs[i].view.as_ref()) {
+                let Some(i) = self.index(id) else { return };
+                if let Some(v) = &self.tabs[i].view {
                     v.focus();
                     v.translate_text(&t, at);
+                    self.tabs[i].tr_asked = true;
                 }
             }
             Ev::SearchEdit(i) => {
@@ -2429,6 +2442,7 @@ impl App {
             Ev::Ext(e) => self.ext_event(e),
             Ev::ExtMsg => self.ext_msg(),
             Ev::InstallCrx(id) => self.fetch_ext(id),
+            Ev::TrReq(id, _) if !self.set.tr_quick && !self.index(id).is_some_and(|i| self.tabs[i].tr_asked) => paint = false,
             Ev::TrReq(id, raw) => {
                 let v = serde_json::from_str::<serde_json::Value>(&raw).unwrap_or_default();
                 if v["kind"] == "state" {
@@ -2456,9 +2470,12 @@ impl App {
                 paint = false;
             }
             Ev::TrPage => {
-                let t = &self.tabs[self.active];
+                let t = &mut self.tabs[self.active];
                 match &t.view {
-                    Some(v) if t.page == Page::Web && t.url.starts_with("http") => v.translate_page(&self.set.tr_lang),
+                    Some(v) if t.page == Page::Web && t.url.starts_with("http") => {
+                        t.tr_asked = true;
+                        v.translate_page(&self.set.tr_lang)
+                    }
                     _ => self.modals.push(Modal::Msg(tr("Buka halaman web dulu untuk memakai fitur ini.").into())),
                 }
             }

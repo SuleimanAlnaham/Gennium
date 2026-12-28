@@ -277,6 +277,7 @@ impl App {
                 let _ = std::fs::remove_dir_all(crx::folder(&self.dir, &id));
                 crx::discard(&self.dir, &id);
                 crx::forget(&self.dir, &id);
+                let _ = std::fs::remove_file(crx::folder(&self.dir, &id).with_extension("tanda"));
             }
             ExtEv::Remove(id) => {
                 if let Some(e) = self.exts.iter_mut().find(|e| e.id == id) {

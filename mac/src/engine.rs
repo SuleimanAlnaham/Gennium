@@ -480,6 +480,8 @@ pub struct Inner {
     /// A script could not run because of that, and the process behind the page is gone: made up for on waking.
     missed: Cell<bool>,
     lost: Cell<bool>,
+    /// When the user last clicked or pressed a key on the page, until that has been the reason for a question.
+    touched: Cell<Option<Instant>>,
     /// Something was typed into the page, or nobody knows yet. Asked when the page falls asleep.
     typed: Cell<bool>,
     /// The user typed in a frame of the page, where nobody looks afterwards.
@@ -561,12 +563,14 @@ fn world() -> Retained<WKContentWorld> {
 }
 
 /// Gives the shared scripts the message channel they know from WebView2, and reports what only the page can tell:
-/// what is under a right click, links opened with the middle button, media being loaded, and whether the user typed.
+/// what is under a right click, links opened with the middle button, media being loaded, and whether the user touched the
+/// page or typed.
 const BRIDGE_JS: &str = r#"(()=>{if(window.__genniumHear)return;const ears=[],send=m=>webkit.messageHandlers.gennium.postMessage(JSON.stringify(m));
 Object.defineProperty(window,'chrome',{value:{webview:{postMessage:send,addEventListener:(t,f)=>{if(t==='message')ears.push(f)}}}});
 window.__genniumHear=d=>{for(const f of ears)try{f({data:d})}catch(e){console.error('Gennium:',e)}};
 const link=e=>{for(const n of e.composedPath())if(n.tagName==='A'&&n.href)return n.href;return''};
 addEventListener('contextmenu',e=>send({__gennium_under:1,link:link(e),text:String(getSelection()).trim().slice(0,2000),x:e.clientX,y:e.clientY}),true);
+let felt=0;if(top===self)for(const t of ['pointerdown','keydown'])addEventListener(t,e=>{if(e.isTrusted&&e.key!=='Escape'&&Date.now()-felt>400){felt=Date.now();send({__gennium_touch:1})}},true);
 addEventListener('auxclick',e=>{const l=e.isTrusted&&e.button===1?link(e):'';if(/^https?:/.test(l)){e.preventDefault();send({__gennium_open:l,front:e.shiftKey})}},true);
 addEventListener('input',e=>{if(e.isTrusted&&!window.__genniumTyped){window.__genniumTyped=1;if(top!==self)send({__gennium_typed:1})}},true);
 const seen=new Set,media=u=>{if(/^https?:/.test(u)&&!seen.has(u)&&seen.size<200){seen.add(u);send({__gennium_media:u,ua:navigator.userAgent})}};
@@ -586,7 +590,7 @@ get title(){return this.#d.title}get body(){return this.#d.body}get tag(){return
 close(){if(live.has(this.#d.k))say({shut:this.#d.k})}
 __tell(t){const e=new Event(t);this.dispatchEvent(e);const f=this['on'+t];if(typeof f==='function')f.call(this,e)}
 static get permission(){return perm}static get maxActions(){return 0}
-static requestPermission(cb){const p=perm!=='default'?Promise.resolve(perm):new Promise(r=>{waits.push(r);if(waits.length===1)say({ask:1,clicked:!!(navigator.userActivation&&navigator.userActivation.isActive)})});if(cb)p.then(cb);return p}}
+static requestPermission(cb){const p=perm!=='default'?Promise.resolve(perm):new Promise(r=>{waits.push(r);if(waits.length===1)say({ask:1})});if(cb)p.then(cb);return p}}
 Object.defineProperty(window,'Notification',{value:Notification,configurable:true,writable:true});
 Object.defineProperty(window,'__genniumNote',{value:(k,what)=>{if(!k){perm=what;waits.splice(0).forEach(r=>r(perm));if(what==='denied')perm='default';return}
 const o=live.get(k);if(!o)return;if(what!=='show')live.delete(k);o.__tell(what);if(what==='click')o.__tell('close')}});
@@ -810,7 +814,7 @@ impl Inner {
             Inner {
                 id, me: me.clone(), host, private, env: env.clone(), web: RefCell::new(web), hand: RefCell::new(hand), kind: Default::default(), frame: Cell::new(NSRect::ZERO),
                 shown: Cell::new(false), ours: Cell::new(false), stopped: Cell::new(0), missing: Default::default(), met: Cell::new(false), muted: Cell::new(false), zoom: Cell::new(1.0), unlit: Default::default(), under: Default::default(),
-                died: Cell::new(None), logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), typed: Cell::new(true), typed_below: Cell::new(false), frozen: Cell::new(false), missed: Cell::new(false), lost: Cell::new(false),
+                died: Cell::new(None), logo: Default::default(), rules_on: Cell::new(0), talk: Default::default(), held: Default::default(), touched: Cell::new(None), typed: Cell::new(true), typed_below: Cell::new(false), frozen: Cell::new(false), missed: Cell::new(false), lost: Cell::new(false),
             }
         });
         ALL.with_borrow_mut(|a| {
@@ -1056,6 +1060,7 @@ impl Inner {
         }
         self.logo.take();
         self.typed_below.set(false);
+        self.touched.set(None);
         self.held.take(); // of the page before this one
         if ADBLOCK.get() && self.kind.borrow().is_empty() {
             if let Some(js) = crate::blocker::hide_script(&url) {
@@ -1129,6 +1134,8 @@ impl Inner {
         } else if !v["__gennium_open"].is_null() {
             let u = text("__gennium_open");
             post(if v["front"] == true || id == OWN_ID { Ev::OpenTab(id, u) } else { Ev::OpenBack(id, u) });
+        } else if !v["__gennium_touch"].is_null() {
+            self.touched.set(Some(Instant::now()));
         } else if !v["__gennium_typed"].is_null() {
             self.typed_below.set(true);
         } else if !v["__gennium_media"].is_null() {
@@ -1151,7 +1158,9 @@ impl Inner {
         let text = |k: &str| v[k].as_str().unwrap_or("").to_string();
         if v["ask"] == 1 {
             let ask = NoteAsk { page: Rc::downgrade(self), origin: origin.clone(), yes: Cell::new(false) };
-            post(Ev::NoteAsk(self.id, ask, origin, v["clicked"] == true));
+            // Not what the page says about a click, and one click is good for one question.
+            let clicked = self.touched.take().is_some_and(|t| t.elapsed().as_secs() < 5);
+            post(Ev::NoteAsk(self.id, ask, origin, clicked));
         } else if let Some(k) = v["shut"].as_str() {
             crate::note::withdraw(self.id, k);
         } else if v["key"].is_string() {
@@ -1294,6 +1303,10 @@ define_class!(
             // Windows opened by a page share its channel, so the sender is looked up.
             let Some(p) = w.and_then(|w| inner_of(&w)) else { return };
             if name == "genniumNote" {
+                // `NOTE_JS` is only in the topmost frame, but the channel is in all of them.
+                if !unsafe { from.isMainFrame() } {
+                    return;
+                }
                 let o = unsafe { from.securityOrigin() };
                 let (scheme, host, port) = unsafe { (o.protocol().to_string(), o.host().to_string(), o.port()) };
                 let at = if port == 0 { String::new() } else { format!(":{port}") };
@@ -1645,7 +1658,7 @@ impl Hand {
             self.outside(w, &p, a, &url);
             return None;
         }
-        if !Self::may_enter(&p, a, &url) {
+        if !Self::may_enter(&p, a, &url) || !url.is_empty() && !crate::store::may_open(&p.url(), &url) {
             return None;
         }
         // Windows with a specific size (such as Google sign-in) need `window.opener`, so they are real windows.

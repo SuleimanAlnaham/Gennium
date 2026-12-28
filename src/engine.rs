@@ -27,6 +27,8 @@ thread_local! {
     pub static NIGHT: Cell<bool> = const { Cell::new(false) };
     /// Target language for translation, and whether quick translation of selected text is on.
     static TR_CFG: std::cell::RefCell<(String, bool)> = const { std::cell::RefCell::new((String::new(), false)) };
+    /// The data folder, where the extensions are.
+    static DATA: std::cell::RefCell<PathBuf> = const { std::cell::RefCell::new(PathBuf::new()) };
     static DNS_ON: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
     pub static BLOCK_COUNT: Cell<u64> = const { Cell::new(0) };
 }
@@ -134,6 +136,7 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
 /// `grab`: id of the extension allowed to capture tab audio, or empty. The engine accepts only one.
 /// `lean`: do not store the web cache on disk. `soft`: draw without the graphics card.
 pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool, soft: bool) -> Res<()> {
+    DATA.set(dir.into());
     if write_dns(&dir.join("mesin").join("EBWebView"), dns) {
         DNS_ON.with(|d| *d.borrow_mut() = dns.into());
     }
@@ -789,7 +792,7 @@ impl View {
                     if !flag(|p| a.IsUserInitiated(p)) {
                         return a.SetHandled(true); // pop-up without a click: block
                     }
-                    if let (Some(w), true) = (w, ADBLOCK.get()) {
+                    if let (Some(w), true) = (&w, ADBLOCK.get()) {
                         if crate::blocker::is_ad_page(&read(|p| a.Uri(p)), &read(|p| w.Source(p)), true) {
                             stop(&stopped, 1);
                             return a.SetHandled(true);
@@ -801,7 +804,17 @@ impl View {
                         return Ok(());
                     }
                     a.SetHandled(true)?;
-                    let u = read(|p| a.Uri(p));
+                    let mut u = read(|p| a.Uri(p));
+                    // A website only gets the pages an extension offers it. The engine names the site in front as the
+                    // one that asks, also when it is an extension, so extensions mark their own.
+                    if u.starts_with("chrome-extension:") {
+                        let asks = w.as_ref().map(|w| read(|p| w.Source(p))).unwrap_or_default();
+                        match DATA.with_borrow(|d| crate::crx::unmarked(d, &u).map(String::from).ok_or_else(|| crate::crx::offers(d, &u, &asks))) {
+                            Ok(own) => u = own,
+                            Err(offered) if asks.starts_with("http") && !offered => return Ok(()),
+                            Err(_) => {}
+                        }
+                    }
                     let back = id != POP_ID && behind.get().is_some_and(|t| t.elapsed().as_secs() < 5);
                     post(if back { Ev::OpenBack(id, u.into()) } else { Ev::OpenTab(id, u) });
                     Ok(())

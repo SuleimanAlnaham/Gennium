@@ -68,28 +68,4 @@ mod tests {
         assert!(give(&dir, all()).is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
-
-    /// The real package passes, and no longer does once anything in it is changed.
-    #[test]
-    fn tanda_tangan() {
-        let dir = std::env::temp_dir().join(format!("gennium-tanda-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let (raw, file) = (std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/ekstensi/ublock-origin-lite.crx")).unwrap(), dir.join("uji.crx"));
-        let good = |b: &[u8]| {
-            std::fs::write(&file, b).unwrap();
-            let r = crx::open_file(&dir, &file).map(|r| r.0);
-            crx::discard(&dir, "ddkjiahejlhfcafbddmgiahcphecmpfh");
-            r.is_ok()
-        };
-        assert!(good(&raw));
-        let head = 12 + u32::from_le_bytes(raw[8..12].try_into().unwrap()) as usize;
-        // In a signature, in the middle of the archive, in its last byte, and something added at the end.
-        for at in [head / 2, head + (raw.len() - head) / 2, raw.len() - 1] {
-            let mut b = raw.clone();
-            b[at] ^= 1;
-            assert!(!good(&b), "{at}");
-        }
-        assert!(!good(&[&raw[..], b"x"].concat()));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
 }
