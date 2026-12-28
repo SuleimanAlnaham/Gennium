@@ -1751,10 +1751,14 @@ impl View {
     pub fn paper(&self, rgb: u32) {
         let f = |s: u32| (rgb >> s & 255) as f64 / 255.0;
         let w = self.web();
-        // SAFETY: on the main thread. Until the first page, the web view is see-through.
+        // Until the first page, the web view is see-through. From then on the color around the page is that of the page itself:
+        // it shows when scrolling past its end, and behind the scroll bar.
+        let met = self.inner.met.get();
+        let color = (!met).then(|| NSColor::colorWithSRGBRed_green_blue_alpha(f(16), f(8), f(0), 1.0));
+        // SAFETY: on the main thread.
         unsafe {
-            w.setUnderPageBackgroundColor(Some(&NSColor::colorWithSRGBRed_green_blue_alpha(f(16), f(8), f(0), 1.0)));
-            let _: () = msg_send![&*w, setValue: &*NSNumber::new_bool(self.inner.met.get()), forKey: ns_string!("drawsBackground")];
+            w.setUnderPageBackgroundColor(color.as_deref());
+            let _: () = msg_send![&*w, setValue: &*NSNumber::new_bool(met), forKey: ns_string!("drawsBackground")];
         }
     }
     /// WebKit's processes come and go by themselves, so there is none to wait for.
