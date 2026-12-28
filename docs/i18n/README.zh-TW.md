@@ -36,8 +36,8 @@ Gennium 是供日常使用的免費開放原始碼瀏覽器。它開啟迅速，
 - **功能完整。** 閱讀模式、翻譯、小視窗影片、可暫停與繼續的下載、設定檔，以及來自 Chrome Web Store 的擴充功能。
 - **支援 23 種語言**，包括由右至左書寫的語言。
 
-**取得：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安裝版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS 與 Windows 現已可用，更多系統將陸續推出。
+**取得：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安裝版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS 與 Windows 現已可用，Linux 提供預覽版。
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Gennium 以系統語言啟動，您可以隨時變更。翻譯功能可將網頁
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 或以上版本，Apple silicon 或 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 位元 Windows 10 或 11 |
 | **Windows 免安裝版** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上；可從任何資料夾或 USB 隨身碟執行 |
+| **Linux** (預覽版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或以上版本: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>在 Mac 上首次開啟</b></summary>
@@ -134,7 +135,7 @@ Gennium 以系統語言啟動，您可以隨時變更。翻譯功能可將網頁
 
 ## 運作方式
 
-視窗、分頁、選單、設定與起始頁由 Gennium 自己的 Rust 程式碼繪製，兩個版本共用。網頁由系統的引擎呈現：macOS 上是 WebKit，Windows 上是 Microsoft WebView2（Chromium）。因此瀏覽器不需自帶引擎。
+視窗、分頁、選單、設定與起始頁由 Gennium 自己的 Rust 程式碼繪製，所有版本共用。網頁由系統的引擎呈現：macOS 上是 WebKit，Windows 上是 Microsoft WebView2（Chromium），Linux 上是 WebKitGTK。因此瀏覽器不需自帶引擎。
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>我的 Chrome 擴充功能能用嗎？</b></summary>
 
-在 Windows 上，它們在 Chromium 引擎中執行。在 Mac 上，它們在 WebKit 中執行，許多可用，有些不行。
+在 Windows 上，它們在 Chromium 引擎中執行。在 Mac 上，它們在 WebKit 中執行，許多可用，有些不行。在 Linux 上目前還不能執行。
 
 </details>
 
 <details>
 <summary><b>我的密碼怎麼辦？</b></summary>
 
-在 Windows 上，Gennium 會儲存密碼，並可從 CSV 檔案匯入。在 Mac 上，請使用擴充功能形式的密碼管理員；首次啟動時會提供 Bitwarden、1Password 與 Dashlane。
+在 Windows 上，Gennium 會儲存密碼，並可從 CSV 檔案匯入。在 Mac 上，請使用擴充功能形式的密碼管理員；首次啟動時會提供 Bitwarden、1Password 與 Dashlane。在 Linux 上，請暫時使用密碼管理器的應用程式。
 
 </details>
 

@@ -36,8 +36,8 @@ O Gennium é um navegador gratuito e de código aberto para o dia a dia. Ele abr
 - **Completo.** Modo de leitura, tradutor, vídeo em janela pequena, downloads que pausam e continuam, perfis e extensões da Chrome Web Store.
 - **Em 23 idiomas**, inclusive da direita para a esquerda.
 
-**Obtenha:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sem instalar](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS e Windows já estão disponíveis. Outros sistemas virão.
+**Obtenha:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sem instalar](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS e Windows já estão disponíveis. O Linux está disponível como prévia.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Medido uma vez, em 27 de dezembro de 2026, em um Mac com M5 Pro e 24 GB de memó
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ou posterior, Apple silicon ou Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 ou 11 de 64 bits |
 | **Windows, sem instalar** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Os mesmos; roda de qualquer pasta ou de um pendrive USB |
+| **Linux** (prévia) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ou posterior: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Primeira abertura no Mac</b></summary>
@@ -134,7 +135,7 @@ Abra o instalador e clique em Instalar agora. Se o Windows mostrar um aviso azul
 
 ## Como funciona
 
-A janela, as abas, os menus, as configurações e a tela inicial são desenhados pelo código Rust do próprio Gennium, comum às duas edições. As páginas são exibidas pelo mecanismo do sistema: WebKit no macOS e Microsoft WebView2 (Chromium) no Windows. Por isso o navegador não precisa trazer um mecanismo próprio.
+A janela, as abas, os menus, as configurações e a tela inicial são desenhados pelo código Rust do próprio Gennium, comum a todas as edições. As páginas são exibidas pelo mecanismo do sistema: WebKit no macOS, Microsoft WebView2 (Chromium) no Windows e WebKitGTK no Linux. Por isso o navegador não precisa trazer um mecanismo próprio.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ Sim, e o código-fonte é aberto sob a Apache License 2.0.
 <details>
 <summary><b>Minhas extensões do Chrome funcionam?</b></summary>
 
-No Windows elas rodam no mecanismo Chromium. No Mac elas rodam no WebKit, onde muitas funcionam e algumas não.
+No Windows elas rodam no mecanismo Chromium. No Mac elas rodam no WebKit, onde muitas funcionam e algumas não. No Linux elas ainda não rodam.
 
 </details>
 
 <details>
 <summary><b>E as minhas senhas?</b></summary>
 
-No Windows, o Gennium as salva e as importa de um arquivo CSV. No Mac, use um gerenciador de senhas como extensão; a primeira abertura oferece Bitwarden, 1Password e Dashlane.
+No Windows, o Gennium as salva e as importa de um arquivo CSV. No Mac, use um gerenciador de senhas como extensão; a primeira abertura oferece Bitwarden, 1Password e Dashlane. No Linux, use por enquanto o aplicativo de um gerenciador de senhas.
 
 </details>
 

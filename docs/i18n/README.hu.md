@@ -36,8 +36,8 @@ A Gennium ingyenes, nyílt forráskódú böngésző a mindennapokra. Gyorsan me
 - **Teljes.** Olvasó mód, fordító, videó kis ablakban, szüneteltethető és folytatható letöltések, profilok, valamint bővítmények a Chrome Web Store-ból.
 - **23 nyelven**, jobbról balra írva is.
 
-**Szerezd be:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-A macOS és a Windows már elérhető. További rendszerek következnek.
+**Szerezd be:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+A macOS és a Windows már elérhető. A Linux előzetes változatként érhető el.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Egyszer mérve, 2026. december 27-én, M5 Pro processzoros, 24 GB memóriás Mac
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 vagy újabb, Apple silicon vagy Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bites Windows 10 vagy 11 |
 | **Windows, telepítés nélkül** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Ugyanaz; bármely mappából vagy USB-meghajtóról fut |
+| **Linux** (előzetes) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 vagy újabb: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Első indítás Macen</b></summary>
@@ -134,7 +135,7 @@ Nyisd meg a telepítőt, és kattints a Telepítés gombra. Ha a Windows kék fi
 
 ## Hogyan működik
 
-Az ablakot, a lapokat, a menüket, a beállításokat és a kezdőlapot a Gennium saját Rust-kódja rajzolja, amelyen a két kiadás osztozik. A weboldalakat a rendszer motorja jeleníti meg: macOS alatt a WebKit, Windows alatt a Microsoft WebView2 (Chromium). Így a böngészőnek nem kell motort magával hoznia.
+Az ablakot, a lapokat, a menüket, a beállításokat és a kezdőlapot a Gennium saját Rust-kódja rajzolja, amelyen minden kiadás osztozik. A weboldalakat a rendszer motorja jeleníti meg: macOS alatt a WebKit, Windows alatt a Microsoft WebView2 (Chromium), Linux alatt a WebKitGTK. Így a böngészőnek nem kell motort magával hoznia.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ Igen, és a forráskód az Apache License 2.0 alatt nyílt.
 <details>
 <summary><b>Működnek a Chrome-bővítményeim?</b></summary>
 
-Windowson a Chromium motorjában futnak. Macen a WebKit futtatja őket, ahol sok működik, néhány nem.
+Windowson a Chromium motorjában futnak. Macen a WebKit futtatja őket, ahol sok működik, néhány nem. Linuxon még nem futnak.
 
 </details>
 
 <details>
 <summary><b>Mi lesz a jelszavaimmal?</b></summary>
 
-Windowson a Gennium menti őket, és CSV-fájlból importálja. Macen használj jelszókezelőt bővítményként; az első indítás a Bitwarden, az 1Password és a Dashlane közül kínál.
+Windowson a Gennium menti őket, és CSV-fájlból importálja. Macen használj jelszókezelőt bővítményként; az első indítás a Bitwarden, az 1Password és a Dashlane közül kínál. Linuxon egyelőre használd egy jelszókezelő alkalmazását.
 
 </details>
 

@@ -38,8 +38,8 @@ Gennium הוא דפדפן חינמי בקוד פתוח לשימוש יומיומ
 - **שלם.** מצב קריאה, מתרגם, וידאו בחלון קטן, הורדות עם השהיה והמשך, פרופילים והרחבות מ-Chrome Web Store.
 - **ב-23 שפות**, גם מימין לשמאל.
 
-**להורדה:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS ו-Windows זמינים כבר עכשיו. מערכות נוספות יבואו בהמשך.
+**להורדה:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS ו-Windows זמינים כבר עכשיו. Linux זמין כגרסת תצוגה מקדימה.
 
 <a id="demo"></a>
 
@@ -115,6 +115,7 @@ Gennium נפתח בשפת המערכת, ואפשר לשנות אותה בכל ע
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ומעלה, Apple silicon או Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 או 11 בגרסת 64 סיביות |
 | **Windows, ללא התקנה** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | אותן דרישות; פועל מכל תיקייה או מכונן USB |
+| **Linux** (תצוגה מקדימה) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ומעלה: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>הפעלה ראשונה ב-Mac</b></summary>
@@ -136,7 +137,7 @@ Gennium נפתח בשפת המערכת, ואפשר לשנות אותה בכל ע
 
 ## איך זה עובד
 
-החלון, הכרטיסיות, התפריטים, ההגדרות ודף הפתיחה מצוירים בקוד Rust של Gennium עצמו, המשותף לשתי המהדורות. דפי אינטרנט מוצגים במנוע של המערכת: WebKit ב-macOS ו-Microsoft WebView2 (Chromium) ב-Windows. לכן הדפדפן לא צריך להביא איתו מנוע.
+החלון, הכרטיסיות, התפריטים, ההגדרות ודף הפתיחה מצוירים בקוד Rust של Gennium עצמו, המשותף לכל המהדורות. דפי אינטרנט מוצגים במנוע של המערכת: WebKit ב-macOS, Microsoft WebView2 (Chromium) ב-Windows ו-WebKitGTK ב-Linux. לכן הדפדפן לא צריך להביא איתו מנוע.
 
 <a id="development"></a>
 
@@ -169,14 +170,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>האם ההרחבות שלי מ-Chrome יעבדו?</b></summary>
 
-ב-Windows הן פועלות במנוע Chromium. ב-Mac הן פועלות ב-WebKit, שבו רבות עובדות וחלקן לא.
+ב-Windows הן פועלות במנוע Chromium. ב-Mac הן פועלות ב-WebKit, שבו רבות עובדות וחלקן לא. ב-Linux הן עדיין לא פועלות.
 
 </details>
 
 <details>
 <summary><b>ומה עם הסיסמאות שלי?</b></summary>
 
-ב-Windows, ‏Gennium שומר אותן ומייבא אותן מקובץ CSV. ב-Mac יש להשתמש במנהל סיסמאות כהרחבה; ההפעלה הראשונה מציעה את Bitwarden,‏ 1Password ו-Dashlane.
+ב-Windows, ‏Gennium שומר אותן ומייבא אותן מקובץ CSV. ב-Mac יש להשתמש במנהל סיסמאות כהרחבה; ההפעלה הראשונה מציעה את Bitwarden,‏ 1Password ו-Dashlane. ב-Linux השתמשו בינתיים ביישום של מנהל סיסמאות.
 
 </details>
 

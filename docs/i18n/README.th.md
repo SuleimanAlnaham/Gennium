@@ -36,8 +36,8 @@ Gennium เป็นเบราว์เซอร์โอเพนซอร์
 - **ครบถ้วน** โหมดผู้อ่าน ตัวแปลภาษา วิดีโอในหน้าต่างเล็ก ดาวน์โหลดที่หยุดชั่วคราวและทำต่อได้ โปรไฟล์ และส่วนขยายจาก Chrome Web Store
 - **รองรับ 23 ภาษา** รวมถึงภาษาที่เขียนจากขวาไปซ้าย
 
-**รับได้ที่:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS และ Windows พร้อมใช้แล้ว ระบบอื่นจะตามมา
+**รับได้ที่:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS และ Windows พร้อมใช้แล้ว ส่วน Linux มีเป็นรุ่นทดลอง
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Gennium เริ่มด้วยภาษาของระบบ และ�
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ขึ้นไป, Apple silicon หรือ Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 หรือ 11 แบบ 64 บิต |
 | **Windows แบบไม่ต้องติดตั้ง** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | เหมือนกัน เรียกใช้จากโฟลเดอร์ใดก็ได้หรือจากไดรฟ์ USB |
+| **Linux** (รุ่นทดลอง) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ขึ้นไป: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>เปิดครั้งแรกบน Mac</b></summary>
@@ -134,7 +135,7 @@ Gennium เริ่มด้วยภาษาของระบบ และ�
 
 ## วิธีทำงาน
 
-หน้าต่าง แท็บ เมนู การตั้งค่า และหน้าเริ่มต้นวาดด้วยโค้ด Rust ของ Gennium เอง ซึ่งทั้งสองรุ่นใช้ร่วมกัน ส่วนหน้าเว็บแสดงด้วยเอนจินของระบบ คือ WebKit บน macOS และ Microsoft WebView2 (Chromium) บน Windows เบราว์เซอร์จึงไม่ต้องมีเอนจินติดมาด้วย
+หน้าต่าง แท็บ เมนู การตั้งค่า และหน้าเริ่มต้นวาดด้วยโค้ด Rust ของ Gennium เอง ซึ่งทุกรุ่นใช้ร่วมกัน ส่วนหน้าเว็บแสดงด้วยเอนจินของระบบ คือ WebKit บน macOS, Microsoft WebView2 (Chromium) บน Windows และ WebKitGTK บน Linux เบราว์เซอร์จึงไม่ต้องมีเอนจินติดมาด้วย
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>ส่วนขยาย Chrome ของฉันใช้ได้ไหม</b></summary>
 
-บน Windows ส่วนขยายทำงานในเอนจิน Chromium ส่วนบน Mac ทำงานใน WebKit ซึ่งหลายตัวใช้ได้และบางตัวใช้ไม่ได้
+บน Windows ส่วนขยายทำงานในเอนจิน Chromium ส่วนบน Mac ทำงานใน WebKit ซึ่งหลายตัวใช้ได้และบางตัวใช้ไม่ได้ บน Linux ยังใช้ส่วนขยายไม่ได้
 
 </details>
 
 <details>
 <summary><b>แล้วรหัสผ่านของฉันล่ะ</b></summary>
 
-บน Windows นั้น Gennium จะบันทึกและนำเข้าจากไฟล์ CSV ส่วนบน Mac ให้ใช้โปรแกรมจัดการรหัสผ่านแบบส่วนขยาย การเปิดครั้งแรกมี Bitwarden, 1Password และ Dashlane ให้เลือก
+บน Windows นั้น Gennium จะบันทึกและนำเข้าจากไฟล์ CSV ส่วนบน Mac ให้ใช้โปรแกรมจัดการรหัสผ่านแบบส่วนขยาย การเปิดครั้งแรกมี Bitwarden, 1Password และ Dashlane ให้เลือก บน Linux ให้ใช้แอปจัดการรหัสผ่านไปก่อน
 
 </details>
 

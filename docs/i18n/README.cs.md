@@ -36,8 +36,8 @@ Gennium je bezplatný prohlížeč s otevřeným kódem pro každý den. Otevír
 - **Úplný.** Režim čtení, překladač, video v malém okně, stahování s pozastavením a pokračováním, profily a rozšíření z Chrome Web Store.
 - **Ve 23 jazycích**, i zprava doleva.
 
-**Získejte ho:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS a Windows jsou k dispozici už teď. Další systémy budou následovat.
+**Získejte ho:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS a Windows jsou k dispozici už teď. Linux je tu jako ukázková verze.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Měřeno jednou, 27. prosince 2026, na Macu s M5 Pro a 24 GB paměti. Každý pr
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 nebo novější, Apple silicon nebo Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64bitový Windows 10 nebo 11 |
 | **Windows, bez instalace** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Totéž; běží z libovolné složky nebo z USB disku |
+| **Linux** (ukázková verze) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 nebo novější: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>První spuštění na Macu</b></summary>
@@ -134,7 +135,7 @@ Otevřete instalátor a klikněte na Nainstalovat. Pokud Windows zobrazí modré
 
 ## Jak to funguje
 
-Okno, karty, nabídky, nastavení a úvodní stránku kreslí vlastní kód Gennium v jazyce Rust, společný pro obě vydání. Webové stránky zobrazuje jádro systému: WebKit v macOS a Microsoft WebView2 (Chromium) ve Windows. Prohlížeč tak nemusí žádné jádro obsahovat.
+Okno, karty, nabídky, nastavení a úvodní stránku kreslí vlastní kód Gennium v jazyce Rust, společný pro všechna vydání. Webové stránky zobrazuje jádro systému: WebKit v macOS, Microsoft WebView2 (Chromium) ve Windows a WebKitGTK v Linuxu. Prohlížeč tak nemusí žádné jádro obsahovat.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ Ano, a zdrojový kód je otevřený pod licencí Apache License 2.0.
 <details>
 <summary><b>Fungují moje rozšíření z Chromu?</b></summary>
 
-Ve Windows běží v jádře Chromium. Na Macu běží ve WebKit, kde mnohá fungují a některá ne.
+Ve Windows běží v jádře Chromium. Na Macu běží ve WebKit, kde mnohá fungují a některá ne. V Linuxu zatím neběží.
 
 </details>
 
 <details>
 <summary><b>Co moje hesla?</b></summary>
 
-Ve Windows je Gennium ukládá a importuje ze souboru CSV. Na Macu použijte správce hesel jako rozšíření; při prvním spuštění se nabídne Bitwarden, 1Password a Dashlane.
+Ve Windows je Gennium ukládá a importuje ze souboru CSV. Na Macu použijte správce hesel jako rozšíření; při prvním spuštění se nabídne Bitwarden, 1Password a Dashlane. V Linuxu zatím použijte aplikaci správce hesel.
 
 </details>
 

@@ -36,8 +36,8 @@ Gennium रोज़मर्रा के इस्तेमाल का म�
 - **पूरा।** रीडर मोड, अनुवादक, छोटी विंडो में वीडियो, रुकने और फिर चलने वाले डाउनलोड, प्रोफ़ाइल और Chrome Web Store के एक्सटेंशन।
 - **23 भाषाओं में**, दाएँ से बाएँ लिखी जाने वाली भाषाओं सहित।
 
-**पाएँ:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS और Windows अभी उपलब्ध हैं। दूसरे सिस्टम भी आएँगे।
+**पाएँ:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS और Windows अभी उपलब्ध हैं। Linux पूर्वावलोकन के रूप में उपलब्ध है।
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Gennium आपके सिस्टम की भाषा में शुर�
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 या नया, Apple silicon या Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-बिट Windows 10 या 11 |
 | **Windows, बिना इंस्टॉल किए** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | वही; किसी भी फ़ोल्डर या USB ड्राइव से चलता है |
+| **Linux** (पूर्वावलोकन) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 या नया: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Mac पर पहली बार खोलना</b></summary>
@@ -134,7 +135,7 @@ Gennium आपके सिस्टम की भाषा में शुर�
 
 ## यह कैसे काम करता है
 
-विंडो, टैब, मेन्यू, सेटिंग और प्रारंभ पेज Gennium का अपना Rust कोड बनाता है, जो दोनों संस्करणों में साझा है। वेब पेज सिस्टम का इंजन दिखाता है: macOS पर WebKit और Windows पर Microsoft WebView2 (Chromium)। इसलिए ब्राउज़र को साथ में इंजन लाने की ज़रूरत नहीं।
+विंडो, टैब, मेन्यू, सेटिंग और प्रारंभ पेज Gennium का अपना Rust कोड बनाता है, जो सभी संस्करणों में साझा है। वेब पेज सिस्टम का इंजन दिखाता है: macOS पर WebKit, Windows पर Microsoft WebView2 (Chromium) और Linux पर WebKitGTK। इसलिए ब्राउज़र को साथ में इंजन लाने की ज़रूरत नहीं।
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>क्या मेरे Chrome एक्सटेंशन चलेंगे?</b></summary>
 
-Windows पर वे Chromium इंजन में चलते हैं। Mac पर वे WebKit में चलते हैं, जहाँ कई चलते हैं और कुछ नहीं।
+Windows पर वे Chromium इंजन में चलते हैं। Mac पर वे WebKit में चलते हैं, जहाँ कई चलते हैं और कुछ नहीं। Linux पर वे अभी नहीं चलते।
 
 </details>
 
 <details>
 <summary><b>मेरे पासवर्ड का क्या?</b></summary>
 
-Windows पर Gennium उन्हें सहेजता है और CSV फ़ाइल से आयात करता है। Mac पर एक्सटेंशन के रूप में पासवर्ड मैनेजर इस्तेमाल करें; पहली बार खुलने पर Bitwarden, 1Password और Dashlane मिलते हैं।
+Windows पर Gennium उन्हें सहेजता है और CSV फ़ाइल से आयात करता है। Mac पर एक्सटेंशन के रूप में पासवर्ड मैनेजर इस्तेमाल करें; पहली बार खुलने पर Bitwarden, 1Password और Dashlane मिलते हैं। Linux पर फ़िलहाल किसी पासवर्ड मैनेजर का ऐप इस्तेमाल करें।
 
 </details>
 

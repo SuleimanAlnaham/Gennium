@@ -36,8 +36,8 @@ Gennium은 매일 쓰는 무료 오픈 소스 브라우저입니다. 빠르게 �
 - **갖출 것은 다 있습니다.** 읽기 모드, 번역기, 작은 창 동영상, 일시 중지와 이어받기가 되는 다운로드, 프로필, Chrome Web Store 확장 프로그램.
 - **23개 언어 지원**, 오른쪽에서 왼쪽으로 쓰는 언어도 포함합니다.
 
-**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS와 Windows용이 준비되어 있습니다. 다른 시스템도 뒤따를 예정입니다.
+**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS와 Windows용이 준비되어 있습니다. Linux용은 미리보기로 제공됩니다.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64비트 Windows 10 또는 11 |
 | **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
+| **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Mac에서 처음 열기</b></summary>
@@ -134,7 +135,7 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 
 ## 작동 방식
 
-창, 탭, 메뉴, 설정, 시작 페이지는 두 에디션이 함께 쓰는 Gennium 자체 Rust 코드가 그립니다. 웹페이지는 시스템의 엔진이 표시합니다. macOS에서는 WebKit, Windows에서는 Microsoft WebView2(Chromium)입니다. 그래서 브라우저에 엔진을 넣을 필요가 없습니다.
+창, 탭, 메뉴, 설정, 시작 페이지는 모든 에디션이 함께 쓰는 Gennium 자체 Rust 코드가 그립니다. 웹페이지는 시스템의 엔진이 표시합니다. macOS에서는 WebKit, Windows에서는 Microsoft WebView2(Chromium), Linux에서는 WebKitGTK입니다. 그래서 브라우저에 엔진을 넣을 필요가 없습니다.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>내 Chrome 확장 프로그램이 작동하나요?</b></summary>
 
-Windows에서는 Chromium 엔진에서 실행됩니다. Mac에서는 WebKit에서 실행되며, 많은 것이 작동하고 일부는 작동하지 않습니다.
+Windows에서는 Chromium 엔진에서 실행됩니다. Mac에서는 WebKit에서 실행되며, 많은 것이 작동하고 일부는 작동하지 않습니다. Linux에서는 아직 실행되지 않습니다.
 
 </details>
 
 <details>
 <summary><b>비밀번호는 어떻게 되나요?</b></summary>
 
-Windows에서는 Gennium이 저장하고 CSV 파일에서 가져옵니다. Mac에서는 확장 프로그램 형태의 비밀번호 관리자를 사용하세요. 처음 시작할 때 Bitwarden, 1Password, Dashlane을 제안합니다.
+Windows에서는 Gennium이 저장하고 CSV 파일에서 가져옵니다. Mac에서는 확장 프로그램 형태의 비밀번호 관리자를 사용하세요. 처음 시작할 때 Bitwarden, 1Password, Dashlane을 제안합니다. Linux에서는 당분간 비밀번호 관리자 앱을 사용하세요.
 
 </details>
 

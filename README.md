@@ -36,8 +36,8 @@ Gennium is a free, open-source browser for everyday use. It opens fast, blocks a
 - **Complete.** Reader view, translator, video in a small window, downloads that pause and resume, profiles, and extensions from the Chrome Web Store.
 - **In 23 languages**, also from right to left.
 
-**Get it:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, without installing](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS and Windows are ready now. More systems will follow.
+**Get it:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, without installing](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS and Windows are ready now. Linux is here as a preview.
 
 ## Demo
 
@@ -107,6 +107,7 @@ Measured once, on 27 December 2026, on a Mac with an M5 Pro and 24 GB of memory.
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 or later, Apple silicon or Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-bit Windows 10 or 11 |
 | **Windows, without installing** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | The same; it runs from any folder or a USB drive |
+| **Linux** (preview) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, or later: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>First start on a Mac</b></summary>
@@ -126,7 +127,7 @@ Open the installer and click Install now. If Windows shows a blue warning, click
 
 ## How it works
 
-The window, tabs, menus, settings, and start page are drawn by Gennium's own Rust code, which both editions share. Web pages are rendered by the engine of the system: WebKit on macOS and Microsoft WebView2 (Chromium) on Windows. So no engine has to come with the browser.
+The window, tabs, menus, settings, and start page are drawn by Gennium's own Rust code, which all editions share. Web pages are rendered by the engine of the system: WebKit on macOS, Microsoft WebView2 (Chromium) on Windows, and WebKitGTK on Linux. So no engine has to come with the browser.
 
 ## Development
 
@@ -155,14 +156,14 @@ Yes, and the source code is open under the Apache License 2.0.
 <details>
 <summary><b>Do my Chrome extensions work?</b></summary>
 
-On Windows they run in the Chromium engine. On a Mac they run in WebKit, where many work and some do not.
+On Windows they run in the Chromium engine. On a Mac they run in WebKit, where many work and some do not. On Linux they do not run yet.
 
 </details>
 
 <details>
 <summary><b>What about my passwords?</b></summary>
 
-On Windows, Gennium saves them and imports them from a CSV file. On a Mac, use a password manager as an extension; the first start offers Bitwarden, 1Password, and Dashlane.
+On Windows, Gennium saves them and imports them from a CSV file. On a Mac, use a password manager as an extension; the first start offers Bitwarden, 1Password, and Dashlane. On Linux, use the app of a password manager for now.
 
 </details>
 

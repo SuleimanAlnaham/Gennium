@@ -38,8 +38,8 @@ Gennium متصفح مجاني مفتوح المصدر للاستخدام الي�
 - **متكامل.** وضع القراءة، ومترجم، وفيديو في نافذة صغيرة، وتنزيلات تتوقف وتُستأنف، وملفات شخصية، وإضافات من Chrome Web Store.
 - **بثلاث وعشرين لغة (23)**، ومنها ما يُكتب من اليمين إلى اليسار.
 
-**احصل عليه:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS وWindows متاحان الآن، وستتبعهما أنظمة أخرى.
+**احصل عليه:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS وWindows متاحان الآن، وLinux متاح كإصدار تجريبي.
 
 <a id="demo"></a>
 
@@ -115,6 +115,7 @@ macOS وWindows متاحان الآن، وستتبعهما أنظمة أخرى.
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 أو أحدث، Apple silicon أو Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 أو 11 بنظام 64 بت |
 | **Windows من دون تثبيت** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | المتطلبات نفسها؛ يعمل من أي مجلد أو من وحدة USB |
+| **Linux** (تجريبي) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04 أو Debian 13 أو أحدث: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>التشغيل الأول على Mac</b></summary>
@@ -136,7 +137,7 @@ macOS وWindows متاحان الآن، وستتبعهما أنظمة أخرى.
 
 ## كيف يعمل
 
-يرسم كود Rust الخاص بمتصفح Gennium النافذة والعلامات والقوائم والإعدادات وصفحة البداية، وتشترك فيه النسختان. أما صفحات الويب فيعرضها محرك النظام: WebKit على macOS وMicrosoft WebView2 (Chromium) على Windows. لذلك لا يحتاج المتصفح إلى محرك مرفق.
+يرسم كود Rust الخاص بمتصفح Gennium النافذة والعلامات والقوائم والإعدادات وصفحة البداية، وتشترك فيه جميع النسخ. أما صفحات الويب فيعرضها محرك النظام: WebKit على macOS وMicrosoft WebView2 (Chromium) على Windows وWebKitGTK على Linux. لذلك لا يحتاج المتصفح إلى محرك مرفق.
 
 <a id="development"></a>
 
@@ -169,14 +170,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>هل تعمل إضافات Chrome لدي؟</b></summary>
 
-على Windows تعمل في محرك Chromium. وعلى Mac تعمل في WebKit، حيث يعمل كثير منها ولا يعمل بعضها.
+على Windows تعمل في محرك Chromium. وعلى Mac تعمل في WebKit، حيث يعمل كثير منها ولا يعمل بعضها. ولا تعمل على Linux بعد.
 
 </details>
 
 <details>
 <summary><b>وماذا عن كلمات المرور؟</b></summary>
 
-على Windows يحفظها Gennium ويستوردها من ملف CSV. وعلى Mac استخدم مدير كلمات مرور كإضافة؛ يعرض التشغيل الأول Bitwarden و1Password وDashlane.
+على Windows يحفظها Gennium ويستوردها من ملف CSV. وعلى Mac استخدم مدير كلمات مرور كإضافة؛ يعرض التشغيل الأول Bitwarden و1Password وDashlane. وعلى Linux استخدم حاليًا تطبيق مدير كلمات مرور.
 
 </details>
 

@@ -36,8 +36,8 @@ Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia 
 - **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.
 - **Dalam 23 bahasa**, termasuk yang ditulis dari kanan ke kiri.
 
-**Dapatkan:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS dan Windows sudah tersedia sekarang. Sistem lain akan menyusul.
+**Dapatkan:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS dan Windows sudah tersedia sekarang. Linux tersedia sebagai pratinjau.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Diukur satu kali pada 27 Desember 2026 di Mac dengan M5 Pro dan memori 24 GB. Se
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baru, Apple silicon atau Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; dapat dijalankan dari folder mana pun atau dari USB |
+| **Linux** (pratinjau) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, atau lebih baru: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Pertama kali dibuka di Mac</b></summary>
@@ -134,7 +135,7 @@ Buka pemasangnya, lalu klik Pasang sekarang. Jika Windows menampilkan peringatan
 
 ## Cara kerja
 
-Jendela, tab, menu, pengaturan, dan halaman awal digambar oleh kode Rust milik Gennium yang dipakai bersama oleh kedua edisi. Halaman web ditampilkan oleh mesin milik sistem: WebKit di macOS dan Microsoft WebView2 (Chromium) di Windows. Karena itu browser ini tidak perlu membawa mesin sendiri.
+Jendela, tab, menu, pengaturan, dan halaman awal digambar oleh kode Rust milik Gennium yang dipakai bersama oleh semua edisi. Halaman web ditampilkan oleh mesin milik sistem: WebKit di macOS, Microsoft WebView2 (Chromium) di Windows, dan WebKitGTK di Linux. Karena itu browser ini tidak perlu membawa mesin sendiri.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ Ya, dan kode sumbernya terbuka dengan Apache License 2.0.
 <details>
 <summary><b>Apakah ekstensi Chrome saya berjalan?</b></summary>
 
-Di Windows, ekstensi berjalan di mesin Chromium. Di Mac, ekstensi berjalan di WebKit; banyak yang berjalan dan beberapa tidak.
+Di Windows, ekstensi berjalan di mesin Chromium. Di Mac, ekstensi berjalan di WebKit; banyak yang berjalan dan beberapa tidak. Di Linux, ekstensi belum berjalan.
 
 </details>
 
 <details>
 <summary><b>Bagaimana dengan kata sandi saya?</b></summary>
 
-Di Windows, Gennium menyimpannya dan mengimpornya dari berkas CSV. Di Mac, gunakan pengelola sandi berupa ekstensi; pembukaan pertama menawarkan Bitwarden, 1Password, dan Dashlane.
+Di Windows, Gennium menyimpannya dan mengimpornya dari berkas CSV. Di Mac, gunakan pengelola sandi berupa ekstensi; pembukaan pertama menawarkan Bitwarden, 1Password, dan Dashlane. Di Linux, untuk sementara gunakan aplikasi pengelola sandi.
 
 </details>
 

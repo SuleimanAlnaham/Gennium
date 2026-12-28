@@ -36,8 +36,8 @@ Gennium: бесплатный браузер с открытым кодом на
 - **Полный.** Режим чтения, переводчик, видео в маленьком окне, загрузки с паузой и продолжением, профили и расширения из Chrome Web Store.
 - **На 23 языках**, в том числе с письмом справа налево.
 
-**Получить:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, без установки](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip)<br>
-macOS и Windows доступны уже сейчас. Другие системы появятся позже.
+**Получить:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, без установки](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb)<br>
+macOS и Windows доступны уже сейчас. Linux доступен как предварительная версия.
 
 <a id="demo"></a>
 
@@ -113,6 +113,7 @@ Gennium запускается на языке вашей системы, и е�
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 или новее, Apple silicon или Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-разрядная Windows 10 или 11 |
 | **Windows, без установки** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | То же; работает из любой папки или с USB-накопителя |
+| **Linux** (предварительная версия) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/download/linux-1.3.0/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 или новее: `sudo apt install ./Gennium.deb` |
 
 <details>
 <summary><b>Первый запуск на Mac</b></summary>
@@ -134,7 +135,7 @@ Gennium запускается на языке вашей системы, и е�
 
 ## Как это работает
 
-Окно, вкладки, меню, настройки и стартовую страницу рисует собственный код Gennium на Rust, общий для обеих версий. Веб-страницы отображает движок системы: WebKit в macOS и Microsoft WebView2 (Chromium) в Windows. Поэтому браузеру не нужно нести движок с собой.
+Окно, вкладки, меню, настройки и стартовую страницу рисует собственный код Gennium на Rust, общий для всех версий. Веб-страницы отображает движок системы: WebKit в macOS, Microsoft WebView2 (Chromium) в Windows и WebKitGTK в Linux. Поэтому браузеру не нужно нести движок с собой.
 
 <a id="development"></a>
 
@@ -167,14 +168,14 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>Работают ли мои расширения Chrome?</b></summary>
 
-В Windows они работают на движке Chromium. На Mac они работают в WebKit: многие подходят, некоторые нет.
+В Windows они работают на движке Chromium. На Mac они работают в WebKit: многие подходят, некоторые нет. В Linux они пока не работают.
 
 </details>
 
 <details>
 <summary><b>Что с паролями?</b></summary>
 
-В Windows Gennium сохраняет их и импортирует из файла CSV. На Mac пользуйтесь менеджером паролей в виде расширения; при первом запуске предлагаются Bitwarden, 1Password и Dashlane.
+В Windows Gennium сохраняет их и импортирует из файла CSV. На Mac пользуйтесь менеджером паролей в виде расширения; при первом запуске предлагаются Bitwarden, 1Password и Dashlane. В Linux пока используйте приложение менеджера паролей.
 
 </details>
 
