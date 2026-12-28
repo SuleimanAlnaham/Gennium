@@ -206,9 +206,12 @@ pub fn answer(n: usize, clicked: bool) -> Option<Goal> {
     })
 }
 
-/// Without Gennium a click would do nothing, so nothing stays behind in the notification center.
+/// Without Gennium a click would do nothing, so nothing stays behind in the notification center. The link to Windows ends
+/// here too. Left to the end of the process, when its other threads are gone, letting go of it would wait forever: the
+/// program would never quit, could not be opened again, and could not be updated.
 pub fn clear() {
     close(|_| true);
+    WINDOWS.take();
 }
 
 /// `https://example.com` from a full address.

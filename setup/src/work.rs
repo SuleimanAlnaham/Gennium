@@ -2,11 +2,15 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
-use windows::core::{w, Interface, Result as Win, HSTRING, PCWSTR};
+use windows::core::{w, Interface, Owned, Result as Win, HSTRING, PCWSTR, PWSTR};
+use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Com::*;
+use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::LibraryLoader::{FindResourceW, LoadResource, LockResource, SizeofResource};
 use windows::Win32::System::Registry::*;
+use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Shell::*;
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId};
 
 const KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Gennium");
 
@@ -112,6 +116,73 @@ fn free(exe: &Path, wait: Duration) -> bool {
     }
 }
 
+/// How long Gennium may take to quit once its window is gone. It holds finished downloads for up to 8 seconds.
+const QUITS: Duration = Duration::from_secs(10);
+
+/// The same for Gennium itself; `wait` is for its window to close. Versions up to 1.4.0 never quit after they had shown a
+/// notification: the window is gone, but the process stays and keeps the exe. What is left of it is ended, never one with
+/// a window.
+fn closed(exe: &Path, wait: Duration, quits: Duration) -> bool {
+    let start = Instant::now();
+    let mut bare: Option<Instant> = None;
+    while !free(exe, Duration::ZERO) {
+        let left = running(exe);
+        if left.is_empty() || left.iter().any(|p| has_window(p.0)) {
+            bare = None;
+            if start.elapsed() > wait {
+                return false;
+            }
+        } else if bare.get_or_insert_with(Instant::now).elapsed() > quits {
+            for (_, p) in left {
+                let _ = unsafe { TerminateProcess(*p, 0) };
+            }
+            return free(exe, Duration::from_secs(3));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    true
+}
+
+/// The processes of this program.
+fn running(exe: &Path) -> Vec<(u32, Owned<HANDLE>)> {
+    let Ok(want) = exe.canonicalize() else { return vec![] };
+    let mut all = vec![];
+    // SAFETY: the structure has its own size, every handle is owned, and the name is only read as far as it was written.
+    unsafe {
+        let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).map(|h| Owned::new(h)) else { return all };
+        let mut e = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut more = Process32FirstW(*list, &mut e).is_ok();
+        while more {
+            if let Ok(p) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE, false, e.th32ProcessID).map(|h| Owned::new(h)) {
+                let (mut b, mut n) = ([0u16; 1024], 1024);
+                let named = QueryFullProcessImageNameW(*p, PROCESS_NAME_WIN32, PWSTR(b.as_mut_ptr()), &mut n).is_ok();
+                if named && Path::new(&String::from_utf16_lossy(&b[..n as usize])).canonicalize().is_ok_and(|f| f == want) {
+                    all.push((e.th32ProcessID, p));
+                }
+            }
+            more = Process32NextW(*list, &mut e).is_ok();
+        }
+    }
+    all
+}
+
+/// Whether a window of Gennium belongs to this process.
+fn has_window(id: u32) -> bool {
+    let mut at = None;
+    // SAFETY: only looks at windows; one that has closed meanwhile ends the search.
+    unsafe {
+        while let Ok(w) = FindWindowExW(None, at, w!("GenniumJendela"), None) {
+            let mut of = 0;
+            GetWindowThreadProcessId(w, Some(&mut of));
+            if of == id {
+                return true;
+            }
+            at = Some(w);
+        }
+    }
+    false
+}
+
 /// Write next to it first and then swap, so that the old exe stays intact when the disk is full.
 fn put(exe: &Path) -> Result<(), String> {
     let app = app();
@@ -130,7 +201,7 @@ pub fn install(desktop: bool, start: bool, lang: usize, step: impl Fn(f32)) -> R
     let dir = home();
     let exe = dir.join("Gennium.exe");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    if !free(&exe, Duration::from_millis(1500)) {
+    if !closed(&exe, Duration::from_millis(1500), QUITS) {
         return Err(BUSY.into());
     }
     step(0.2);
@@ -174,7 +245,7 @@ pub fn update(exe: &Path, step: impl Fn(f32)) -> Result<PathBuf, String> {
     if !exe.file_name().is_some_and(|n| n.eq_ignore_ascii_case("gennium.exe")) || !exe.exists() {
         return Err(exe.display().to_string());
     }
-    if !free(exe, Duration::from_secs(20)) {
+    if !closed(exe, Duration::from_secs(20), QUITS) {
         return Err(BUSY.into());
     }
     step(0.4);
@@ -192,7 +263,7 @@ pub fn update(exe: &Path, step: impl Fn(f32)) -> Result<PathBuf, String> {
 pub fn uninstall(with_data: bool, step: impl Fn(f32)) -> Result<PathBuf, String> {
     let dir = home();
     let exe = dir.join("Gennium.exe");
-    if !free(&exe, Duration::from_millis(1500)) {
+    if !closed(&exe, Duration::from_millis(1500), QUITS) {
         return Err(BUSY.into());
     }
     let gone = |p: &Path| match std::fs::remove_file(p) {
@@ -258,5 +329,34 @@ pub fn tidy() {
                 let _ = std::fs::remove_file(f.path());
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Not a test: a program that stays, for the one below.
+    #[test]
+    #[ignore]
+    fn stay() {
+        std::thread::sleep(Duration::from_secs(20));
+    }
+
+    /// A Gennium that has closed its window but does not quit must not stand in the way of an update.
+    #[test]
+    fn what_is_left_is_ended() {
+        let dir = std::env::temp_dir().join(format!("gennium-sisa-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("Gennium.exe");
+        assert!(closed(&exe, Duration::ZERO, Duration::ZERO)); // not there at all
+        std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+        let mut left = Command::new(&exe).args(["--exact", "work::tests::stay", "--ignored"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(!free(&exe, Duration::ZERO) && running(&exe).iter().map(|p| p.0).eq([left.id()]) && !has_window(left.id()));
+        let start = Instant::now();
+        assert!(closed(&exe, Duration::ZERO, Duration::from_secs(2)));
+        assert!(start.elapsed() > Duration::from_secs(2) && left.try_wait().unwrap().is_some());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

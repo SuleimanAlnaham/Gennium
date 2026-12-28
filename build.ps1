@@ -31,6 +31,7 @@ if ($Test) { Invoke-Cargo test --locked -p gennium }
 Invoke-Cargo build --locked --release -p gennium
 Copy-Item "$target\release\gennium.exe" dist\Gennium.exe -Force
 # The installer embeds dist\Gennium.exe, so it is built second.
+if ($Test) { Invoke-Cargo test --locked -p gennium-setup }
 Invoke-Cargo build --locked --release -p gennium-setup
 Copy-Item "$target\release\gennium-setup.exe" dist\Gennium-Setup.exe -Force
 foreach ($f in 'Gennium.exe', 'Gennium-Setup.exe') { Assert-SystemLibraries "dist\$f" }
