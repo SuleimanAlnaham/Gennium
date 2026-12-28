@@ -18,6 +18,7 @@
 //! tab N        bring the tab with this number to the front, from 0
 //! tab          write what every tab is doing to stderr
 //! padamkan     free the memory of all other tabs
+//! cari TEXT    search the settings or bookmarks; their box only takes keys in the window of the user
 //! ekspor FILE  as if this file was chosen for the export of all data
 //! impor FILE   the same for the import
 //! usik         ask everything of the tabs that sleep; a frozen page must not end the program
@@ -151,6 +152,10 @@ fn run(l: &str) {
         }
         ("tab", [n]) => crate::app::post(crate::app::Ev::Cmd(crate::app::Cmd::TabN(*n as usize))),
         ("tab", _) => crate::with(|a| eprintln!("tab: {}", a.tab_states())),
+        ("cari", _) => {
+            crate::with(|a| _ = unsafe { windows::Win32::UI::WindowsAndMessaging::SetWindowTextW(a.seek_box(), &windows::core::HSTRING::from(rest)) });
+            crate::app::post(crate::app::Ev::Seek);
+        }
         ("ekspor", _) => crate::app::post(crate::app::Ev::DataOut(rest.into())),
         ("impor", _) => crate::app::post(crate::app::Ev::DataIn(rest.into())),
         ("padamkan", _) => crate::app::post(crate::app::Ev::Douse),

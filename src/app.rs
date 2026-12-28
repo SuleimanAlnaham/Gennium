@@ -2753,7 +2753,7 @@ impl App {
             }
             Ev::UrlBlur => self.hide_suggest(),
             Ev::SuggestClick(y) => {
-                let i = (y / self.s(40)).max(0) as usize;
+                let i = (y / self.s(ui::SUGG_ROW)).max(0) as usize;
                 if let Some(b) = self.sugg.get(i) {
                     let u = b.url.clone();
                     self.navigate(&u);
@@ -3611,7 +3611,7 @@ impl App {
         }
         let cw = self.content.right - self.content.left;
         let w = self.s(860).min(cw - self.s(40));
-        rect((cw - w) / 2, self.content.top + self.s(14), w, self.s(38))
+        rect((cw - w) / 2, self.content.top + self.s(12), w, self.s(32))
     }
 
     fn clear_seek(&mut self) {
@@ -3658,7 +3658,7 @@ impl App {
             let o = self.omni_rect(r.right);
             let mut p = POINT { x: side_x(o.left, o.right - o.left, r.right), y: o.bottom + self.s(2) };
             let _ = ClientToScreen(self.hwnd, &mut p);
-            let h = self.s(40) * self.sugg.len() as i32;
+            let h = self.s(ui::SUGG_ROW) * self.sugg.len() as i32;
             let _ = SetWindowPos(self.popup, Some(HWND_TOP), p.x, p.y, o.right - o.left, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             let _ = InvalidateRect(Some(self.popup), None, false);
         }
@@ -4270,6 +4270,13 @@ pub fn release_downloads() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn alamat_pendek() {
+        for (u, short) in [("https://www.a.example/", "a.example"), ("https://a.example/b/?c", "a.example/b/?c"), ("http://www.a.example/", "http://www.a.example"), ("gennium://settings", "gennium://settings")] {
+            assert_eq!(ui::short(u), short);
+        }
+    }
 
     #[test]
     fn halaman_internal() {

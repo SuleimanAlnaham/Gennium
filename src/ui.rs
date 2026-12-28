@@ -162,6 +162,17 @@ pub(super) const DISCARDS: [u64; 4] = [0, 5, 15, 30];
 pub(super) const LIMITS: [u64; 4] = [0, 500, 800, 1500];
 const BURNS: [u64; 4] = [5, 10, 30, 60];
 
+/// Heights on the pages of Gennium: the strip of sky with the title, from its top to the first row, a row with one line of
+/// text, and a row with two.
+pub(super) const HERO: i32 = 64;
+pub(super) const BELOW: i32 = HERO + 8;
+const LINE_ROW: i32 = 34;
+pub(super) const TWO_ROW: i32 = 46;
+/// Height of buttons and choices in such rows.
+pub(super) const KNOB: i32 = 30;
+/// Height of a suggestion below the address box.
+pub(super) const SUGG_ROW: i32 = 30;
+
 /// Height of a row in a menu, of a line between rows, and the room above and below all of them.
 const ROW: i32 = 28;
 const LINE: i32 = 9;
@@ -258,6 +269,12 @@ pub fn lerp(a: u32, b: u32, t: f32) -> u32 {
 
 pub(super) const fn op(c: u32) -> u32 {
     0xff00_0000 | c
+}
+
+/// An address in a list, without what nearly all of them start with. One without encryption still says so.
+pub(super) fn short(url: &str) -> &str {
+    let u = url.strip_prefix("https://").map_or(url, |u| u.strip_prefix("www.").unwrap_or(u));
+    u.strip_suffix('/').unwrap_or(u)
 }
 
 pub(super) fn inset(r: &RECT, d: i32) -> RECT {
@@ -557,15 +574,16 @@ impl App {
         self.hits.push((r, h));
     }
 
-    pub(super) fn toggle(&self, c: &Canvas, right: i32, cy: i32, i: usize) {
+    /// A switch, 40 by 22; `v` from 0 for off to 1 for on.
+    pub(super) fn toggle(&self, c: &Canvas, right: i32, cy: i32, v: f32) {
         let k = self.col();
-        let (s, v) = (|n: i32| self.s(n), self.tog[i]);
-        let r = rect(right - s(46), cy - s(13), s(46), s(26));
-        c.round(&r, s(13), op(lerp(k.hover, k.dim, 0.35)));
-        c.round(&r, s(13), ((v * 255.0) as u32) << 24 | self.deep());
-        let x = r.left + s(3) + (s(20) as f32 * v) as i32;
-        c.round(&rect(x, r.top + s(4), s(20), s(20)), s(10), 0x33000000);
-        c.round(&rect(x, r.top + s(3), s(20), s(20)), s(10), 0xffff_ffff);
+        let s = |n: i32| self.s(n);
+        let r = rect(right - s(40), cy - s(11), s(40), s(22));
+        c.round(&r, s(11), op(lerp(k.hover, k.dim, 0.35)));
+        c.round(&r, s(11), ((v * 255.0) as u32) << 24 | self.deep());
+        let x = r.left + s(3) + (s(18) as f32 * v) as i32;
+        c.round(&rect(x, r.top + s(4), s(16), s(16)), s(8), 0x33000000);
+        c.round(&rect(x, r.top + s(3), s(16), s(16)), s(8), 0xffff_ffff);
     }
 
     /// Segmented choice. Returns its left edge.
@@ -579,14 +597,14 @@ impl App {
         let k = self.col();
         let dpi = self.dpi;
         let s = move |v: i32| v * dpi / 96;
-        let ws: Vec<i32> = labels.iter().map(|l| c.text_width(tr(l), &self.fonts.semi) + s(26)).collect();
-        let total: i32 = ws.iter().sum::<i32>() + s(8);
-        let r = rect(right - total, cy - s(18), total, s(36));
-        c.round(&r, s(11), op(if self.flat.get() { lerp(k.page, k.field, 0.6) } else { k.page }));
-        let mut x = r.left + s(4);
+        let ws: Vec<i32> = labels.iter().map(|l| c.text_width(tr(l), &self.fonts.semi) + s(22)).collect();
+        let total: i32 = ws.iter().sum::<i32>() + s(6);
+        let r = rect(right - total, cy - s(KNOB / 2), total, s(KNOB));
+        c.round(&r, s(10), op(if self.flat.get() { lerp(k.page, k.field, 0.6) } else { k.page }));
+        let mut x = r.left + s(3);
         for (i, l) in labels.iter().enumerate() {
             let h = Hit::Set(key, (from + i) as u8);
-            let p = rect(x, r.top + s(4), ws[i], s(28));
+            let p = rect(x, r.top + s(3), ws[i], s(KNOB - 6));
             let g = self.glow(h);
             let on = from + i == sel;
             if on {
@@ -623,16 +641,8 @@ impl App {
         let (rad, w) = (s(16), r.right - r.left);
         if self.flat.get() {
             // In the settings: straight on the page, with a thin line between rows that touch.
-            if self.last_row.replace((r.bottom, 0)).0 == r.top {
-                c.fill(&rect(r.left + s(18), r.top, w - s(36), 1), k.hover);
-            }
-            if g > 0.0 {
-                c.round(&inset(&r, s(2)), s(12), ((g * 150.0) as u32) << 24 | k.field);
-            }
-            let (cy, l) = ((r.top + r.bottom) / 2, r.left + s(18));
-            c.text(tr(title), &RECT { left: l, top: cy - s(21), right: end - s(12), bottom: cy + s(1) }, &self.fonts.bold, k.text, LEFT);
-            c.text(tr(sub), &RECT { left: l, top: cy, right: end - s(12), bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
-            return;
+            self.flat_row(c, &r, g);
+            return self.two_lines(c, r.left + s(18), end - s(12), (r.top + r.bottom) / 2, tr(title), tr(sub), k.text);
         }
         let color = lerp(k.field, k.hover, g * 0.35);
         c.round(&r, rad, op(k.hover));
@@ -650,10 +660,27 @@ impl App {
             c.fill(&rect(r.left + 1, r.top, w - 2, 1), color);
             c.fill(&rect(r.left + s(18), r.top, w - s(36), 1), k.hover);
         }
-        let cy = (r.top + r.bottom) / 2;
-        let l = r.left + s(20);
-        c.text(tr(title), &RECT { left: l, top: cy - s(21), right: end - s(12), bottom: cy + s(1) }, &self.fonts.bold, k.text, LEFT);
-        c.text(tr(sub), &RECT { left: l, top: cy, right: end - s(12), bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
+        self.two_lines(c, r.left + s(18), end - s(12), (r.top + r.bottom) / 2, tr(title), tr(sub), k.text);
+    }
+
+    /// The background of a row that lies on the page itself: a thin line when another row ends right above it, and the
+    /// hover color.
+    pub(super) fn flat_row(&self, c: &Canvas, r: &RECT, g: f32) {
+        let (k, s) = (self.col(), |v: i32| self.s(v));
+        if self.last_row.replace((r.bottom, 0)).0 == r.top {
+            c.fill(&RECT { left: r.left + s(18), right: r.right - s(18), bottom: r.top + 1, ..*r }, k.hover);
+        }
+        if g > 0.0 {
+            c.round(&RECT { left: r.left + s(6), top: r.top + s(2), right: r.right - s(6), bottom: r.bottom - s(1) }, s(10), ((g * 200.0) as u32) << 24 | k.field);
+        }
+    }
+
+    /// A name and what belongs to it, close together around the line `cy`.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn two_lines(&self, c: &Canvas, left: i32, right: i32, cy: i32, title: &str, sub: &str, ink: u32) {
+        let s = |v: i32| self.s(v);
+        c.text(title, &RECT { left, top: cy - s(20), right, bottom: cy + s(2) }, &self.fonts.bold, ink, LEFT);
+        c.text(sub, &RECT { left, top: cy - s(1), right, bottom: cy + s(19) }, &self.fonts.small, self.col().dim, LEFT);
     }
 
     pub(super) fn badge(&self, c: &Canvas, url: &str, title: &str, x: i32, y: i32, d: i32, icon: Option<&Rc<Image>>) {
@@ -823,7 +850,7 @@ impl App {
         }
         self.hits.push((b, Hit::Seek));
         if !self.seek.is_empty() {
-            self.button(c, rect(b.right - self.s(35), b.top + self.s(5), self.s(28), self.s(28)), "\u{E8BB}", Hit::SeekClear, true, Some(k.dim));
+            self.button(c, rect(b.right - self.s(35), b.top + self.s(2), self.s(28), self.s(28)), "\u{E8BB}", Hit::SeekClear, true, Some(k.dim));
         }
     }
 
@@ -1417,7 +1444,7 @@ impl App {
             c.text(t, &r, f, ink, CENTER);
         };
         let t = unsafe { GetLocalTime() };
-        let y = top + (h / 2 - s(232)).max(s(4));
+        let y = top + (h / 2 - s(216)).max(s(4));
         let burn = self.tabs[self.active].burn;
         let line = self.hello();
         if self.part(CLOCK) {
@@ -1439,27 +1466,27 @@ impl App {
         }
 
         let bw = s(600).min(w - s(40));
-        let b = rect((w - bw) / 2, y + s(164), bw, s(56));
+        let b = rect((w - bw) / 2, y + s(154), bw, s(52));
         let v = self.glow(Hit::Omni);
         let al = |lo: f32, hi: f32| ((lo + (hi - lo) * v) as u32) << 24;
-        c.round2(&inset(&b, -s(6)), s(34), al(0.0, 70.0) | ga & 0xffffff, al(0.0, 70.0) | gb & 0xffffff);
+        c.round2(&inset(&b, -s(6)), s(32), al(0.0, 70.0) | ga & 0xffffff, al(0.0, 70.0) | gb & 0xffffff);
         let line = (dpi * 3 / 192).max(1);
-        c.round2(&inset(&b, -line), s(28) + line, op(ga), op(gb));
-        c.round(&b, s(28), if plain { op(k.field) } else { look::BOX });
-        c.logo(b.left + s(17), b.top + s(14), s(27));
-        c.text(tr("Cari di web atau ketik alamat"), &rect(b.left + s(58), b.top, bw - s(120), s(56)), &self.fonts.bold, lerp(if plain { k.dim } else { look::SOFT }, ink, v), LEFT);
-        let go = rect(b.right - s(48), b.top + s(8), s(40), s(40));
+        c.round2(&inset(&b, -line), s(26) + line, op(ga), op(gb));
+        c.round(&b, s(26), if plain { op(k.field) } else { look::BOX });
+        c.logo(b.left + s(17), b.top + s(13), s(26));
+        c.text(tr("Cari di web atau ketik alamat"), &rect(b.left + s(58), b.top, bw - s(120), s(52)), &self.fonts.bold, lerp(if plain { k.dim } else { look::SOFT }, ink, v), LEFT);
+        let go = rect(b.right - s(48), b.top + s(6), s(40), s(40));
         c.text("\u{E721}", &go, &self.fonts.icon, ink, CENTER);
         self.hits.push((b, Hit::Omni));
 
         let tiles = entries(&self.marks, "");
         let n = if self.part(TILES) { tiles.len().min(12) } else { 0 };
-        let per = ((w - s(20)) / s(108)).clamp(1, 6) as usize;
+        let per = ((w - s(20)) / s(100)).clamp(1, 6) as usize;
         for i in 0..n {
             let row = i / per;
             let cols = per.min(n - row * per) as i32;
-            let x = (w - cols * s(108)) / 2 + (i % per) as i32 * s(108);
-            let r = rect(x + s(4), b.bottom + s(28) + row as i32 * s(108), s(100), s(100));
+            let x = (w - cols * s(100)) / 2 + (i % per) as i32 * s(100);
+            let r = rect(x + s(2), b.bottom + s(16) + row as i32 * s(94), s(96), s(94));
             if r.bottom > top + h {
                 break;
             }
@@ -1470,14 +1497,14 @@ impl App {
             };
             let v = self.glow(hit);
             let lift = (s(4) as f32 * v) as i32;
-            let tile = rect(x + s(22), r.top + s(6) - lift, s(64), s(64));
+            let tile = rect(x + s(20), r.top + s(6) - lift, s(60), s(60));
             if v > 0.0 {
                 let a = ((v * 255.0) as u32) << 24;
                 c.round2(&inset(&tile, -s(2)), s(18), a | ga & 0xffffff, a | gb & 0xffffff);
             }
             c.round(&tile, s(16), if plain { op(k.field) } else { look::TILE });
-            self.mark_badge(&c, tiles[i], tile.left + s(17), tile.top + s(17), s(30));
-            shadow(name, rect(x + s(4), r.top + s(74), s(100), s(22)), &self.fonts.small);
+            self.mark_badge(&c, tiles[i], tile.left + s(15), tile.top + s(15), s(30));
+            shadow(name, rect(x + s(2), r.top + s(68), s(96), s(20)), &self.fonts.small);
             self.hits.push((r, hit));
         }
 
@@ -1546,9 +1573,9 @@ impl App {
     fn next(&self, c: &Canvas, f: &mut Flow, h: i32) -> RECT {
         let s = |v: i32| self.s(v);
         if let Some(t) = f.head.take() {
-            f.y += if f.first { 0 } else { s(24) };
-            c.text(&t, &rect(f.x, f.y, f.w, s(30)), &self.fonts.title, self.col().text, LEFT);
-            f.y += s(36);
+            f.y += if f.first { 0 } else { s(14) };
+            c.text(&t, &rect(f.x, f.y, f.w, s(26)), &self.fonts.title, self.col().text, LEFT);
+            f.y += s(28);
             self.last_row.set((i32::MIN, 0));
         }
         f.first = false;
@@ -1559,21 +1586,21 @@ impl App {
 
     fn set_toggle(&mut self, c: &Canvas, f: &mut Flow, title: &str, sub: &str, i: usize) {
         if self.want(f, &[title, sub]) {
-            let r = self.next(c, f, self.s(60));
+            let r = self.next(c, f, self.s(TWO_ROW));
             self.toggle_row(c, r, title, sub, i);
         }
     }
 
     fn set_button(&mut self, c: &Canvas, f: &mut Flow, title: &str, sub: &str, label: &str, id: u8, main: bool) {
         if self.want(f, &[title, sub, label]) {
-            let r = self.next(c, f, self.s(60));
+            let r = self.next(c, f, self.s(TWO_ROW));
             self.button_row(c, r, title, sub, label, id, main);
         }
     }
 
     fn set_note(&mut self, c: &Canvas, f: &mut Flow, title: &str, sub: &str) {
         if self.want(f, &[title, sub]) {
-            let r = self.next(c, f, self.s(60));
+            let r = self.next(c, f, self.s(TWO_ROW));
             self.row_card(c, r, title, sub, r.right - self.s(18), 0.0);
         }
     }
@@ -1587,7 +1614,7 @@ impl App {
             return;
         }
         let s = |v: i32| self.s(v);
-        let (row, line, need) = (s(60), s(40), s(240).max(c.text_width(tr(title), &self.fonts.bold).max(c.text_width(tr(sub), &self.fonts.small)) + s(16)));
+        let (row, line, need) = (s(TWO_ROW), s(KNOB + 4), s(240).max(c.text_width(tr(title), &self.fonts.bold).max(c.text_width(tr(sub), &self.fonts.small)) + s(16)));
         if self.probe(c, f.x + f.w, labels) - f.x >= need {
             let r = self.next(c, f, row);
             return self.pick_row(c, r, title, sub, labels, sel, key);
@@ -1602,13 +1629,13 @@ impl App {
                 lines.last_mut().unwrap().1 = i + 1;
             }
         }
-        let r = self.next(c, f, row + lines.len() as i32 * line + self.s(6));
+        let r = self.next(c, f, row + lines.len() as i32 * line + self.s(4));
         self.row_card(c, RECT { bottom: r.top + row, ..r }, title, sub, f.x + f.w, 0.0);
         self.last_row.set((r.bottom, 0));
         for (n, (from, to)) in lines.into_iter().enumerate() {
             let part = &labels[from..to];
             let right = f.x + f.x + f.w - self.probe(c, f.x + f.w, part);
-            let cy = r.top + row + n as i32 * line + line / 2 - self.s(4);
+            let cy = r.top + row + n as i32 * line + line / 2 - self.s(2);
             self.segments_from(c, right, cy, part, sel, key, from);
         }
     }
@@ -1624,10 +1651,10 @@ impl App {
         let n = THEMES.len() as i32;
         let cols = if f.w >= s(560) { 6 } else if f.w >= s(380) { 4 } else { 3 };
         let tw = (f.w - (cols - 1) * s(14)) / cols;
-        let step = s(72);
+        let step = s(54);
         let top = self.next(c, f, (n + cols - 1) / cols * step).top + s(4);
         for (i, t) in THEMES.iter().enumerate() {
-            let r = rect(f.x + i as i32 % cols * (tw + s(14)), top + i as i32 / cols * step, tw, s(34));
+            let r = rect(f.x + i as i32 % cols * (tw + s(14)), top + i as i32 / cols * step, tw, s(28));
             let hit = Hit::Set(ACCENT, i as u8);
             let (on, g, a, b) = (self.set.accent == i, self.glow(hit), op(t.1), op(t.2));
             if on {
@@ -1636,8 +1663,8 @@ impl App {
                 c.ring(&inset(&r, -s(3)), s(11), s(2), ((g * 160.0) as u32) << 24 | t.1, ((g * 160.0) as u32) << 24 | t.2);
             }
             c.round2(&r, s(8), a, b);
-            c.text(tr(t.0), &rect(r.left, r.bottom + s(6), tw, s(20)), &self.fonts.semi, if on { k.text } else { lerp(k.dim, k.text, g) }, CENTER);
-            self.hits.push((RECT { bottom: r.bottom + s(28), ..r }, hit));
+            c.text(tr(t.0), &rect(r.left, r.bottom + s(4), tw, s(18)), &self.fonts.semi, if on { k.text } else { lerp(k.dim, k.text, g) }, CENTER);
+            self.hits.push((RECT { bottom: r.bottom + s(22), ..r }, hit));
         }
     }
 
@@ -1658,7 +1685,7 @@ impl App {
         // All of them fill the whole width.
         let cols = if self.walls_all { ((f.w + s(14)) / s(194)).max(2) } else { 3 };
         let tw = if self.walls_all { (f.w - (cols - 1) * s(14)) / cols } else { ((room - s(28)) / 3).min(s(210)) };
-        let (th, step) = (tw * 9 / 16, tw * 9 / 16 + s(38));
+        let (th, step) = (tw * 9 / 16, tw * 9 / 16 + s(28));
         let used = if self.set.wallpaper.starts_with("file:") {
             OWN_TILE
         } else if self.plain_wall() {
@@ -1669,7 +1696,7 @@ impl App {
         let tiles: Vec<usize> = if self.walls_all { (0..=PLAIN_TILE).collect() } else { vec![0, 1, used.max(2)] };
         let side = beside && !self.walls_all;
         let h = (tiles.len() as i32 + cols - 1) / cols * step;
-        let top = self.next(c, f, h + if side { 0 } else { s(48) }).top + s(4);
+        let top = self.next(c, f, h + if side { 0 } else { s(KNOB + 10) }).top + s(4);
         self.make_thumbs(buf.dc, tw, th);
         let own = self.set.wallpaper.strip_prefix("file:").map(str::to_string);
         if own.is_some() && self.own_thumb.as_ref().is_none_or(|(n, t)| Some(n) != own.as_ref() || t.w != tw) {
@@ -1686,9 +1713,9 @@ impl App {
         }
         let (a, b) = if side {
             let x = f.x + 3 * (tw + s(14)) + s(4);
-            (rect(x, top + th / 2 - s(41), bw[0], s(36)), rect(x, top + th / 2 + s(5), bw[1], s(36)))
+            (rect(x, top + th / 2 - s(KNOB + 4), bw[0], s(KNOB)), rect(x, top + th / 2 + s(4), bw[1], s(KNOB)))
         } else {
-            (rect(f.x, top + h, bw[0], s(36)), rect(f.x + bw[0] + s(10), top + h, bw[1], s(36)))
+            (rect(f.x, top + h, bw[0], s(KNOB)), rect(f.x + bw[0] + s(10), top + h, bw[1], s(KNOB)))
         };
         self.pill(c, a, "", more, Hit::Set(BUTTON, 18), false);
         self.pill(c, b, "", pick, Hit::Set(BUTTON, 19), false);
@@ -1719,20 +1746,19 @@ impl App {
                     if !self.want(f, &[u, "Mesin pencari sendiri"]) {
                         continue;
                     }
-                    let r = self.next(c, f, s(64));
-                    let r = RECT { left: f.x, right, top: r.top, bottom: r.bottom - s(8) };
+                    let r = self.next(c, f, s(TWO_ROW));
                     if r.bottom > area.top && r.top < area.bottom {
                         let (h, on) = (Hit::Set(OWN_USE, i as u8), self.set.own_search() == Some(i));
-                        let end = right - s(94);
-                        self.card(c, &r, self.glow(h));
+                        let end = right - s(76);
+                        self.flat_row(c, &r, self.glow(h));
                         self.hits.push((r, h));
                         if on {
-                            c.text("\u{E73E}", &rect(r.left + s(12), r.top, s(28), s(56)), &self.fonts.icon, ac, CENTER);
+                            c.text("\u{E73E}", &RECT { left: f.x, right: f.x + s(20), ..r }, &self.fonts.icon, ac, CENTER);
                         }
-                        c.text(host_of(u).trim_start_matches("www."), &rect(r.left + s(46), r.top + s(7), end - r.left - s(46), s(22)), &self.fonts.bold, k.text, LEFT);
-                        c.text(u, &rect(r.left + s(46), r.top + s(28), end - r.left - s(46), s(20)), &self.fonts.small, k.dim, LEFT);
-                        self.button(c, rect(right - s(84), r.top + s(11), s(34), s(34)), "\u{E70F}", Hit::Set(OWN_EDIT, i as u8), true, Some(k.dim));
-                        self.button(c, rect(right - s(46), r.top + s(11), s(34), s(34)), "\u{E74D}", Hit::Set(OWN_DROP, i as u8), true, Some(k.dim));
+                        let cy = (r.top + r.bottom) / 2;
+                        self.two_lines(c, f.x + s(30), end, cy, host_of(u).trim_start_matches("www."), u, k.text);
+                        self.button(c, rect(right - s(66), cy - s(15), s(30), s(30)), "\u{E70F}", Hit::Set(OWN_EDIT, i as u8), true, Some(k.dim));
+                        self.button(c, rect(right - s(30), cy - s(15), s(30), s(30)), "\u{E74D}", Hit::Set(OWN_DROP, i as u8), true, Some(k.dim));
                     }
                 }
                 self.set_toggle(c, f, "Lengkapi alamat saat mengetik", "Dari bookmark dan situs yang pernah kamu buka, lalu tekan Enter", 18);
@@ -1774,12 +1800,11 @@ impl App {
                     if !self.want(f, &[d, "Situs yang tidak ditidurkan"]) {
                         continue;
                     }
-                    let r = self.next(c, f, s(52));
-                    let r = RECT { left: f.x, right, top: r.top, bottom: r.bottom - s(8) };
+                    let r = self.next(c, f, s(LINE_ROW));
                     if r.bottom > area.top && r.top < area.bottom {
-                        self.card(c, &r, 0.0);
-                        c.text(d, &RECT { left: r.left + s(18), right: right - s(56), ..r }, &self.fonts.ui, k.text, LEFT);
-                        self.button(c, rect(right - s(46), r.top + s(5), s(34), s(34)), "\u{E74D}", Hit::Set(UNWAKE, i as u8), true, Some(k.dim));
+                        self.flat_row(c, &r, 0.0);
+                        c.text(d, &RECT { left: f.x + s(30), right: right - s(40), ..r }, &self.fonts.ui, k.text, LEFT);
+                        self.button(c, rect(right - s(30), r.top + s(2), s(30), s(30)), "\u{E74D}", Hit::Set(UNWAKE, i as u8), true, Some(k.dim));
                     }
                 }
                 self.set_button(c, f, "Padamkan tab lain", "Tidurkan semua tab lain sekarang, tanpa menutupnya", "Padamkan", 5, false);
@@ -1810,21 +1835,21 @@ impl App {
             }
             SPEED => {
                 if self.want(f, &["Pemakaian memori", "Rincian"]) {
-                    let y = self.next(c, f, s(124)).top;
+                    let y = self.next(c, f, s(86)).top;
                     let total = self.mem_total();
-                    let ring = rect(f.x, y + s(4), s(92), s(92));
-                    c.arc(&ring, s(9), op(k.hover), 0.0, 360.0);
-                    c.arc(&ring, s(9), ga, -90.0, (360.0 * self.heat()).max(4.0));
+                    let ring = rect(f.x, y + s(4), s(70), s(70));
+                    c.arc(&ring, s(7), op(k.hover), 0.0, 360.0);
+                    c.arc(&ring, s(7), ga, -90.0, (360.0 * self.heat()).max(4.0));
                     c.text(&format!("{:.0}%", self.heat() * 100.0), &ring, &self.fonts.bold, k.text, CENTER);
                     let bw = c.text_width(tr("Rincian"), &self.fonts.semi) + s(64);
-                    let (tx, tw) = (f.x + s(116), f.w - s(128) - bw);
-                    c.text(&format!("{total} MB"), &rect(tx, y + s(6), tw, s(40)), &self.fonts.head, k.text, LEFT);
+                    let (tx, tw) = (f.x + s(88), f.w - s(100) - bw);
+                    c.text(&format!("{total} MB"), &rect(tx, y + s(1), tw, s(34)), &self.fonts.head, k.text, LEFT);
                     let asleep = self.tabs.iter().filter(|t| t.view.as_ref().is_some_and(|v| v.suspended)).count();
                     let unloaded = self.tabs.iter().filter(|t| t.page == Page::Web && t.view.is_none()).count();
                     let own = self.mem.first().map_or(0.0, |m| m.bytes as f64 / 1048576.0);
-                    c.text(&trf("Aplikasi Gennium {} MB, sisanya mesin web", &[&format!("{own:.1}")]), &rect(tx, y + s(48), tw, s(22)), &self.fonts.ui, k.dim, LEFT);
-                    c.text(&trf("{} tab tidur  ·  {} tab belum dimuat", &[&asleep, &unloaded]), &rect(tx, y + s(70), tw, s(22)), &self.fonts.ui, k.dim, LEFT);
-                    self.pill(c, rect(right - bw, y + s(31), bw, s(38)), "\u{E950}", "Rincian", Hit::Set(BUTTON, 2), false);
+                    c.text(&trf("Aplikasi Gennium {} MB, sisanya mesin web", &[&format!("{own:.1}")]), &rect(tx, y + s(35), tw, s(20)), &self.fonts.ui, k.dim, LEFT);
+                    c.text(&trf("{} tab tidur  ·  {} tab belum dimuat", &[&asleep, &unloaded]), &rect(tx, y + s(53), tw, s(20)), &self.fonts.ui, k.dim, LEFT);
+                    self.pill(c, rect(right - bw, y + s(39 - KNOB / 2), bw, s(KNOB)), "\u{E950}", "Rincian", Hit::Set(BUTTON, 2), false);
                 }
                 let sel = LIMITS.iter().position(|v| *v == self.set.mem_limit).unwrap_or(2);
                 self.set_pick(c, f, "Batas memori", "Lewat batas, tab lain langsung ditidurkan", &["Mati", "500 MB", "800 MB", "1.5 GB"], sel, LIMIT);
@@ -1848,13 +1873,13 @@ impl App {
                 if shown.is_empty() {
                     return;
                 }
-                let gap = s(10);
+                let gap = s(28);
                 let cols = if f.w >= s(620) { 2 } else { 1 };
                 let cw = (f.w - (cols - 1) * gap) / cols;
-                let top = self.next(c, f, (shown.len() as i32 + cols - 1) / cols * s(58) + gap).top + gap;
+                let top = self.next(c, f, (shown.len() as i32 + cols - 1) / cols * s(LINE_ROW)).top;
                 for (n, i) in shown.into_iter().enumerate() {
                     let n = n as i32;
-                    let r = rect(f.x + n % cols * (cw + gap), top + n / cols * s(58), cw, s(50));
+                    let r = rect(f.x + n % cols * (cw + gap), top + n / cols * s(LINE_ROW), cw, s(LINE_ROW));
                     if r.bottom < area.top || r.top > area.bottom {
                         continue;
                     }
@@ -1862,17 +1887,18 @@ impl App {
                         Some(a) => (a.label, keys::names(keys::now(i)), Some(Hit::Set(KEY, i as u8))),
                         None => ("Cari di halaman", keys::find_names(), None),
                     };
-                    self.card(c, &r, h.map_or(0.0, |h| self.glow(h)));
+                    self.last_row.set((r.top, 0));
+                    self.flat_row(c, &RECT { left: r.left - s(18), right: r.right + s(18), ..r }, h.map_or(0.0, |h| self.glow(h)));
                     if let Some(h) = h {
                         self.hits.push((r, h));
                     }
-                    let mut kx = r.right - s(12);
+                    let mut kx = r.right;
                     for key in names.iter().rev() {
-                        let kw = (c.text_width(key, &self.fonts.semi) + s(18)).max(s(30));
-                        self.key_cap(c, rect(kx - kw, r.top + s(11), kw, s(27)), key, &self.fonts.semi);
-                        kx -= kw + s(6);
+                        let kw = (c.text_width(key, &self.fonts.semi) + s(14)).max(s(26));
+                        self.key_cap(c, rect(kx - kw, r.top + s(5), kw, s(22)), key, &self.fonts.semi);
+                        kx -= kw + s(5);
                     }
-                    c.text(tr(name), &RECT { left: r.left + s(18), top: r.top, right: kx, bottom: r.bottom }, &self.fonts.bold, if h.is_some() { k.text } else { k.dim }, LEFT);
+                    c.text(tr(name), &RECT { right: kx, ..r }, &self.fonts.ui, if h.is_some() { k.text } else { k.dim }, LEFT);
                 }
             }
             DATA => {
@@ -1896,12 +1922,12 @@ impl App {
                 f.also = "Gennium WebView2";
                 let v = trf("Versi {}", &[&env!("CARGO_PKG_VERSION")]);
                 if self.want(f, &[&v]) {
-                    let y = self.next(c, f, s(112)).top;
-                    c.logo(f.x, y + s(4), s(84));
-                    c.text(look::NAME, &rect(f.x + s(108), y + s(2), f.w - s(108), s(40)), &self.fonts.head, k.text, LEFT);
-                    c.text(&v, &rect(f.x + s(108), y + s(42), f.w - s(108), s(24)), &self.fonts.bold, ac, LEFT);
+                    let y = self.next(c, f, s(84)).top;
+                    c.logo(f.x, y + s(6), s(64));
+                    c.text(look::NAME, &rect(f.x + s(84), y + s(2), f.w - s(84), s(34)), &self.fonts.head, k.text, LEFT);
+                    c.text(&v, &rect(f.x + s(84), y + s(35), f.w - s(84), s(20)), &self.fonts.bold, ac, LEFT);
                     let e = trf("Aplikasi ditulis dengan Rust  ·  Mesin web: WebView2 {}", &[&engine::version()]);
-                    c.text(&e, &rect(f.x + s(108), y + s(66), f.w - s(108), s(24)), &self.fonts.ui, k.dim, LEFT);
+                    c.text(&e, &rect(f.x + s(84), y + s(54), f.w - s(84), s(20)), &self.fonts.ui, k.dim, LEFT);
                 }
                 if crate::store::package().is_none() && crate::update::source().is_some() {
                     self.set_toggle(c, f, "Beri tahu versi baru", "Gennium menanyakan rilis terbaru ke GitHub", 4);
@@ -1914,7 +1940,7 @@ impl App {
     /// Width of the settings menu on the left. In a narrow window only its icons are left.
     fn nav_w(&self, w: i32) -> (bool, i32) {
         let wide = w >= self.s(820);
-        (wide, self.s(if wide { 256 } else { 64 }))
+        (wide, self.s(if wide { 232 } else { 56 }))
     }
 
     /// Box around the search in the settings: in the menu, or above the settings when the menu is narrow.
@@ -1923,9 +1949,9 @@ impl App {
         let w = self.content.right - self.content.left;
         let (wide, nw) = self.nav_w(w);
         if wide {
-            rect(s(16), self.content.top + s(20), nw - s(32), s(38))
+            rect(s(12), self.content.top + s(14), nw - s(24), s(32))
         } else {
-            rect(nw + s(26), self.content.top + s(12), (w - nw - s(52)).max(s(120)), s(38))
+            rect(nw + s(28), self.content.top + s(10), (w - nw - s(56)).max(s(120)), s(32))
         }
     }
 
@@ -1940,19 +1966,19 @@ impl App {
         c.fill(&area, k.page);
 
         let (wide, nw) = self.nav_w(area.right);
-        let side = if area.right >= s(1040) { s(60) } else { s(34) };
+        let side = if area.right >= s(1040) { s(48) } else { s(28) };
         let x = nw + side;
         let w = (area.right - x - side).clamp(s(200), s(860));
         let sec = self.section.min(SECTIONS.len() - 1);
         let words: Vec<String> = self.seek.to_lowercase().split_whitespace().map(str::to_string).collect();
         let finding = !words.is_empty();
-        let pin = if wide { 0 } else { s(54) };
-        let y0 = area.top + pin + s(26) - self.scroll;
+        let pin = if wide { 0 } else { s(46) };
+        let y0 = area.top + pin + s(14) - self.scroll;
 
         self.flat.set(true);
         self.last_row.set((i32::MIN, 0));
-        let mut f = Flow { x, w, y: y0 + s(100), first: true, words, ..Default::default() };
-        let hero = rect(x, y0 - s(6), w, s(88));
+        let mut f = Flow { x, w, y: y0 + s(BELOW), first: true, words, ..Default::default() };
+        let hero = rect(x, y0, w, s(HERO));
         let (title, sub, none) = if finding {
             for (i, (name, ..)) in SECTIONS.iter().enumerate() {
                 (f.place, f.sub, f.head) = (tr(name).into(), String::new(), Some(tr(name).into()));
@@ -1971,7 +1997,7 @@ impl App {
         self.last_row.set((i32::MIN, 0));
 
         self.hero(&c, buf, hero, &title, &sub, 0, if finding { Orb::Hole } else { ORBS[sec] }, none);
-        self.scroll_max = (f.y + self.scroll + s(28) - area.bottom).max(0);
+        self.scroll_max = (f.y + self.scroll + s(20) - area.bottom).max(0);
 
         // the menu and the search box, drawn last so that they are always on top
         if !wide {
@@ -1981,32 +2007,32 @@ impl App {
         c.fill(&RECT { right: nw, ..area }, k.page);
         c.fill(&RECT { left: nw - 1, right: nw, ..area }, k.hover);
         // In short windows the spacing tightens so that every entry stays visible.
-        let top = area.top + if wide { s(64) } else { s(16) };
+        let top = area.top + if wide { s(54) } else { s(12) };
         let groups = SECTIONS.iter().filter(|x| !x.3.is_empty()).count() as i32;
         let full = area.bottom - top - s(12);
-        let head = if wide && full >= groups * s(30) + SECTIONS.len() as i32 * s(28) { s(30) } else { 0 };
-        let step = ((full - groups * head) / SECTIONS.len() as i32).clamp(s(20), s(42));
+        let head = if wide && full >= groups * s(28) + SECTIONS.len() as i32 * s(26) { s(28) } else { 0 };
+        let step = ((full - groups * head) / SECTIONS.len() as i32).clamp(s(20), s(32));
         let mut y = top;
         for (i, (name, _, g, group)) in SECTIONS.iter().enumerate() {
             if !group.is_empty() && head > 0 {
-                c.text(tr(group), &rect(s(28), y, nw - s(40), head), &self.fonts.small, k.dim, LEFT);
+                c.text(tr(group), &rect(s(22), y, nw - s(34), head), &self.fonts.small, k.dim, LEFT);
                 y += head;
             }
             let hit = Hit::Nav(i);
-            let edge = if wide { s(16) } else { s(9) };
-            let r = rect(edge, y, nw - 2 * edge, step - s(3).min(step / 8));
+            let edge = if wide { s(12) } else { s(8) };
+            let r = rect(edge, y, nw - 2 * edge, step - s(2).min(step / 8));
             y += step;
             let v = self.glow(hit);
             let on = i == sec && !finding;
             if on {
-                c.round2(&r, s(10), 0x59 << 24 | ga & 0xffffff, 0x2b << 24 | gb & 0xffffff);
+                c.round2(&r, s(9), 0x59 << 24 | ga & 0xffffff, 0x2b << 24 | gb & 0xffffff);
             } else if v > 0.0 {
                 c.round(&r, s(10), ((v * 255.0) as u32) << 24 | k.field);
             }
             let fg = if on { k.text } else { lerp(k.dim, k.text, v.max(0.5)) };
-            c.text(g, &rect(r.left + s(12), r.top, s(22), r.bottom - r.top), &self.fonts.icon, if on { ac } else { lerp(k.dim, k.text, v) }, CENTER);
+            c.text(g, &rect(r.left + s(9), r.top, s(22), r.bottom - r.top), &self.fonts.icon, if on { ac } else { lerp(k.dim, k.text, v) }, CENTER);
             if wide {
-                c.text(tr(name), &rect(r.left + s(46), r.top, r.right - r.left - s(54), r.bottom - r.top), &self.fonts.bold, fg, LEFT);
+                c.text(tr(name), &rect(r.left + s(40), r.top, r.right - r.left - s(46), r.bottom - r.top), &self.fonts.ui, fg, LEFT);
             }
             self.hits.push((r, hit));
         }
@@ -2033,7 +2059,7 @@ impl App {
         c.corners(r, self.s(16), op(page));
     }
 
-    /// The title of a page on a strip of sky, 88 high. `taken` = width used by buttons at its far end. When there is
+    /// The title of a page on a strip of sky, `HERO` high. `taken` = width used by buttons at its far end. When there is
     /// nothing to list, `none` says so, and the sky opens up to a height of `SKY_H`.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn hero(&self, c: &Canvas, buf: &Surface, r: RECT, title: &str, sub: &str, taken: i32, orb: Orb, none: &str) {
@@ -2041,15 +2067,15 @@ impl App {
         let mut w = r.right - r.left - s(20) - taken;
         if none.is_empty() {
             let roomy = w >= s(440);
-            self.sky(c, buf, &r, orb, (w - s(104), s(44)), if roomy { s(31) } else { 0 });
-            w -= if roomy { s(214) } else { 0 };
+            self.sky(c, buf, &r, orb, (w - s(88), s(HERO / 2)), if roomy { s(23) } else { 0 });
+            w -= if roomy { s(180) } else { 0 };
         } else {
             let wide = r.right - r.left;
             self.sky(c, buf, &RECT { bottom: r.top + s(SKY_H), ..r }, orb, (wide / 2, s(172)), s(50));
             c.text(none, &rect(r.left + s(24), r.top + s(262), wide - s(48), s(28)), &self.fonts.bold, 0xffffff, CENTER);
         }
-        c.text(title, &rect(r.left + s(24), r.top + s(13), w - s(24), s(38)), &self.fonts.head, 0xffffff, LEFT);
-        c.text(sub, &rect(r.left + s(24), r.top + s(50), w - s(24), s(22)), &self.fonts.ui, look::SOFT, LEFT);
+        c.text(title, &rect(r.left + s(20), r.top + s(4), w - s(20), s(34)), &self.fonts.head, 0xffffff, LEFT);
+        c.text(sub, &rect(r.left + s(20), r.top + s(39), w - s(20), s(20)), &self.fonts.ui, look::SOFT, LEFT);
     }
 
     /// One key of a shortcut, drawn as a key cap.
@@ -2108,8 +2134,8 @@ impl App {
             c.ring(&inset(&r, -s(2)), s(16), s(2), a | ga & 0xffffff, a | gb & 0xffffff);
         }
         let name = if last { "Gambar sendiri" } else if plain { "Polos" } else { scene::NAMES[i] };
-        c.text(tr(name), &rect(r.left + s(4), r.bottom + s(5), r.right - r.left - s(8), s(24)), &self.fonts.semi, if on { k.text } else { lerp(k.dim, k.text, g) }, LEFT);
-        self.hits.push((RECT { bottom: r.bottom + s(28), ..r }, hit));
+        c.text(tr(name), &rect(r.left + s(4), r.bottom + s(4), r.right - r.left - s(8), s(18)), &self.fonts.semi, if on { k.text } else { lerp(k.dim, k.text, g) }, LEFT);
+        self.hits.push((RECT { bottom: r.bottom + s(22), ..r }, hit));
     }
 
     pub(super) fn accent_row(&mut self, c: &Canvas, r: RECT) {
@@ -2119,7 +2145,7 @@ impl App {
         self.row_card(c, r, "Tema", THEMES[self.set.accent.min(THEMES.len() - 1)].0, left, 0.0);
         for (i, a) in THEMES.iter().enumerate() {
             let hit = Hit::Set(ACCENT, i as u8);
-            let d = rect(left + i as i32 * s(37) + s(5), r.top + s(20), s(28), s(28));
+            let d = rect(left + i as i32 * s(37) + s(6), (r.top + r.bottom) / 2 - s(13), s(26), s(26));
             let g = self.glow(hit);
             if self.set.accent == i {
                 c.ring(&inset(&d, -s(4)), s(18), s(2), op(a.1), op(a.2));
@@ -2181,33 +2207,29 @@ impl App {
         let k = self.col();
         let dpi = self.dpi;
         let s = move |v: i32| v * dpi / 96;
-        let gap = s(12);
+        let (gap, th) = (s(8), s(50));
         let (ga, gb) = self.grad();
         let cols = if w >= s(640) { 4 } else { 2 };
         let tw = (w - (cols - 1) * gap) / cols;
         for (i, d) in DNS.iter().enumerate() {
-            let r = rect(x + (i as i32 % cols) * (tw + gap), y + (i as i32 / cols) * (s(100) + gap), tw, s(100));
+            let r = rect(x + (i as i32 % cols) * (tw + gap), y + (i as i32 / cols) * (th + gap), tw, th);
             let hit = Hit::Set(DNSKEY, i as u8);
             let on = self.set.dns == i;
             let g = self.glow(hit);
             if on {
-                c.round2(&inset(&r, -s(2)), s(18), ga, gb);
-                c.round(&r, s(16), op(lerp(k.field, k.hover, g * 0.35)));
+                c.round2(&inset(&r, -s(2)), s(16), ga, gb);
+                c.round(&r, s(14), op(lerp(k.field, k.hover, g * 0.35)));
             } else {
                 self.card(c, &r, g);
             }
-            let glyph = match i { 0 => "\u{E7F8}", 3 => "\u{EA18}", 4 => "\u{E733}", 6 => "\u{E716}", 7 => "\u{E70F}", _ => "\u{E774}" };
-            self.chip(c, r.left + s(14), r.top + s(30), s(34), glyph);
-            if on {
-                c.text("\u{E73E}", &rect(r.right - s(38), r.top + s(16), s(28), s(28)), &self.fonts.icon, self.ac(), CENTER);
-            }
+            let glyph = match i { _ if on => "\u{E73E}", 0 => "\u{E7F8}", 3 => "\u{EA18}", 4 => "\u{E733}", 6 => "\u{E716}", 7 => "\u{E70F}", _ => "\u{E774}" };
+            self.chip(c, r.left + s(11), r.top + th / 2, s(30), glyph);
             let sub = if i + 1 < DNS.len() { tr(d.1) } else if self.set.dns_own.is_empty() { tr("Server DoH pilihanmu") } else { host_of(&self.set.dns_own) };
-            c.text(tr(d.0), &rect(r.left + s(16), r.top + s(50), tw - s(28), s(24)), &self.fonts.bold, k.text, LEFT);
-            c.text(sub, &rect(r.left + s(16), r.top + s(72), tw - s(28), s(20)), &self.fonts.small, k.dim, LEFT);
+            self.two_lines(c, r.left + s(50), r.right - s(8), r.top + th / 2, tr(d.0), sub, k.text);
             self.hits.push((r, hit));
         }
-        y += (DNS.len() as i32 + cols - 1) / cols * (s(100) + gap);
-        let r = rect(x - s(18), y, w + s(36), s(68));
+        y += (DNS.len() as i32 + cols - 1) / cols * (th + gap);
+        let r = rect(x - s(18), y, w + s(36), s(TWO_ROW));
         if self.env.is_some() && engine::dns_active() != self.dns_url() {
             self.button_row(c, r, "Terapkan sekarang", "Semua halaman yang terbuka akan dimuat ulang", "Terapkan", 7, true);
         } else {
@@ -2215,7 +2237,7 @@ impl App {
             let t = if self.set.dns == 0 { "DNS bawaan sistem dipakai" } else { "DNS pilihanmu dipakai" };
             self.row_card(c, r, t, safe, r.right - s(18), 0.0);
         }
-        y + s(68) + s(10)
+        y + s(TWO_ROW)
     }
 
     // ---- error page ----
@@ -2277,24 +2299,24 @@ impl App {
 
     /// Left edge of a segmented choice, without drawing it.
     pub(super) fn probe(&self, c: &Canvas, right: i32, labels: &[&str]) -> i32 {
-        right - self.s(8) - labels.iter().map(|l| c.text_width(tr(l), &self.fonts.semi) + self.s(26)).sum::<i32>()
+        right - self.s(6) - labels.iter().map(|l| c.text_width(tr(l), &self.fonts.semi) + self.s(22)).sum::<i32>()
     }
 
     pub(super) fn toggle_row(&mut self, c: &Canvas, r: RECT, title: &str, sub: &str, i: usize) {
         let hit = Hit::Set(TOGGLE, i as u8);
         let right = r.right - self.s(18);
-        self.row_card(c, r, title, sub, right - self.s(50), self.glow(hit));
-        self.toggle(c, right, (r.top + r.bottom) / 2, i);
+        self.row_card(c, r, title, sub, right - self.s(44), self.glow(hit));
+        self.toggle(c, right, (r.top + r.bottom) / 2, self.tog[i]);
         self.hits.push((r, hit));
     }
 
     #[allow(clippy::too_many_arguments)]
     pub(super) fn button_row(&mut self, c: &Canvas, r: RECT, title: &str, sub: &str, label: &str, id: u8, main: bool) {
-        let bw = c.text_width(tr(label), &self.fonts.semi) + self.s(40);
+        let bw = c.text_width(tr(label), &self.fonts.semi) + self.s(32);
         let right = r.right - self.s(18);
         self.row_card(c, r, title, sub, right - bw, 0.0);
         let cy = (r.top + r.bottom) / 2;
-        self.pill(c, rect(right - bw, cy - self.s(18), bw, self.s(36)), "", label, Hit::Set(BUTTON, id), main);
+        self.pill(c, rect(right - bw, cy - self.s(KNOB / 2), bw, self.s(KNOB)), "", label, Hit::Set(BUTTON, id), main);
     }
 
     pub(super) fn set_option(&mut self, key: u8, v: u8) {
@@ -2458,15 +2480,16 @@ impl App {
         let page = self.tabs[self.active].page;
         let w = s(860).min(area.right - s(40));
         let x = (area.right - w) / 2;
-        let rh = s(64);
+        let rh = s(LINE_ROW);
         let marks = if page == Page::Bookmarks { self.mark_rows() } else { Vec::new() };
         let n = if page == Page::Bookmarks { marks.len() } else { self.row_count() };
+        self.last_row.set((i32::MIN, 0));
         let finding = page == Page::Bookmarks && !self.seek.trim().is_empty();
-        let pin = if self.seek_shown() { s(48) } else { 0 };
+        let pin = if self.seek_shown() { s(42) } else { 0 };
         let from = self.hits.len();
-        self.scroll_max = (pin + s(130) + n as i32 * rh + s(20) - (area.bottom - area.top)).max(0);
-        let y0 = area.top + pin + s(20) - self.scroll;
-        let hero = rect(x, y0, w, s(88));
+        self.scroll_max = (pin + s(14 + BELOW + 20) + n as i32 * rh - (area.bottom - area.top)).max(0);
+        let y0 = area.top + pin + s(14) - self.scroll;
+        let hero = rect(x, y0, w, s(HERO));
         let (orb, sub) = match page {
             Page::Bookmarks if finding => (Orb::Beacon, trf("{} bookmark cocok", &[&n])),
             Page::History => (Orb::Trails, trf("{} kunjungan tersimpan di komputer ini", &[&n])),
@@ -2492,11 +2515,11 @@ impl App {
         };
         self.hero(&c, buf, hero, &head, &sub, bw, orb, none);
         if page == Page::History && n > 0 {
-            self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E74D}", "Hapus semua", Hit::ClearHistory, false);
+            self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E74D}", "Hapus semua", Hit::ClearHistory, false);
         } else if page == Page::Bookmarks {
-            self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E710}", "Tambah", Hit::AddMark, false);
+            self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E710}", "Tambah", Hit::AddMark, false);
         }
-        let y1 = y0 + s(100);
+        let y1 = y0 + s(BELOW);
         if page == Page::Memory {
             return self.paint_sites(&c, y1, x, w);
         }
@@ -2507,41 +2530,41 @@ impl App {
                 break;
             }
             let (title, sub, right, del) = self.row(i, &marks);
-            let r = rect(x, y, w, rh - s(8));
+            let r = rect(x, y, w, rh);
             let g = self.glow(Hit::Row(i)).max(self.glow(Hit::RowDel(i)));
-            self.card(&c, &r, g);
+            self.flat_row(&c, &r, g);
             self.hits.push((r, Hit::Row(i)));
             let cy = (r.top + r.bottom) / 2;
-            let mut end = r.right - s(16);
+            let mut end = r.right - s(18);
             let mut l = x + s(18);
             match marks.get(i) {
-                Some(e) => self.mark_badge(&c, *e, l, cy - s(13), s(26)),
-                None => self.badge(&c, &sub, &title, l, cy - s(13), s(26), self.logo(host_of(&sub)).as_ref()),
+                Some(e) => self.mark_badge(&c, *e, l, cy - s(9), s(18)),
+                None => self.badge(&c, &sub, &title, l, cy - s(9), s(18), self.logo(host_of(&sub)).as_ref()),
             }
-            l += s(42);
+            l += s(30);
             if del {
-                let d = rect(end - s(32), cy - s(16), s(32), s(32));
+                let d = rect(end - s(26), cy - s(13), s(26), s(26));
                 let v = self.glow(Hit::RowDel(i));
                 if v > 0.0 {
-                    c.round(&d, s(10), ((v * 255.0) as u32) << 24 | 0xe0263c);
+                    c.round(&d, s(8), ((v * 255.0) as u32) << 24 | 0xe0263c);
                 }
                 if g > 0.0 {
                     c.text("\u{E74D}", &d, &self.fonts.icon, lerp(k.dim, 0xffffff, v), CENTER);
                 }
                 self.hits.push((d, Hit::RowDel(i)));
-                end -= s(42);
+                end -= s(34);
             }
             if !right.is_empty() {
                 let tw = c.text_width(&right, &self.fonts.small) + s(4);
-                c.text(&right, &rect(end - tw, r.top, tw, r.bottom - r.top), &self.fonts.small, k.dim, RIGHT);
+                c.text(&right, &RECT { left: end - tw, right: end, ..r }, &self.fonts.small, k.dim, RIGHT);
                 end -= tw + s(12);
             }
-            let title = if title.is_empty() { &sub } else { &title };
-            if sub.is_empty() {
-                c.text(title, &RECT { left: l, top: r.top, right: end, bottom: r.bottom }, &self.fonts.bold, k.text, LEFT);
-            } else {
-                c.text(title, &RECT { left: l, top: cy - s(21), right: end, bottom: cy + s(1) }, &self.fonts.bold, k.text, LEFT);
-                c.text(&sub, &RECT { left: l, top: cy, right: end, bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
+            // The address has its own column.
+            let (name, address) = if title.is_empty() { (&sub, "") } else { (&title, sub.as_str()) };
+            let mid = if address.is_empty() { end } else { l + (x + w - l) * 9 / 20 };
+            c.text(name, &RECT { left: l, right: mid.min(end), ..r }, &self.fonts.ui, k.text, LEFT);
+            if !address.is_empty() && mid + s(16) < end {
+                c.text(short(address), &RECT { left: mid + s(16), right: end, ..r }, &self.fonts.small, k.dim, LEFT);
             }
         }
         if pin > 0 {
@@ -2554,28 +2577,28 @@ impl App {
         let k = self.col();
         let dpi = self.dpi;
         let s = move |v: i32| v * dpi / 96;
-        let (area, (ga, gb), rh) = (self.content, self.grad(), s(64));
+        let (area, (ga, gb), rh) = (self.content, self.grad(), s(LINE_ROW));
         let sites = self.mem_sites();
         let max = sites.iter().map(|m| m.bytes).max().unwrap_or(1).max(1);
         for (i, m) in sites.iter().enumerate() {
-            let r = rect(x, y1 + i as i32 * rh, w, rh - s(8));
+            let r = rect(x, y1 + i as i32 * rh, w, rh);
             if r.top > area.bottom {
                 break;
             }
             if r.bottom < area.top {
                 continue;
             }
-            let (cy, end, shared) = ((r.top + r.bottom) / 2, r.right - s(16), m.url.is_empty());
+            let (cy, end, shared) = ((r.top + r.bottom) / 2, r.right - s(18), m.url.is_empty());
             let asleep = !shared && m.asleep == m.tabs;
-            self.card(c, &r, if shared { 0.0 } else { self.glow(Hit::Row(i)) });
+            self.flat_row(c, &r, if shared { 0.0 } else { self.glow(Hit::Row(i)) });
             let host = host_of(&m.url);
             let (title, sub) = if shared {
-                self.chip(c, x + s(14), cy, s(34), "\u{E950}");
+                c.text("\u{E950}", &rect(x + s(18), r.top, s(18), rh), &self.fonts.icon, self.ac(), CENTER);
                 let own = self.mem.first().map_or(0.0, |m| m.bytes as f64 / 1048576.0);
                 (tr("Dipakai bersama semua tab"), trf("Aplikasi Gennium {} MB, sisanya mesin web", &[&format!("{own:.1}")]))
             } else {
                 self.hits.push((r, Hit::Row(i)));
-                self.badge(c, &m.url, host, x + s(18), cy - s(13), s(26), self.logo(host).as_ref());
+                self.badge(c, &m.url, host, x + s(18), cy - s(9), s(18), self.logo(host).as_ref());
                 let state = match () {
                     _ if m.tabs > 1 => trf("{} tab, {} tidur", &[&m.tabs, &m.asleep]),
                     _ if asleep => tr("Tidur").to_string(),
@@ -2584,22 +2607,24 @@ impl App {
                 };
                 (host, state)
             };
-            let full = s(240).min(w / 3);
-            let bar = rect(end - s(84) - full, cy - s(4), full, s(8));
-            c.round(&bar, s(4), op(k.hover));
+            let full = s(180).min(w / 4);
+            let bar = rect(end - s(78) - full, cy - s(3), full, s(6));
+            c.round(&bar, s(3), op(k.hover));
             if m.bytes > 0 {
-                c.round2(&RECT { right: bar.left + ((full as u64 * m.bytes / max) as i32).max(s(8)), ..bar }, s(4), ga, gb);
+                c.round2(&RECT { right: bar.left + ((full as u64 * m.bytes / max) as i32).max(s(6)), ..bar }, s(3), ga, gb);
             }
             c.text(&format!("{:.0} MB", m.bytes as f64 / 1048576.0), &rect(end - s(78), r.top, s(78), r.bottom - r.top), &self.fonts.semi, if asleep { k.dim } else { k.text }, RIGHT);
-            let (l, right) = (x + s(60), bar.left - s(12));
-            c.text(title, &RECT { left: l, top: cy - s(21), right, bottom: cy + s(1) }, &self.fonts.bold, if asleep { k.dim } else { k.text }, LEFT);
+            // What the tabs are doing has its own column.
+            let (l, right) = (x + s(48), bar.left - s(12));
+            let mid = l + (right - l) * 2 / 5;
+            c.text(title, &RECT { left: l, right: mid, ..r }, &self.fonts.ui, if asleep { k.dim } else { k.text }, LEFT);
             // The same moon as on a tab that is asleep.
-            let mut from = l;
+            let mut from = mid + s(12);
             if m.asleep > 0 && !shared {
-                c.outline(&[mark::crescent(((l + s(6)) as f32, (cy + s(10)) as f32), dpi as f32 / 96.0 * 4.6)], op(self.ac()));
+                c.outline(&[mark::crescent(((from + s(6)) as f32, cy as f32), dpi as f32 / 96.0 * 4.6)], op(self.ac()));
                 from += s(16);
             }
-            c.text(&sub, &RECT { left: from, top: cy, right, bottom: cy + s(20) }, &self.fonts.small, k.dim, LEFT);
+            c.text(&sub, &RECT { left: from, right, ..r }, &self.fonts.small, k.dim, LEFT);
         }
     }
 
@@ -2610,17 +2635,18 @@ impl App {
         let k = self.col();
         let c = Canvas::new(&buf);
         c.fill(&r, k.field);
-        let h = self.s(40);
+        let h = self.s(SUGG_ROW);
         for (i, b) in self.sugg.iter().enumerate() {
             let y = i as i32 * h;
             if i as i32 == self.sugg_sel {
-                c.round(&rect(self.s(4), y + self.s(2), r.right - self.s(8), h - self.s(4)), self.s(8), op(k.hover));
+                c.round(&rect(self.s(4), y + self.s(1), r.right - self.s(8), h - self.s(2)), self.s(8), op(k.hover));
             }
-            self.badge(&c, &b.url, &b.title, self.s(12), y + self.s(12), self.s(16), self.logo(host_of(&b.url)).as_ref());
+            self.badge(&c, &b.url, &b.title, self.s(12), y + (h - self.s(16)) / 2, self.s(16), self.logo(host_of(&b.url)).as_ref());
             let x = self.s(38);
             let w = r.right - x - self.s(10);
-            c.text(&b.title, &rect(x, y + self.s(3), w, self.s(18)), &self.fonts.ui, k.text, LEFT);
-            c.text(&b.url, &rect(x, y + self.s(20), w, self.s(16)), &self.fonts.small, k.dim, LEFT);
+            let tw = (c.text_width(&b.title, &self.fonts.ui) + self.s(4)).min(w * 3 / 5);
+            c.text(&b.title, &rect(x, y, tw, h), &self.fonts.ui, k.text, LEFT);
+            c.text(short(&b.url), &rect(x + tw + self.s(10), y, w - tw - self.s(10), h), &self.fonts.small, k.dim, LEFT);
         }
         buf.copy_to(dc, 0, 0);
     }

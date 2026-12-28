@@ -446,10 +446,13 @@ impl App {
         c.fill(&area, k.page);
         let w = s(860).min(area.right - s(40));
         let x = (area.right - w) / 2;
-        let rh = s(92);
         let n = self.dls.len();
-        self.scroll_max = (s(130) + n as i32 * rh - (area.bottom - area.top)).max(0);
-        let y0 = area.top + s(20) - self.scroll;
+        // Running downloads have a progress line below their text.
+        let going = |d: &Dl| matches!(d.state, State::Run | State::Paused);
+        let tall = |d: &Dl| s(if going(d) { TWO_ROW + 12 } else { TWO_ROW });
+        self.scroll_max = (s(14 + BELOW + 20) + self.dls.iter().map(tall).sum::<i32>() - (area.bottom - area.top)).max(0);
+        self.last_row.set((i32::MIN, 0));
+        let y0 = area.top + s(14) - self.scroll;
         let run = self.dls.iter().filter(|d| d.state == State::Run).count();
         let sub = if run > 0 {
             trf("{} berjalan  ·  {}/dtk", &[&run, &size(self.dls.iter().map(|d| d.speed).sum())])
@@ -459,21 +462,22 @@ impl App {
         let gone = self.dls.iter().filter(|d| d.gone).count();
         let bw = if gone > 0 { c.text_width(tr("Bersihkan yang hilang"), &self.fonts.semi) + s(62) } else { 0 };
         let sub = if gone > 0 { format!("{sub}  ·  {}", trf("{} hilang", &[&gone])) } else { sub };
-        self.hero(&c, buf, rect(x, y0, w, s(88)), tr("Unduhan"), &sub, bw, Orb::Comet, if n == 0 { tr("Belum ada unduhan") } else { "" });
+        self.hero(&c, buf, rect(x, y0, w, s(HERO)), tr("Unduhan"), &sub, bw, Orb::Comet, if n == 0 { tr("Belum ada unduhan") } else { "" });
         if gone > 0 {
-            self.pill(&c, rect(x + w - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E74D}", "Bersihkan yang hilang", Hit::Dl(0, TIDY), false);
+            self.pill(&c, rect(x + w - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E74D}", "Bersihkan yang hilang", Hit::Dl(0, TIDY), false);
         }
-        let y1 = y0 + s(100);
+        let mut y = y0 + s(BELOW);
         for at in 0..n {
             let i = n - 1 - at; // newest first
-            let r = rect(x, y1 + at as i32 * rh, w, rh - s(10));
+            let r = rect(x, y, w, tall(&self.dls[i]));
+            y = r.bottom;
             if r.top > area.bottom {
                 break;
             }
             if r.bottom < area.top {
                 continue;
             }
-            self.card(&c, &r, 0.0);
+            self.flat_row(&c, &r, 0.0);
             let d = &self.dls[i];
             let (state, part, name, host, info, why) = (d.state, d.part(), d.name(), d.host.clone(), d.info(), d.why);
             let gone = d.gone;
@@ -491,18 +495,17 @@ impl App {
             } else if state == State::Stopped && resumable {
                 acts.push(("\u{E768}", "Lanjut", 1, true));
             }
-            // Running downloads have a progress line below, so their text and buttons sit a little higher.
-            let going = matches!(state, State::Run | State::Paused);
-            let mid = if going { s(35) } else { (r.bottom - r.top) / 2 };
+            let going = going(d);
+            let mid = s(TWO_ROW / 2);
             let mut end = r.right - s(18);
             for (g, label, what, main) in acts {
                 let hit = Hit::Dl(i, what);
                 if label.is_empty() {
-                    self.button(&c, rect(end - s(32), r.top + mid - s(16), s(32), s(32)), g, hit, true, Some(k.dim));
-                    end -= s(38);
+                    self.button(&c, rect(end - s(30), r.top + mid - s(15), s(30), s(30)), g, hit, true, Some(k.dim));
+                    end -= s(36);
                 } else {
-                    let bw = c.text_width(tr(label), &self.fonts.semi) + s(56);
-                    self.pill(&c, rect(end - bw, r.top + mid - s(17), bw, s(34)), g, label, hit, main);
+                    let bw = c.text_width(tr(label), &self.fonts.semi) + s(48);
+                    self.pill(&c, rect(end - bw, r.top + mid - s(KNOB / 2), bw, s(KNOB)), g, label, hit, main);
                     end -= bw + s(8);
                 }
             }
@@ -512,17 +515,17 @@ impl App {
                 c.text(&pct, &rect(end - s(6) - pw, r.top + mid - s(20), pw, s(40)), &self.fonts.head, k.text, RIGHT);
                 end -= pw + s(14);
             }
-            let mut l = r.left + s(20);
-            c.text(&name, &RECT { left: l, top: r.top + mid - s(21), right: end - s(8), bottom: r.top + mid + s(1) }, &self.fonts.bold, if gone { k.dim } else { k.text }, LEFT);
+            let mut l = r.left + s(18);
+            c.text(&name, &RECT { left: l, top: r.top + mid - s(20), right: end - s(8), bottom: r.top + mid + s(2) }, &self.fonts.bold, if gone { k.dim } else { k.text }, LEFT);
             let info = if host.is_empty() { info } else { format!("{info}  ·  {host}") };
-            let line = RECT { left: l, top: r.top + mid + s(1), right: end - s(8), bottom: r.top + mid + s(21) };
+            let line = RECT { left: l, top: r.top + mid - s(1), right: end - s(8), bottom: r.top + mid + s(19) };
             if state == State::Stopped || gone {
                 c.text("\u{E7BA}", &RECT { right: l + s(16), ..line }, &self.fonts.icon, 0xe0263c, CENTER);
                 l += s(22);
             }
             c.text(&info, &RECT { left: l, ..line }, &self.fonts.small, k.dim, LEFT);
             if going {
-                let bar = rect(r.left + s(20), r.bottom - s(17), r.right - r.left - s(38), s(5));
+                let bar = rect(r.left + s(18), r.bottom - s(13), r.right - r.left - s(36), s(5));
                 c.round(&bar, s(2), op(k.hover));
                 let fill = ((bar.right - bar.left) as f32 * part) as i32;
                 if fill > 0 {

@@ -670,11 +670,12 @@ impl App {
         c.fill(&area, k.page);
         let w = s(860).min(area.right - s(40));
         let x = (area.right - w) / 2;
-        let rh = s(82);
+        let rh = s(TWO_ROW);
         let list: Vec<usize> = self.live_exts().map(|(i, _)| i).collect();
-        self.scroll_max = (s(130) + list.len() as i32 * rh - (area.bottom - area.top)).max(0);
-        let y0 = area.top + s(20) - self.scroll;
-        let hero = rect(x, y0, w, s(88));
+        self.last_row.set((i32::MIN, 0));
+        self.scroll_max = (s(14 + BELOW + 20) + list.len() as i32 * rh - (area.bottom - area.top)).max(0);
+        let y0 = area.top + s(14) - self.scroll;
+        let hero = rect(x, y0, w, s(HERO));
         let bw = c.text_width("Chrome Web Store", &self.fonts.semi) + s(62);
         // Loading a folder: a button with text when there is room for it, else only its icon.
         let lw = c.text_width(tr("Muat ekstensi"), &self.fonts.semi) + s(62);
@@ -686,71 +687,64 @@ impl App {
             _ => tr("Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Gennium."),
         };
         self.hero(&c, buf, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), bw + load, Orb::Moons, none);
-        self.pill(&c, rect(hero.right - s(20) - bw, y0 + s(25), bw, s(38)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+        self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
         // It has to be here: the puzzle icon only appears on the toolbar once an extension is installed.
         if !self.private {
-            let right = hero.right - s(32) - bw;
+            let right = hero.right - s(26) - bw;
             if roomy {
-                self.pill(&c, rect(right - lw, y0 + s(25), lw, s(38)), "\u{E8E5}", "Muat ekstensi", Hit::Ext(0, LOAD), false);
+                self.pill(&c, rect(right - lw, y0 + s((HERO - KNOB) / 2), lw, s(KNOB)), "\u{E8E5}", "Muat ekstensi", Hit::Ext(0, LOAD), false);
             } else {
-                self.button(&c, rect(right - s(34), y0 + s(27), s(34), s(34)), "\u{E8E5}", Hit::Ext(0, LOAD), true, Some(0xffffff));
+                self.button(&c, rect(right - s(KNOB), y0 + s((HERO - KNOB) / 2), s(KNOB), s(KNOB)), "\u{E8E5}", Hit::Ext(0, LOAD), true, Some(0xffffff));
             }
         }
-        let y1 = y0 + s(100);
+        let y1 = y0 + s(BELOW);
         for (at, i) in list.into_iter().enumerate() {
-            let r = rect(x, y1 + at as i32 * rh, w, rh - s(10));
+            let r = rect(x, y1 + at as i32 * rh, w, rh);
             if r.top > area.bottom {
                 break;
             }
             if r.bottom < area.top {
                 continue;
             }
-            self.card(&c, &r, 0.0);
+            self.flat_row(&c, &r, 0.0);
             let (on, name, about, more) = {
                 let e = &self.exts[i];
                 (e.on, format!("{}  {}", e.info.name, e.info.version), e.info.about.clone(), !e.info.options.is_empty())
             };
             let cy = (r.top + r.bottom) / 2;
             match &self.exts[i].icon {
-                Some(m) => c.image(m, &rect(x + s(18), cy - s(18), s(36), s(36))),
-                None => self.chip(&c, x + s(18), cy, s(36), "\u{EA86}"),
+                Some(m) => c.image(m, &rect(x + s(18), cy - s(14), s(28), s(28))),
+                None => self.chip(&c, x + s(18), cy, s(28), "\u{EA86}"),
             }
             let mut end = r.right - s(18);
-            let t = rect(end - s(46), cy - s(13), s(46), s(26));
-            if on {
-                c.round(&t, s(13), op(self.deep()));
-            } else {
-                c.round(&t, s(13), op(lerp(k.hover, k.dim, 0.35)));
-            }
-            c.round(&rect(t.left + if on { s(23) } else { s(3) }, t.top + s(3), s(20), s(20)), s(10), 0xffff_ffff);
+            let t = rect(end - s(40), cy - s(11), s(40), s(22));
+            self.toggle(&c, end, cy, on as u8 as f32);
             self.hits.push((inset(&t, -s(6)), Hit::Ext(i, SWITCH)));
             end = t.left - s(12);
-            self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E74D}", Hit::Ext(i, REMOVE), true, Some(k.dim));
-            end -= s(38);
+            self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E74D}", Hit::Ext(i, REMOVE), true, Some(k.dim));
+            end -= s(34);
             if more && on {
-                self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E713}", Hit::Ext(i, OPTIONS), true, Some(k.dim));
-                end -= s(38);
+                self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E713}", Hit::Ext(i, OPTIONS), true, Some(k.dim));
+                end -= s(34);
             }
             if self.exts[i].dev {
-                self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E72C}", Hit::Ext(i, RELOAD), true, Some(k.dim));
-                end -= s(38);
+                self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E72C}", Hit::Ext(i, RELOAD), true, Some(k.dim));
+                end -= s(34);
             }
             let held = self.exts[i].held.as_ref().map(|h| match h {
                 Held::Bad(v) => trf("Versi {} ditolak: paketnya rusak atau bukan yang asli", &[v]),
                 Held::More(v, ..) => trf("Versi {} meminta izin tambahan", &[v]),
             });
             if held.is_some() {
-                self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E7BA}", Hit::Ext(i, REVIEW), true, Some(0xe0912f));
-                end -= s(38);
+                self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E7BA}", Hit::Ext(i, REVIEW), true, Some(0xe0912f));
+                end -= s(34);
             }
             let pinned = self.exts[i].pin;
             let pc = if pinned { self.ac() } else { k.dim };
-            self.button(&c, rect(end - s(34), cy - s(17), s(34), s(34)), "\u{E718}", Hit::Ext(i, PIN), true, Some(pc));
-            end -= s(38);
-            let l = x + s(70);
-            c.text(&name, &RECT { left: l, top: cy - s(22), right: end - s(8), bottom: cy }, &self.fonts.bold, if on { k.text } else { k.dim }, LEFT);
-            let (line, ink) = held.as_ref().map_or((&about, k.dim), |h| (h, k.text));
-            c.text(line, &RECT { left: l, top: cy, right: end - s(8), bottom: cy + s(20) }, &self.fonts.small, ink, LEFT);
+            self.button(&c, rect(end - s(30), cy - s(15), s(30), s(30)), "\u{E718}", Hit::Ext(i, PIN), true, Some(pc));
+            end -= s(34);
+            let l = x + s(58);
+            self.two_lines(&c, l, end - s(8), cy, &name, held.as_ref().unwrap_or(&about), if on { k.text } else { k.dim });
         }
     }
 }
