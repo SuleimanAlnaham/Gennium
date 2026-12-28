@@ -182,6 +182,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>كيف أعرف أن الملفات آمنة؟</b></summary>
+
+يبني GitHub كل ملف علنًا من هذه الشفرة المصدرية على أجهزته، ويسجّل إصدار الشفرة الذي جاء منه. ويمكن لأي شخص التحقق من ذلك: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. كما يتحقق Gennium والتثبيت بسطر واحد من توقيع لا يوجد مفتاحه على GitHub. لذلك لا يستطيع حتى من يخترق الحساب هناك أن يدسّ ملفًا آخر.
+
+</details>
+
+<details>
 <summary><b>هل تعمل إضافات Chrome لدي؟</b></summary>
 
 على Windows تعمل في محرك Chromium. وعلى Mac تعمل في WebKit، حيث يعمل كثير منها ولا يعمل بعضها. ولا تعمل على Linux بعد.

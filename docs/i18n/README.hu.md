@@ -180,6 +180,13 @@ Igen, és a forráskód az Apache License 2.0 alatt nyílt.
 </details>
 
 <details>
+<summary><b>Honnan tudom, hogy a fájlok biztonságosak?</b></summary>
+
+A GitHub minden fájlt nyilvánosan, a saját gépein készít el ebből a forráskódból, és rögzíti, hogy a kód melyik változatából származik. Ezt bárki ellenőrizheti: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. A Gennium és az egysoros telepítő egy aláírást is ellenőriz, amelynek a kulcsa nincs a GitHubon. Így az sem tud más fájlt becsempészni, aki feltöri az ottani fiókot.
+
+</details>
+
+<details>
 <summary><b>Működnek a Chrome-bővítményeim?</b></summary>
 
 Windowson a Chromium motorjában futnak. Macen a WebKit futtatja őket, ahol sok működik, néhány nem. Linuxon még nem futnak.

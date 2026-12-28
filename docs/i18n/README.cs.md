@@ -180,6 +180,13 @@ Ano, a zdrojový kód je otevřený pod licencí Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Jak poznám, že jsou soubory bezpečné?</b></summary>
+
+GitHub sestavuje každý soubor veřejně z tohoto zdrojového kódu na vlastních strojích a zaznamenává, z které verze kódu pochází. Ověřit si to může každý: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium i instalace jedním řádkem navíc kontrolují podpis, jehož klíč na GitHubu není. Jiný soubor tak nepodstrčí ani ten, kdo by se do tamního účtu naboural.
+
+</details>
+
+<details>
 <summary><b>Fungují moje rozšíření z Chromu?</b></summary>
 
 Ve Windows běží v jádře Chromium. Na Macu běží ve WebKit, kde mnohá fungují a některá ne. V Linuxu zatím neběží.

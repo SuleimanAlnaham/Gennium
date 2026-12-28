@@ -180,6 +180,13 @@ Ja, und der Quellcode ist unter der Apache License 2.0 offen.
 </details>
 
 <details>
+<summary><b>Woher weiß ich, dass die Dateien sicher sind?</b></summary>
+
+GitHub baut jede Datei öffentlich aus diesem Quellcode, auf eigenen Rechnern, und hält fest, aus welchem Stand des Codes sie stammt. Das kann jeder prüfen: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium und die Installation in einer Zeile prüfen außerdem eine Signatur, deren Schlüssel nicht auf GitHub liegt. Selbst wer in das Konto dort eindringt, kann also keine andere Datei unterschieben.
+
+</details>
+
+<details>
 <summary><b>Funktionieren meine Chrome-Erweiterungen?</b></summary>
 
 Unter Windows laufen sie in der Chromium-Engine. Auf dem Mac laufen sie in WebKit; viele funktionieren, einige nicht. Unter Linux laufen sie noch nicht.

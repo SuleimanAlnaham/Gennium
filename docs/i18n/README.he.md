@@ -182,6 +182,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>איך אדע שהקבצים בטוחים?</b></summary>
+
+GitHub בונה כל קובץ בגלוי מקוד המקור הזה, במחשבים שלו, ורושם מאיזו גרסה של הקוד הוא הגיע. כל אחד יכול לבדוק זאת: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium וההתקנה בשורה אחת בודקים גם חתימה שהמפתח שלה אינו נמצא ב-GitHub. לכן גם מי שיפרוץ לחשבון שם לא יוכל להשחיל קובץ אחר.
+
+</details>
+
+<details>
 <summary><b>האם ההרחבות שלי מ-Chrome יעבדו?</b></summary>
 
 ב-Windows הן פועלות במנוע Chromium. ב-Mac הן פועלות ב-WebKit, שבו רבות עובדות וחלקן לא. ב-Linux הן עדיין לא פועלות.

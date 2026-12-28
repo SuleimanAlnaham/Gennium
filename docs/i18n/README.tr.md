@@ -180,6 +180,13 @@ Evet, kaynak kodu da Apache License 2.0 ile açıktır.
 </details>
 
 <details>
+<summary><b>Dosyaların güvenli olduğunu nereden bileceğim?</b></summary>
+
+GitHub her dosyayı bu kaynak koddan, kendi makinelerinde ve herkesin gözü önünde derler; kodun hangi sürümünden geldiğini de kaydeder. Bunu herkes denetleyebilir: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium ve tek satırlık yükleyici ayrıca, anahtarı GitHub’da bulunmayan bir imzayı denetler. Yani oradaki hesaba sızan biri bile başka bir dosya sokamaz.
+
+</details>
+
+<details>
 <summary><b>Chrome uzantılarım çalışır mı?</b></summary>
 
 Windows’ta Chromium motorunda çalışırlar. Mac’te WebKit içinde çalışırlar; çoğu çalışır, bazıları çalışmaz. Linux’ta henüz çalışmazlar.

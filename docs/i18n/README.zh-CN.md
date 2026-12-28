@@ -180,6 +180,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>我怎么知道这些文件是安全的？</b></summary>
+
+每个文件都由 GitHub 在自己的机器上，用这份源代码公开构建，并记录它来自哪个版本的代码。任何人都可以核实：`gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`。Gennium 和一行命令安装程序还会检查签名，而签名的密钥不在 GitHub 上。因此，即使有人侵入那里的账号，也无法混入别的文件。
+
+</details>
+
+<details>
 <summary><b>我的 Chrome 扩展程序能用吗？</b></summary>
 
 在 Windows 上，它们在 Chromium 引擎中运行。在 Mac 上，它们在 WebKit 中运行，许多可用，有些不行。在 Linux 上暂时还不能运行。

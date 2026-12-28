@@ -180,6 +180,13 @@ Ya, dan kode sumbernya terbuka dengan Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Bagaimana saya tahu berkasnya aman?</b></summary>
+
+GitHub membangun setiap berkas secara terbuka dari kode sumber ini, di mesinnya sendiri, dan mencatat dari versi kode mana berkas itu berasal. Siapa pun dapat memeriksanya: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium dan pemasang satu baris juga memeriksa tanda tangan yang kuncinya tidak ada di GitHub. Jadi orang yang membobol akun di sana pun tidak dapat menyusupkan berkas lain.
+
+</details>
+
+<details>
 <summary><b>Apakah ekstensi Chrome saya berjalan?</b></summary>
 
 Di Windows, ekstensi berjalan di mesin Chromium. Di Mac, ekstensi berjalan di WebKit; banyak yang berjalan dan beberapa tidak. Di Linux, ekstensi belum berjalan.

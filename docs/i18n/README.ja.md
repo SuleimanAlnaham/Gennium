@@ -180,6 +180,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>ファイルが安全だとどうすればわかりますか？</b></summary>
+
+どのファイルも、GitHub が自社のマシン上でこのソースコードから公開の場でビルドし、どの版のコードから作られたかを記録しています。これは誰でも確認できます：`gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`。Gennium と 1 行のインストーラーは署名も確認しますが、その鍵は GitHub 上にはありません。そのため、GitHub のアカウントに侵入した人でも別のファイルを紛れ込ませることはできません。
+
+</details>
+
+<details>
 <summary><b>Chrome の拡張機能は動きますか？</b></summary>
 
 Windows では Chromium エンジンで動きます。Mac では WebKit で動き、多くは使えますが、使えないものもあります。Linux ではまだ動きません。

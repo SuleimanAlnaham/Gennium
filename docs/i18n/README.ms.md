@@ -180,6 +180,13 @@ Ya, dan kod sumbernya terbuka di bawah Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Bagaimanakah saya tahu bahawa fail ini selamat?</b></summary>
+
+GitHub membina setiap fail secara terbuka daripada kod sumber ini, pada mesinnya sendiri, dan merekodkan versi kod asalnya. Sesiapa sahaja boleh menyemaknya: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium dan pemasang satu baris turut menyemak tandatangan yang kuncinya tiada di GitHub. Jadi, orang yang menceroboh akaun di sana pun tidak dapat menyeludup fail lain.
+
+</details>
+
+<details>
 <summary><b>Adakah sambungan Chrome saya berfungsi?</b></summary>
 
 Pada Windows, sambungan berjalan dalam enjin Chromium. Pada Mac, sambungan berjalan dalam WebKit; banyak yang berfungsi dan sesetengahnya tidak. Pada Linux, sambungan belum berfungsi.

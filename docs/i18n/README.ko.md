@@ -180,6 +180,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>파일이 안전한지 어떻게 알 수 있나요?</b></summary>
+
+모든 파일은 GitHub가 자체 컴퓨터에서 이 소스 코드로 공개적으로 빌드하며, 어느 버전의 코드에서 나왔는지 기록합니다. 누구나 확인할 수 있습니다: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium과 한 줄 설치 프로그램은 서명도 확인하는데, 그 키는 GitHub에 없습니다. 따라서 GitHub 계정에 침입한 사람도 다른 파일을 끼워 넣을 수 없습니다.
+
+</details>
+
+<details>
 <summary><b>내 Chrome 확장 프로그램이 작동하나요?</b></summary>
 
 Windows에서는 Chromium 엔진에서 실행됩니다. Mac에서는 WebKit에서 실행되며, 많은 것이 작동하고 일부는 작동하지 않습니다. Linux에서는 아직 실행되지 않습니다.

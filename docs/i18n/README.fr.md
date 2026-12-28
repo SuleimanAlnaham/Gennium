@@ -180,6 +180,13 @@ Oui, et le code source est ouvert sous Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Comment savoir si les fichiers sont sûrs ?</b></summary>
+
+GitHub construit chaque fichier au vu de tous à partir de ce code source, sur ses propres machines, et note de quelle version du code il provient. Chacun peut le vérifier : `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium et l’installation en une ligne vérifient aussi une signature dont la clé ne se trouve pas sur GitHub. Même une personne qui s’introduirait dans le compte ne pourrait donc pas glisser un autre fichier.
+
+</details>
+
+<details>
 <summary><b>Mes extensions Chrome fonctionnent-elles ?</b></summary>
 
 Sur Windows, elles tournent dans le moteur Chromium. Sur Mac, elles tournent dans WebKit, où beaucoup fonctionnent et certaines non. Sur Linux, elles ne fonctionnent pas encore.

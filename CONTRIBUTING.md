@@ -53,6 +53,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `setup/` | The installer and uninstaller for Windows, and the installers in one line for all systems: `install.sh` and `install.ps1`, which every build tries with `try.sh` |
 | `assets/` | Icons (made by `tools/icons.py`; those of the interface on Linux by `tools/fluent.py`), the ad blocker, and the texts of the interface |
 | `store/` | Packaging for the Microsoft Store |
+| `site/` | The look of [the website](https://mubaroqadb.github.io/Gennium/); `tools/site.py` makes its pages from the README files |
 | `docs/` | The README in other languages with its pictures, and designs for larger changes, such as [the extension store](docs/extension-store.md) |
 
 ## Extensions in the store
@@ -80,7 +81,7 @@ A harmful extension is reported with a file in `extensions/bad/`, also named aft
 
 The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS or Linux in `mac/lang.txt` and `linux/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).
 
-The README is in `docs/i18n/`, one file per language.
+The README is in `docs/i18n/`, one file per language. The website takes its texts from there, by the place of each part, so keep the parts in the same order; the few words that only the website has are in `WORDS` in `tools/site.py`.
 
 ## Releases
 

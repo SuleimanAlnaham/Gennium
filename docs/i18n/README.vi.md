@@ -180,6 +180,13 @@ Có, và mã nguồn được mở theo Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Làm sao tôi biết các tệp này an toàn?</b></summary>
+
+GitHub tạo từng tệp một cách công khai từ mã nguồn này, trên máy của chính họ, và ghi lại tệp đến từ phiên bản mã nào. Ai cũng có thể kiểm tra: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium và trình cài đặt một dòng lệnh còn kiểm tra một chữ ký mà khóa của nó không nằm trên GitHub. Vì vậy, ngay cả người xâm nhập được tài khoản ở đó cũng không thể cài cắm tệp khác.
+
+</details>
+
+<details>
 <summary><b>Tiện ích Chrome của tôi có chạy không?</b></summary>
 
 Trên Windows, chúng chạy trong công cụ Chromium. Trên Mac, chúng chạy trong WebKit; nhiều tiện ích hoạt động, một số thì không. Trên Linux, chúng chưa chạy được.

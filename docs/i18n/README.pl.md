@@ -180,6 +180,13 @@ Tak, a kod źródłowy jest otwarty na licencji Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Skąd wiadomo, że pliki są bezpieczne?</b></summary>
+
+GitHub buduje każdy plik publicznie z tego kodu źródłowego, na własnych maszynach, i zapisuje, z której wersji kodu pochodzi. Każdy może to sprawdzić: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium i instalator w jednym poleceniu sprawdzają też podpis, którego klucza nie ma na GitHubie. Nawet ktoś, kto włamie się na tamtejsze konto, nie podsunie więc innego pliku.
+
+</details>
+
+<details>
 <summary><b>Czy moje rozszerzenia z Chrome działają?</b></summary>
 
 W Windows działają w silniku Chromium. Na Macu działają w WebKit, gdzie wiele działa, a niektóre nie. W Linuksie jeszcze nie działają.

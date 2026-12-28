@@ -168,6 +168,13 @@ Yes, and the source code is open under the Apache License 2.0.
 </details>
 
 <details>
+<summary><b>How do I know that the files are safe?</b></summary>
+
+GitHub builds every file in public from this source code, on its own machines, and records which version of the code it came from. Anyone can check that: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium and the installer in one line also check a signature, and its key is not on GitHub. So even someone who breaks into the account there cannot slip in another file.
+
+</details>
+
+<details>
 <summary><b>Do my Chrome extensions work?</b></summary>
 
 On Windows they run in the Chromium engine. On a Mac they run in WebKit, where many work and some do not. On Linux they do not run yet.

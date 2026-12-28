@@ -180,6 +180,13 @@ linux/build.sh --test --deb  # Linux
 </details>
 
 <details>
+<summary><b>मुझे कैसे पता चले कि फ़ाइलें सुरक्षित हैं?</b></summary>
+
+GitHub हर फ़ाइल को इसी सोर्स कोड से, अपनी मशीनों पर, सबके सामने बनाता है और दर्ज करता है कि वह कोड के किस संस्करण से बनी है। इसे कोई भी जाँच सकता है: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`। Gennium और एक पंक्ति वाला इंस्टॉलर एक हस्ताक्षर भी जाँचते हैं, जिसकी कुंजी GitHub पर नहीं है। इसलिए वहाँ के खाते में सेंध लगाने वाला भी कोई दूसरी फ़ाइल नहीं घुसा सकता।
+
+</details>
+
+<details>
 <summary><b>क्या मेरे Chrome एक्सटेंशन चलेंगे?</b></summary>
 
 Windows पर वे Chromium इंजन में चलते हैं। Mac पर वे WebKit में चलते हैं, जहाँ कई चलते हैं और कुछ नहीं। Linux पर वे अभी नहीं चलते।

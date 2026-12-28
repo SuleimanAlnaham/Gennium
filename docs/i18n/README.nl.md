@@ -180,6 +180,13 @@ Ja, en de broncode is open onder de Apache License 2.0.
 </details>
 
 <details>
+<summary><b>Hoe weet ik dat de bestanden veilig zijn?</b></summary>
+
+GitHub bouwt elk bestand in het openbaar uit deze broncode, op eigen machines, en legt vast van welke versie van de code het komt. Iedereen kan dat nagaan: `gh attestation verify Gennium.dmg --repo mubaroqadb/Gennium`. Gennium en de installatie in één regel controleren ook een handtekening waarvan de sleutel niet op GitHub staat. Zelfs wie daar in het account inbreekt, kan dus geen ander bestand binnensmokkelen.
+
+</details>
+
+<details>
 <summary><b>Werken mijn Chrome-extensies?</b></summary>
 
 Op Windows draaien ze in de Chromium-engine. Op een Mac draaien ze in WebKit, waar veel wel en sommige niet werken. Op Linux werken ze nog niet.
