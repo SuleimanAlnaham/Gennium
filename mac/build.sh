@@ -19,7 +19,7 @@ for a in "$@"; do
 	esac
 done
 
-[ -z "$test" ] || cargo test --workspace
+[ -z "$test" ] || cargo test --locked --workspace
 
 # Rust writes the path of every source file into the program. These flags leave the folders of
 # this computer out of it.
@@ -32,11 +32,11 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 if [ -n "$universal" ]; then
 	# shellcheck disable=SC2086
-	cargo build --release $features --target aarch64-apple-darwin --target x86_64-apple-darwin
+	cargo build --locked --release $features --target aarch64-apple-darwin --target x86_64-apple-darwin
 	lipo -create -output "$app/Contents/MacOS/Gennium" "$CARGO_TARGET_DIR"/aarch64-apple-darwin/release/Gennium "$CARGO_TARGET_DIR"/x86_64-apple-darwin/release/Gennium
 else
 	# shellcheck disable=SC2086
-	cargo build --release $features
+	cargo build --locked --release $features
 	cp "$CARGO_TARGET_DIR/release/Gennium" "$app/Contents/MacOS/Gennium"
 fi
 if strings -a "$app/Contents/MacOS/Gennium" | grep -F "$HOME/"; then

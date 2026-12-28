@@ -1,5 +1,10 @@
 fn main() {
     println!("cargo:rerun-if-changed=assets/gennium.ico");
+    // Libraries are only taken from the system folder of Windows, never from the folder of the program: next to a file in
+    // Downloads anybody could have put one.
+    if std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|e| e == "msvc") {
+        println!("cargo:rustc-link-arg=/DEPENDENTLOADFLAG:0x800");
+    }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("assets/gennium.ico");
     // Complete PE metadata: antivirus programs misjudge a file with a clear identity (company name, copyright,
@@ -11,13 +16,13 @@ fn main() {
     res.set("OriginalFilename", "Gennium.exe");
     // Application manifest: asInvoker (no admin prompt) plus the list of supported Windows versions. dpiAware is
     // not set here; DPI is still handled in code (main.rs) so that scaling behavior does not change.
-    res.set_manifest(MANIFEST);
+    res.set_manifest(&MANIFEST.replace("@VERSION@", env!("CARGO_PKG_VERSION")));
     res.compile().expect("gagal menanam resource ke exe");
 }
 
 const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Gennium" version="1.1.0.0" processorArchitecture="*"/>
+  <assemblyIdentity type="win32" name="Gennium" version="@VERSION@.0" processorArchitecture="*"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
     <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
   </requestedPrivileges></security></trustInfo>

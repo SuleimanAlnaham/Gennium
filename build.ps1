@@ -5,17 +5,35 @@ Set-Location $PSScriptRoot
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "$PSScriptRoot\target" }
 function Invoke-Cargo { cargo @args; if ($LASTEXITCODE) { throw "cargo $args failed" } }
 
+# Stops the build when a program would also load libraries from its own folder; see build.rs.
+function Assert-SystemLibraries($file) {
+    $b = [IO.File]::ReadAllBytes((Resolve-Path $file))
+    $pe = [BitConverter]::ToInt32($b, 0x3c)
+    $rva = [BitConverter]::ToUInt32($b, $pe + 24 + 112 + 80)
+    $table = $pe + 24 + [BitConverter]::ToUInt16($b, $pe + 20)
+    foreach ($i in 0..([BitConverter]::ToUInt16($b, $pe + 6) - 1)) {
+        $s = $table + 40 * $i
+        $from = [BitConverter]::ToUInt32($b, $s + 12)
+        if ($rva -ge $from -and $rva -lt $from + [BitConverter]::ToUInt32($b, $s + 16)) {
+            $at = $rva - $from + [BitConverter]::ToUInt32($b, $s + 20)
+            if ([BitConverter]::ToUInt16($b, $at + 0x4e) -eq 0x800) { return }
+        }
+    }
+    throw "$file may load libraries from its own folder"
+}
+
 # Keep local folder names out of the released programs.
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$HOME\.cargo" }
 # vcruntime140.dll is linked in because a clean Windows does not have it. The rest (ucrt) comes with Windows 10.
 $env:RUSTFLAGS = "-C target-feature=+crt-static -C link-arg=/NODEFAULTLIB:libucrt.lib -C link-arg=/DEFAULTLIB:ucrt.lib --remap-path-prefix=$cargoHome=cargo --remap-path-prefix=$PSScriptRoot=gennium"
 New-Item -ItemType Directory -Force dist | Out-Null
-if ($Test) { Invoke-Cargo test -p gennium }
-Invoke-Cargo build --release -p gennium
+if ($Test) { Invoke-Cargo test --locked -p gennium }
+Invoke-Cargo build --locked --release -p gennium
 Copy-Item "$target\release\gennium.exe" dist\Gennium.exe -Force
 # The installer embeds dist\Gennium.exe, so it is built second.
-Invoke-Cargo build --release -p gennium-setup
+Invoke-Cargo build --locked --release -p gennium-setup
 Copy-Item "$target\release\gennium-setup.exe" dist\Gennium-Setup.exe -Force
+foreach ($f in 'Gennium.exe', 'Gennium-Setup.exe') { Assert-SystemLibraries "dist\$f" }
 # Portable: Gennium keeps everything in a "data" folder when one sits next to Gennium.exe.
 $portable = "$target\portable\Gennium"
 if (Test-Path "$target\portable") { Remove-Item "$target\portable" -Recurse -Force }

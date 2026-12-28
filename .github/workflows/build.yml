@@ -2,6 +2,7 @@ name: Build
 
 # Builds Gennium in public from this repository and attests the result, so that anyone can check which commit a
 # download was built from:  gh attestation verify Gennium-Setup.exe --repo OWNER/REPOSITORY
+# The actions are named by commit, because a tag can be moved to other code.
 
 on:
   push:
@@ -17,7 +18,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install Rust
         shell: pwsh
@@ -31,14 +32,14 @@ jobs:
           Get-ChildItem dist | ForEach-Object { "- ``$($_.Name)`` SHA-256 ``$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())``" } >> $env:GITHUB_STEP_SUMMARY
 
       - name: Attest
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
             dist/Gennium-Setup.exe
             dist/Gennium-Portable.zip
             dist/Gennium.exe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gennium
           path: dist/*

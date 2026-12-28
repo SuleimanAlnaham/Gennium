@@ -1,5 +1,10 @@
 fn main() {
     println!("cargo:rerun-if-changed=../assets/gennium.ico");
+    // Libraries are only taken from the system folder of Windows, never from the folder of the program: next to a file in
+    // Downloads anybody could have put one.
+    if std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|e| e == "msvc") {
+        println!("cargo:rustc-link-arg=/DEPENDENTLOADFLAG:0x800");
+    }
     println!("cargo:rerun-if-changed=../dist/Gennium.exe");
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../assets/gennium.ico");
