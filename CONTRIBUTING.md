@@ -63,6 +63,8 @@ The README is in `docs/i18n/`, one file per language.
 
 Renew the lists of the ad blocker first: `python3 tools/filters.py easylist.txt easyprivacy.txt assets/blocker.zip`, with both files from [easylist.to](https://easylist.to/). On macOS uBlock Origin Lite leaves these two lists to Gennium.
 
+A release only has files that the workflow [Build](.github/workflows/build.yml) made and attested, for every system, so that everybody can check which source code a download comes from. The only others are the signatures described below; nothing that was built on a computer of our own goes in.
+
 Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, and `Gennium-arm64.deb`; the signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 
 ## Security
