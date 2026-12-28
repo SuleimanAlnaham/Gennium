@@ -2341,8 +2341,8 @@ mod tests {
     #[test]
     fn lalu_lintas_dan_listrik() {
         let c = connections(
-            ",bytes_in,bytes_out,\ncom.apple.WebKi.1038,2698624,528825,\ntcp4 192.168.1.7:52806<->148.222.164.59:443,1039026,26261,\n\
-             quic6 2404:c0::7.52059<->2607:f8b0::54.443,226759,12258,\ntcp4 127.0.0.1:60001<->127.0.0.1:8953,900,900,\ntcp6 ::1.60002<->::1.8953,900,900,\nrusak<->x,,\n",
+            ",bytes_in,bytes_out,\ncom.apple.WebKi.1038,2698624,528825,\ntcp4 192.0.2.7:50001<->198.51.100.9:443,1039026,26261,\n\
+             quic6 2001:db8::7.50002<->2001:db8::9.443,226759,12258,\ntcp4 127.0.0.1:60001<->127.0.0.1:8953,900,900,\ntcp6 ::1.60002<->::1.8953,900,900,\nrusak<->x,,\n",
         );
         assert!(c.len() == 2 && c.values().sum::<u64>() == 1_039_026 + 26_261 + 226_759 + 12_258, "{c:?}");
         // Without web engine nobody is asked about connections, but the processor has worked for this test.
