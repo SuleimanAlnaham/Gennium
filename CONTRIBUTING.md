@@ -41,6 +41,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `src/icon.rs`, `src/logo.rs` | Logos of websites, and the locked process that opens them |
 | `src/carbon.rs` | The carbon footprint: the model, and the totals per day |
 | `src/crx.rs`, `src/ext.rs` | Extensions of the Chrome Web Store |
+| `src/shop.rs`, `src/shop_page.rs`, `extensions/` | The [store](docs/extension-store.md): its catalog, its page, and one file for every extension in it |
 | `src/passwords.rs` | Import of passwords from a CSV file, on Windows |
 | `src/translate.rs` | Translator for pages and selected text, contributed by [PhamTriHien](https://github.com/PhamTriHien) |
 | `src/moving.rs` | Export and import of bookmarks, history, and settings, for moving to another computer |
@@ -53,6 +54,17 @@ For anything larger than a small fix, open an issue first so we can agree on the
 | `store/` | Packaging for the Microsoft Store |
 | `docs/` | The README in other languages with its pictures, and designs for larger changes, such as [the extension store](docs/extension-store.md) |
 
+## Extensions in the store
+
+An entry is one file in `extensions/`, named after the id of the extension; the fields are explained in [the design](docs/extension-store.md#the-catalog). So far only extensions of the Chrome Web Store can be entered. Install the extension in Gennium and use it, then let the tool note the version, its SHA-256, its permissions, and how it did:
+
+```sh
+python3 tools/shop.py tried ID macos=yes
+python3 tools/shop.py check
+```
+
+`mac/bench/ekstensi.py ID` shows whether its background and its window run on a Mac. The maintainer signs the catalog.
+
 ## Translations
 
 The texts of the interface are in `assets/lang.txt`, and those that only exist on macOS or Linux in `mac/lang.txt` and `linux/lang.txt`. Every text is one line with 23 columns; the first line of the file names them. The first column is Indonesian and the key used in the code. Keep the number and the order of the `{}` placeholders the same in all columns; the tests check their number. The Russian texts were first contributed by [Voinorovskii](https://github.com/Voinorovskii).
@@ -64,6 +76,8 @@ The README is in `docs/i18n/`, one file per language.
 Renew the lists of the ad blocker first: `python3 tools/filters.py easylist.txt easyprivacy.txt assets/blocker.zip`, with both files from [easylist.to](https://easylist.to/). On macOS uBlock Origin Lite leaves these two lists to Gennium.
 
 A release only has files that the workflow [Build](.github/workflows/build.yml) made and attested, for every system, so that everybody can check which source code a download comes from. The only others are the signatures described below; nothing that was built on a computer of our own goes in.
+
+Make a new catalog of the store as well, with `python3 tools/shop.py build`: it is valid for 90 days, and the one in `assets/shop/` comes with Gennium. `publish` brings it to those who have an older version.
 
 Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, and `Gennium-arm64.deb`; the signatures are uploaded with the release. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
 

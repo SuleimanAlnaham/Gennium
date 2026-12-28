@@ -46,6 +46,8 @@ mod secret;
 #[path = "../../src/shell.rs"]
 #[allow(dead_code)] // some of it only has a use on Windows
 mod shell;
+#[path = "../../src/shop.rs"]
+mod shop;
 #[path = "../../src/socks.rs"]
 mod socks;
 #[path = "../../src/store.rs"]

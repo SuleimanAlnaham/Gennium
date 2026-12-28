@@ -2016,6 +2016,8 @@ addEventListener('click',e=>{
 const BAD=['switch to chrome','get chrome','choose chrome','download chrome','install chrome','available on chrome','to add this extension','chuyển sang chrome','tải chrome','cài đặt chrome','beralih ke chrome','unduh chrome','cambiar a chrome','descargar chrome','切换到 chrome','下载 chrome'];
 const bad=s=>{s=(s||'').toLowerCase();return BAD.some(b=>s.includes(b))};
 const scrub=()=>{
+  // "Switch to Chrome?" comes in a frame of its own.
+  for(const f of document.querySelectorAll('iframe[name=callout]')) f.parentElement.style.display='none';
   for(const d of document.querySelectorAll('[role=dialog],[role=alertdialog]')){ if(bad(d.innerText)) d.remove(); }
   for(const el of document.querySelectorAll('a,button,[role=button]')){
     const t=(el.innerText||el.getAttribute('aria-label')||'').trim();

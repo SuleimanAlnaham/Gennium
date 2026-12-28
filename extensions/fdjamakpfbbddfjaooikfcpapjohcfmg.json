@@ -1,0 +1,59 @@
+{
+  "name": "Dashlane",
+  "by": "Dashlane",
+  "about": {
+    "en": "Password manager, paid, with a free trial",
+    "id": "Pengelola kata sandi, berbayar, ada masa coba gratis",
+    "es": "Gestor de contraseñas de pago, con prueba gratuita",
+    "zh": "付费密码管理器，可免费试用",
+    "ar": "مدير كلمات مرور مدفوع، مع فترة تجريبية مجانية",
+    "vi": "Trình quản lý mật khẩu trả phí, có dùng thử miễn phí",
+    "ru": "Платный менеджер паролей, есть бесплатный период",
+    "ja": "有料のパスワードマネージャー、無料試用あり",
+    "ko": "유료 비밀번호 관리자, 무료 체험 있음",
+    "fr": "Gestionnaire de mots de passe payant, avec un essai gratuit",
+    "de": "Passwortmanager, kostenpflichtig, mit kostenloser Testphase",
+    "th": "ตัวจัดการรหัสผ่านแบบเสียเงิน มีให้ทดลองใช้ฟรี",
+    "pt": "Gerenciador de senhas pago, com teste gratuito",
+    "it": "Gestore di password a pagamento, con prova gratuita",
+    "pl": "Płatny menedżer haseł z bezpłatnym okresem próbnym",
+    "cs": "Placený správce hesel s bezplatnou zkušební verzí",
+    "nl": "Wachtwoordbeheerder, betaald, met een gratis proefperiode",
+    "ms": "Pengurus kata laluan berbayar, dengan percubaan percuma",
+    "he": "מנהל סיסמאות בתשלום, עם ניסיון חינם",
+    "hi": "पासवर्ड मैनेजर, सशुल्क, मुफ़्त ट्रायल के साथ",
+    "zh-TW": "付費的密碼管理器，可免費試用",
+    "tr": "Ücretli parola yöneticisi, ücretsiz denemesi var",
+    "hu": "Fizetős jelszókezelő ingyenes próbaidővel"
+  },
+  "from": "chrome",
+  "source": "https://www.dashlane.com/",
+  "kind": "passwords",
+  "tried": {
+    "version": "6.2651.2",
+    "sha256": "8ad5b245f456632e13725ffd657fc3048bf72168d8d645c19812899815c770c5",
+    "date": "2026-12-28"
+  },
+  "may": [
+    "alarms",
+    "contextMenus",
+    "cookies",
+    "declarativeNetRequest",
+    "http://*/*",
+    "http://bankinvest.dk/umbraco/login*",
+    "https://*/*",
+    "https://bankinvest.dk/umbraco/login*",
+    "https://check.dashlane.com/*",
+    "idle",
+    "privacy",
+    "scripting",
+    "storage",
+    "tabs",
+    "unlimitedStorage",
+    "webRequest",
+    "webRequestAuthProvider"
+  ],
+  "works": {
+    "macos": "yes"
+  }
+}

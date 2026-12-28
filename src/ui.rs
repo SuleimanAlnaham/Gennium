@@ -166,7 +166,7 @@ const BURNS: [u64; 4] = [5, 10, 30, 60];
 /// text, and a row with two.
 pub(super) const HERO: i32 = 64;
 pub(super) const BELOW: i32 = HERO + 8;
-const LINE_ROW: i32 = 34;
+pub(super) const LINE_ROW: i32 = 34;
 pub(super) const TWO_ROW: i32 = 46;
 /// Height of buttons and choices in such rows.
 pub(super) const KNOB: i32 = 30;
@@ -247,7 +247,23 @@ enum Kind {
     Keys { act: usize, chord: u32, note: String },
     /// Dialog for renaming a tab group, with one input box.
     Rename { edit: HWND, group: u8 },
+    /// An extension of the store, and what counts before it is installed.
+    Card(Card),
 }
+
+/// See `App::open_facts`. `facts`: a word for each, and what there is to say, which may take several lines.
+pub(super) struct Card {
+    pub name: String,
+    pub by: String,
+    pub facts: Vec<(&'static str, String)>,
+    pub source: String,
+    pub id: String,
+    /// It is installed already.
+    pub done: bool,
+}
+
+/// Left edge of the facts on a card, and the room their words take.
+const FACT: i32 = 126;
 
 pub struct Pop {
     kind: Kind,
@@ -775,6 +791,7 @@ impl App {
                 Page::Settings => self.paint_settings(buf),
                 Page::Downloads => self.paint_downloads(buf),
                 Page::Extensions => self.paint_exts(buf),
+                Page::Store => self.paint_shop(buf),
                 Page::Web if self.tabs[self.active].err.is_some() => {
                     let (t, u) = self.tabs[self.active].err.unwrap_or_default();
                     self.paint_error(buf, t, u);
@@ -826,8 +843,8 @@ impl App {
         self.hits.push((RECT { left: a.right - self.s(16), ..a }, Hit::Bar));
     }
 
-    /// Search box above the bookmarks. It stays in place while the list scrolls under it.
-    fn paint_seek(&mut self, c: &Canvas, from: usize) {
+    /// Search box above the bookmarks and the store. It stays in place while the list scrolls under it.
+    pub(super) fn paint_seek(&mut self, c: &Canvas, from: usize, hint: &str) {
         let k = self.col();
         let b = self.seek_rect();
         let a = self.content;
@@ -836,7 +853,7 @@ impl App {
             r.top = r.top.max(end);
         }
         c.fill(&RECT { bottom: end, ..a }, k.page);
-        self.paint_seek_box(c, b, "Cari bookmark");
+        self.paint_seek_box(c, b, hint);
     }
 
     pub(super) fn paint_seek_box(&mut self, c: &Canvas, b: RECT, hint: &str) {
@@ -1225,6 +1242,7 @@ impl App {
                     Page::Memory => "\u{E950}",
                     Page::Downloads => "\u{E896}",
                     Page::Extensions => "\u{EA86}",
+                    Page::Store => "\u{E719}",
                     _ => "",
                 };
                 if g.is_empty() {
@@ -2577,7 +2595,7 @@ impl App {
             }
         }
         if pin > 0 {
-            self.paint_seek(&c, from);
+            self.paint_seek(&c, from, "Cari bookmark");
         }
     }
 
@@ -3062,6 +3080,7 @@ impl App {
                         self.open_menu(v, 240, 8, Some(Hit::Ext(i, super::ext::OPEN)));
                     }
                 }
+                Modal::Shop(id) => self.open_facts(&id),
                 Modal::AskExt(id, i) => {
                     let mut t = format!("{}\n\n", trf("Pasang {}?", &[&i.name]));
                     if i.access.is_empty() {
@@ -3467,6 +3486,36 @@ impl App {
         [rect(p.w - s(20) - s(120) - s(10) - s(110), y, s(110), s(38)), rect(p.w - s(20) - s(120), y, s(120), s(38))]
     }
 
+    /// How high a card is, and where every fact starts.
+    fn card_lines(&self, card: &Card, w: i32) -> (i32, Vec<i32>) {
+        let s = |v: i32| self.s(v);
+        let dc = unsafe { GetDC(Some(self.hwnd)) };
+        let c = Canvas::measure(dc);
+        let mut y = s(80);
+        let at = card.facts.iter().map(|(_, t)| {
+            let from = y;
+            y += c.para_height(t, w - s(FACT + 24), &self.fonts.ui) + s(9);
+            from
+        }).collect();
+        unsafe { ReleaseDC(Some(self.hwnd), dc) };
+        (y + s(68), at)
+    }
+
+    pub(super) fn show_card(&mut self, card: Card) {
+        let w = self.s(480);
+        let h = self.card_lines(&card, w).0;
+        let mut r = RECT::default();
+        let _ = unsafe { GetWindowRect(self.hwnd, &mut r) };
+        let p = POINT { x: (r.left + r.right - w) / 2, y: (r.top + r.bottom - h) / 2 };
+        self.show_pop(Pop { kind: Kind::Card(card), sel: 1, tag: 0, w, h, small: None }, p);
+    }
+
+    /// Cancel, Install, and the address of the source, which is the last fact.
+    fn card_buttons(&self, p: &Pop) -> [RECT; 3] {
+        let [a, b] = self.ask_buttons(p);
+        [a, b, rect(self.s(FACT - 6), a.top - self.s(39), p.w - self.s(FACT + 14), self.s(26))]
+    }
+
     /// Cancel, Save, and "Restore defaults" on the left.
     fn key_buttons(&self, p: &Pop) -> [RECT; 3] {
         let [a, b] = self.ask_buttons(p);
@@ -3534,6 +3583,10 @@ impl App {
             Kind::AddMark { .. } | Kind::Rename { .. } => {
                 let b = self.ask_buttons(p);
                 (0..2).find(|i| hit(&b[*i as usize], x, y)).unwrap_or(-1)
+            }
+            Kind::Card(_) => {
+                let b = self.card_buttons(p);
+                (0..3).find(|i| hit(&b[*i as usize], x, y)).unwrap_or(-1)
             }
             Kind::Keys { act, chord, .. } => {
                 let b = self.key_buttons(p);
@@ -3728,6 +3781,8 @@ impl App {
         let ev = match self.pop.as_mut().map(|p| &mut p.kind) {
             Some(Kind::Menu(v)) => v.get_mut(at as usize).and_then(|i| i.ev.take()),
             Some(Kind::Ask(_, _, ev, _)) if at == 1 => ev.take(),
+            Some(Kind::Card(card)) if at == 1 && !card.done => Some(Ev::InstallCrx(std::mem::take(&mut card.id))),
+            Some(Kind::Card(card)) if at == 2 => Some(Ev::Go(std::mem::take(&mut card.source))),
             _ => None,
         };
         if let (Some(p), Some(Ev::PageMore(_))) = (&mut self.pop, &ev) {
@@ -3797,6 +3852,7 @@ impl App {
                 }
                 Kind::Ask(.., cancel) => p.sel = if *cancel { 1 - p.sel.clamp(0, 1) } else { 1 },
                 Kind::AddMark { .. } | Kind::Rename { .. } => p.sel = 1 - p.sel.clamp(0, 1),
+                Kind::Card(_) => p.sel = (p.sel + 1).rem_euclid(3),
                 Kind::Keys { act, chord, .. } => {
                     let n = if *chord == keys::ACTS[*act].main { 2 } else { 3 };
                     p.sel = (p.sel + 1).rem_euclid(n);
@@ -4039,6 +4095,38 @@ impl App {
                         c.round(r, s(19), op(k.hover));
                     }
                     c.text(tr(["Batal", "Simpan", "Kembalikan bawaan"][i]), r, &self.fonts.semi, if i == 1 { self.on_grad() } else { k.text }, CENTER);
+                }
+            }
+            Kind::Card(card) => {
+                c.round2(&rect(-s(4), -s(6), p.w + s(8), s(10)), s(2), ga, gb);
+                self.badge(&c, &card.source, &card.name, s(22), s(20), s(42), None);
+                c.text(&card.name, &rect(s(78), s(16), p.w - s(100), s(28)), &self.fonts.title, k.text, LEFT);
+                c.text(&card.by, &rect(s(78), s(42), p.w - s(100), s(20)), &self.fonts.small, k.dim, LEFT);
+                let b = self.card_buttons(p);
+                if p.sel == 2 {
+                    c.round(&b[2], s(8), op(k.hover));
+                }
+                let (_, at) = self.card_lines(card, p.w);
+                for (n, ((word, text), y)) in card.facts.iter().zip(at).enumerate() {
+                    let ink = if n + 1 == card.facts.len() { self.ac() } else { k.text };
+                    c.text(word, &rect(s(22), y - s(1), s(FACT - 30), s(18)), &self.fonts.small, k.dim, LEFT);
+                    c.para(text, &RECT { left: s(FACT), top: y, right: p.w - s(24), bottom: p.h }, &self.fonts.ui, ink);
+                }
+                for i in 0..2 {
+                    if p.sel == i as i32 {
+                        c.round2(&inset(&b[i], -s(3)), s(22), 0x60 << 24 | ga & 0xffffff, 0x60 << 24 | gb & 0xffffff);
+                    }
+                    if i == 1 && !card.done {
+                        c.round2(&b[i], s(19), ga, gb);
+                    } else {
+                        c.round(&b[i], s(19), op(k.hover));
+                    }
+                    let (text, ink) = match i {
+                        0 => ("Batal", k.text),
+                        _ if card.done => ("Terpasang", k.text),
+                        _ => ("Pasang", self.on_grad()),
+                    };
+                    c.text(tr(text), &b[i], &self.fonts.semi, ink, CENTER);
                 }
             }
             Kind::Ask(text, ok, ev, cancel) => {

@@ -62,7 +62,7 @@ From the package on, both sources take the road that exists: `crx::checked` comp
 
 ## The catalog
 
-One file, `catalog.json`, that every Gennium downloads whole. Nobody has to run a server, and nobody learns what is searched for. Package managers such as [F-Droid](https://f-droid.org/en/docs/All_our_APIs/) work the same way.
+One file that every Gennium downloads whole. The one that is new when Gennium is built comes with it, so the page also opens without a network. Nobody has to run a server, and nobody learns what is searched for. Package managers such as [F-Droid](https://f-droid.org/en/docs/All_our_APIs/) work the same way.
 
 It is built from one small file per extension in a new folder `extensions/`, named after the id:
 
@@ -70,9 +70,12 @@ It is built from one small file per extension in a new folder `extensions/`, nam
 | --- | --- |
 | `name`, `by`, `about` | Name, author, and one sentence, in English and optionally in the other languages of Gennium |
 | `from` | `chrome` or `gennium` |
-| `works` | For each of `windows`, `macos`, `linux`: `yes`, `part`, `no`, or `untried`, and one sentence when it is `part` |
+| `works` | For `windows`, `macos`, and `linux`: `yes`, `part`, or `no`. A system that is not named was not tried |
+| `note` | One sentence on what does not work, required for `part` |
 | `tried` | The version that was tried, its SHA-256, and the date |
-| `source` | Address of the source code; required for `gennium` |
+| `may` | The permissions of that version |
+| `kind` | `passwords` for password managers, which the welcome offers |
+| `source` | Address of the source code, or of its maker; the source code is required for `gennium` |
 | `package` | Only for `gennium`: address and size of the package |
 
 The catalog adds three things of its own: a **number** that only grows, a date **until** which it may be used, and a list of **bad** extensions with the reason.
@@ -81,7 +84,7 @@ Google's answer about new versions names the SHA-256 of the package. So Gennium 
 
 **Where it lives.** In a release named `extensions` of this repository, next to the hosted packages. GitHub sets [no limit on the traffic](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) of releases, and allows 1,000 files in each, which is enough for some 400 hosted extensions in two versions. The release is marked as a pre-release, because the search for new versions of Gennium asks for the latest one, and [pre-releases do not count there](https://docs.github.com/en/rest/releases/releases).
 
-**When it is fetched.** Once a day, together with the search for new versions of extensions, and under the same setting. First only the signature file, which holds the number; the catalog follows only when it is new.
+**When it is fetched.** Once a day, together with the search for new versions of extensions, and under the same setting. First only the signature file, `catalog.sig`, which holds the number; the catalog, `catalog-NUMBER.json`, follows only when it is new.
 
 **What it costs.** The aim is less than 300 KB for 300 entries. It is read from disk when the page opens and let go of when the page closes.
 
@@ -113,7 +116,7 @@ For authors it takes one pull request with one file, as in the [registry of the 
 2. They open a pull request that adds `extensions/<id>.json`. A new version is another pull request that changes the same file.
 3. A workflow checks: one entry per pull request, Manifest V3, the id belongs to the key, the signatures are good, the SHA-256 fits, the size is below the limit. It prints the permissions, and for a new version what has been added.
 4. A person reads the code that has changed and tries the extension.
-5. After the merge, the maintainer runs one command that copies the package, builds the catalog, signs it, and uploads the catalog last, so that it never names a file that is not there.
+5. After the merge, the maintainer runs one command that copies the package, builds the catalog, signs it, and uploads the signature last, so that it never names a file that is not there.
 
 What gets in: the source is public and the package can be built from it, it asks only for the permissions it needs, and it does what its sentence says. Entries for extensions of the Chrome Web Store need only step 2 and a try.
 
@@ -133,14 +136,14 @@ There are no stars, comments, or numbers of downloads. They would need accounts 
 
 | Part | Change |
 | --- | --- |
-| `src/shop.rs` (new) | Reads and checks the catalog, searches it, and knows the bad ones |
+| `src/shop.rs` (new) | Reads and checks the catalog, looks for a newer one, searches it, and knows the bad ones |
+| `src/shop_page.rs` (new) | The page and the details of an entry |
 | `src/crx.rs` | `fetch` and `refresh` take the source into account; the waiting time |
-| `src/ext.rs`, `src/ui.rs` | The page, the details, and the source of every installed extension |
+| `src/ext.rs`, `src/ui.rs` | The source of every installed extension |
 | `src/intro.rs` | Password managers from the catalog |
 | `extensions/` (new) | One file per extension |
-| `tools/shop.py` (new) | Checks one entry; builds, signs, and uploads the catalog |
+| `tools/shop.py` (new) | Notes the version that was tried; checks the entries; builds, signs, and uploads the catalog |
 | `.github/workflows/` | The checks for pull requests that touch `extensions/` |
-| `mac/bench/ekstensi.py` | Also writes its findings into the entry |
 
 A catalog that is damaged, too old, or not there leaves everything else as it is: installed extensions run, and the Chrome Web Store works as today.
 

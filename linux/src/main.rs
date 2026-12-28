@@ -50,6 +50,9 @@ mod secret;
 #[path = "../../src/shell.rs"]
 #[allow(dead_code)] // some of it only has a use elsewhere
 mod shell;
+#[path = "../../src/shop.rs"]
+#[allow(dead_code)] // its web engine cannot run extensions yet
+mod shop;
 #[path = "../../src/socks.rs"]
 mod socks;
 #[path = "../../src/store.rs"]

@@ -25,14 +25,6 @@ const STEPS: [Ask; 3] = [Ask::Mood, Ask::Habits, Ask::Move];
 #[cfg(target_os = "macos")]
 const STEPS: [Ask; 4] = [Ask::Mood, Ask::Habits, Ask::Move, Ask::Passwords];
 
-/// Password managers from the Chrome Web Store: id, name, and what they are. Only those that run here; see
-/// `mac/bench/ekstensi.py`.
-const VAULTS: [(&str, &str, &str); 3] = [
-    ("nngceckbapebfimnlniiiahkandclblb", "Bitwarden", "Sumber terbuka, ada paket gratis"),
-    ("aeblfdkhhhdcdjpifhhbdiojplfjncoa", "1Password", "Berbayar, ada masa coba gratis"),
-    ("fdjamakpfbbddfjaooikfcpapjohcfmg", "Dashlane", "Berbayar, ada masa coba gratis"),
-];
-
 /// Numbers of the buttons on these steps, next to those of `intro_go`.
 const BRING: u8 = 10;
 const VAULT: u8 = 30;
@@ -52,6 +44,13 @@ fn bounce(t: f32) -> f32 {
 impl App {
     // ---- welcome ----
 
+    /// The password managers in the store that run here: id, name, and what they are.
+    fn vaults(&self) -> Vec<(String, String, String)> {
+        let shop = self.shop();
+        let good = shop.list.iter().filter(|e| e.kind == "passwords" && e.works() == crate::shop::Works::Yes);
+        good.take(4).map(|e| (e.id.clone(), e.name.clone(), e.about().to_string())).collect()
+    }
+
     pub(super) fn intro_start(&mut self) {
         self.intro = Some(Intro { step: 0, since: Instant::now(), from: Vec::new() });
         self.is_default = crate::shell::is_default();
@@ -69,8 +68,8 @@ impl App {
         let Some(i) = &mut self.intro else { return };
         match (how, i.step as usize) {
             (VAULT.., _) => {
-                if let Some(v) = VAULTS.get((how - VAULT) as usize) {
-                    self.fetch_ext(v.0.into());
+                if let Some(id) = self.vaults().get((how - VAULT) as usize).map(|v| v.0.clone()) {
+                    self.fetch_ext(id);
                 }
                 return;
             }
@@ -228,7 +227,7 @@ impl App {
             // The search engines take two lines.
             Ask::Habits => AROUND + 5 * ROW + ENGINES_H,
             Ask::Move => AROUND + ROW * (from.len().max(1) as i32 + 2),
-            Ask::Passwords => AROUND + ROW * VAULTS.len() as i32,
+            Ask::Passwords => AROUND + ROW * self.vaults().len() as i32,
         })
         .min(h - s(84));
         let x = (w - cw) / 2 + (s(70) as f32 * (1.0 - e)) as i32;
@@ -306,11 +305,11 @@ impl App {
                 self.choice_row(c, rect(l, yy, iw, rh), "Browser default", sub, label, (!self.is_default).then_some(Hit::Set(BUTTON, 8)));
             }
             Ask::Passwords => {
-                for (n, (id, name, about)) in VAULTS.iter().enumerate() {
+                for (n, (id, name, about)) in self.vaults().iter().enumerate() {
                     let busy = self.ext_busy.as_deref();
                     let (label, hit) = match () {
                         _ if self.has_ext(id) => ("Terpasang", None),
-                        _ if busy == Some(id) => ("Mengunduh…", None),
+                        _ if busy == Some(id.as_str()) => ("Mengunduh…", None),
                         _ => ("Pasang", busy.is_none().then_some(Hit::Intro(VAULT + n as u8))),
                     };
                     self.choice_row(c, rect(l, yy, iw, rh), name, about, label, hit);

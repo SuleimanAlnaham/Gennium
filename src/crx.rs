@@ -72,6 +72,8 @@ pub enum Msg {
     Imported(Option<Vec<crate::store::Bookmark>>, Vec<crate::store::Visit>),
     /// The logo of a site (host name) was just saved.
     Icon(String),
+    /// A newer catalog of the store is there.
+    Shop,
     Ready(String, Info),
     /// A new version of this extension stays out.
     Held(String, Held),
@@ -93,6 +95,12 @@ pub fn store_id(url: &str) -> Option<&str> {
         .or_else(|| url.strip_prefix("https://chrome.google.com/webstore/"))?;
     let path = path.split(['?', '#']).next()?;
     path.split('/').any(|p| p == "detail").then(|| path.split('/').find(|p| valid(p)))?
+}
+
+/// The extension that a typed or pasted text stands for: an address of the Chrome Web Store, or an id.
+pub fn meant(text: &str) -> Option<String> {
+    let t = text.trim();
+    store_id(t).or(Some(t).filter(|t| valid(t))).map(String::from)
 }
 
 pub fn folder(dir: &Path, id: &str) -> PathBuf {
@@ -347,7 +355,8 @@ fn page(v: &Value) -> String {
     if p.contains("..") || p.contains(':') || p.contains('\\') { String::new() } else { p.into() }
 }
 
-fn access(wants: &[String]) -> Vec<String> {
+/// What these permissions of a manifest mean, in the language of the user.
+pub fn access(wants: &[String]) -> Vec<String> {
     let host = |w: &&String| w.contains("://") || *w == "<all_urls>";
     let every = |w: &String| w == "<all_urls>" || w.split_once("://").is_some_and(|(_, r)| r.starts_with("*/"));
     let mut out = vec![];

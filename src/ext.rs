@@ -76,6 +76,8 @@ pub(super) const LOAD: u8 = 9;
 pub(super) const RELOAD: u8 = 10;
 /// Say why a new version is not installed.
 pub(super) const REVIEW: u8 = 11;
+/// The installed ones, from the store.
+pub(super) const LIST: u8 = 12;
 
 impl App {
     /// Bring the ad blocker in line with the settings, in the open tabs as well.
@@ -142,6 +144,11 @@ impl App {
     /// This extension is installed.
     pub(super) fn has_ext(&self, id: &str) -> bool {
         self.live_exts().any(|(_, e)| e.id == id)
+    }
+
+    /// Its own icon, once it is installed.
+    pub(super) fn ext_image(&self, id: &str) -> Option<&Image> {
+        self.live_exts().find(|(_, e)| e.id == id)?.1.icon.as_ref()
     }
 
     /// The installed ones, with their index in the list.
@@ -226,6 +233,10 @@ impl App {
                 let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
                 continue;
             }
+            if let crx::Msg::Shop = m {
+                self.shop.take();
+                continue;
+            }
             if let crx::Msg::Imported(marks, visits) = m {
                 self.imported(marks, visits);
                 continue;
@@ -241,7 +252,7 @@ impl App {
             }
             self.ext_busy = None;
             match m {
-                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Imported(..) | crx::Msg::Held(..) => {}
+                crx::Msg::EngineOff | crx::Msg::Icon(_) | crx::Msg::Shop | crx::Msg::Imported(..) | crx::Msg::Held(..) => {}
                 // Already installed: do not overwrite the folder the web engine is using.
                 crx::Msg::Ready(id, _) if self.live_exts().any(|(_, e)| e.id == id) => {
                     crx::discard(&self.dir, &id);
@@ -383,7 +394,8 @@ impl App {
                     self.fetch_ext(id);
                 }
             }
-            SHOP => self.open_new(crx::STORE),
+            SHOP => self.open_page(Page::Store),
+            LIST => self.open_page(Page::Extensions),
             PUZZLE => self.modals.push(Modal::ExtMenu),
             LOAD if !self.private => self.modals.push(Modal::LoadMenu),
             LOAD => {}
@@ -676,7 +688,7 @@ impl App {
         self.scroll_max = (s(14 + BELOW + 20) + list.len() as i32 * rh - (area.bottom - area.top)).max(0);
         let y0 = area.top + s(14) - self.scroll;
         let hero = rect(x, y0, w, s(HERO));
-        let bw = c.text_width("Chrome Web Store", &self.fonts.semi) + s(62);
+        let bw = c.text_width(tr("Toko"), &self.fonts.semi) + s(62);
         // Loading a folder: a button with text when there is room for it, else only its icon.
         let lw = c.text_width(tr("Muat ekstensi"), &self.fonts.semi) + s(62);
         let roomy = w - s(32) - bw - lw > s(290);
@@ -686,11 +698,11 @@ impl App {
         let none = match () {
             _ if !list.is_empty() => "",
             _ if self.private => tr("Ekstensi tidak berjalan di jendela privat."),
-            _ => tr("Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Gennium."),
+            _ => tr("Belum ada ekstensi. Buka Toko untuk memilih satu."),
         };
         self.hero(&c, buf, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), if able { bw + load } else { 0 }, Orb::Moons, none);
         if able {
-            self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+            self.pill(&c, rect(hero.right - s(16) - bw, y0 + s((HERO - KNOB) / 2), bw, s(KNOB)), "\u{E719}", "Toko", Hit::Ext(0, SHOP), false);
         }
         // It has to be here: the puzzle icon only appears on the toolbar once an extension is installed.
         if able && !self.private {

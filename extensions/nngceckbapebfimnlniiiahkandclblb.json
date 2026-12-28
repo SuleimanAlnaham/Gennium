@@ -1,0 +1,62 @@
+{
+  "name": "Bitwarden",
+  "by": "Bitwarden Inc.",
+  "about": {
+    "en": "Password manager, open source, with a free plan",
+    "id": "Pengelola kata sandi, sumber terbuka, ada paket gratis",
+    "es": "Gestor de contraseñas de código abierto, con plan gratuito",
+    "zh": "开源密码管理器，提供免费方案",
+    "ar": "مدير كلمات مرور مفتوح المصدر، مع خطة مجانية",
+    "vi": "Trình quản lý mật khẩu mã nguồn mở, có gói miễn phí",
+    "ru": "Менеджер паролей с открытым кодом, есть бесплатный план",
+    "ja": "オープンソースのパスワードマネージャー、無料プランあり",
+    "ko": "오픈 소스 비밀번호 관리자, 무료 요금제 있음",
+    "fr": "Gestionnaire de mots de passe open source, avec une offre gratuite",
+    "de": "Passwortmanager, Open Source, mit kostenlosem Tarif",
+    "th": "ตัวจัดการรหัสผ่านโอเพนซอร์ส มีแผนฟรี",
+    "pt": "Gerenciador de senhas de código aberto, com plano gratuito",
+    "it": "Gestore di password open source, con piano gratuito",
+    "pl": "Menedżer haseł o otwartym kodzie, z darmowym planem",
+    "cs": "Správce hesel s otevřeným kódem a bezplatným tarifem",
+    "nl": "Wachtwoordbeheerder, open source, met een gratis abonnement",
+    "ms": "Pengurus kata laluan, sumber terbuka, dengan pelan percuma",
+    "he": "מנהל סיסמאות בקוד פתוח, עם תוכנית חינמית",
+    "hi": "पासवर्ड मैनेजर, ओपन सोर्स, मुफ़्त प्लान के साथ",
+    "zh-TW": "開放原始碼的密碼管理器，有免費方案",
+    "tr": "Açık kaynak parola yöneticisi, ücretsiz planı var",
+    "hu": "Nyílt forráskódú jelszókezelő, van ingyenes csomag"
+  },
+  "from": "chrome",
+  "source": "https://github.com/bitwarden/clients",
+  "kind": "passwords",
+  "tried": {
+    "version": "2026.11.2",
+    "sha256": "d6a45622bbfc74831db3975435f4ffe75bddbf3edd0c79453b0186866819bce7",
+    "date": "2026-12-28"
+  },
+  "may": [
+    "*://*/*",
+    "activeTab",
+    "alarms",
+    "clipboardRead",
+    "clipboardWrite",
+    "contextMenus",
+    "file:///*",
+    "http://*/*",
+    "https://*/*",
+    "idle",
+    "notifications",
+    "offscreen",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "unlimitedStorage",
+    "webNavigation",
+    "webRequest",
+    "webRequestAuthProvider"
+  ],
+  "works": {
+    "macos": "yes"
+  }
+}

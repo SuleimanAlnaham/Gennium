@@ -21,6 +21,7 @@ mod orbs;
 mod passwords;
 mod scene;
 mod shell;
+mod shop;
 mod store;
 mod translate;
 mod update;

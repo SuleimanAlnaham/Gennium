@@ -33,6 +33,9 @@ pub(crate) mod dl;
 mod ext;
 #[path = "intro.rs"]
 mod intro;
+#[path = "shop_page.rs"]
+#[cfg_attr(target_os = "linux", allow(dead_code))] // its web engine cannot run extensions yet
+mod shop_page;
 #[path = "ui.rs"]
 mod ui;
 #[path = "moving.rs"]
@@ -401,6 +404,8 @@ pub enum Modal {
     /// Right-click menu of one extension icon on the toolbar.
     ExtOne(usize),
     AskExt(String, crate::crx::Info),
+    /// The details of an extension in the store.
+    Shop(String),
     /// The new version of an extension wants more: its id, name, version, and what it wants.
     AskExtMore(String, String, String, Vec<String>),
     AskExtRestart(String),
@@ -435,14 +440,14 @@ enum Hit {
     Tab(u64), TabClose(u64), TabAudio(u64), NewTab, Side, Back, Forward, Reload, Home, Star, Reader, Translate, Media, Menu, Omni, Lock, Tool(u8),
     Mark(usize), Folder(usize), MoreMarks(usize), Wall, Row(usize), RowDel(usize), ClearHistory, AddMark, Seek, SeekClear, Bar,
     Close, Max, Min, Meter, Carbon, Burn, Shield, Nav(usize), Set(u8, u8), Group(u8),
-    Downloads, PickDns, Bare, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Intro(u8),
+    Downloads, PickDns, Bare, Upgrade, NoNews, Dl(usize, u8), Ext(usize, u8), Shop(usize), Intro(u8),
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Page { Web, Home, History, Bookmarks, Settings, Memory, Downloads, Extensions }
+enum Page { Web, Home, History, Bookmarks, Settings, Memory, Downloads, Extensions, Store }
 
 impl Page {
-    const INTERNAL: [(Page, &'static str, &'static str); 7] = [
+    const INTERNAL: [(Page, &'static str, &'static str); 8] = [
         (Page::Home, own!("home"), "Tab baru"),
         (Page::History, own!("history"), "Riwayat"),
         (Page::Bookmarks, own!("bookmarks"), "Bookmark"),
@@ -450,6 +455,7 @@ impl Page {
         (Page::Memory, own!("memory"), "Pemakaian memori"),
         (Page::Downloads, own!("downloads"), "Unduhan"),
         (Page::Extensions, own!("extensions"), "Ekstensi"),
+        (Page::Store, own!("store"), "Toko"),
     ];
     fn from_url(u: &str) -> Page {
         let u = u.trim_end_matches('/').to_ascii_lowercase();
@@ -462,7 +468,11 @@ impl Page {
             Some("unduhan") => own!("downloads"),
             _ => u.as_str(),
         };
-        Self::INTERNAL.iter().find(|p| p.1 == u).map_or(Page::Home, |p| p.0)
+        match Self::INTERNAL.iter().find(|p| p.1 == u).map_or(Page::Home, |p| p.0) {
+            // WebKitGTK cannot run extensions yet; that page says so.
+            Page::Store if cfg!(target_os = "linux") => Page::Extensions,
+            p => p,
+        }
     }
     fn info(self) -> Option<&'static (Page, &'static str, &'static str)> {
         Self::INTERNAL.iter().find(|p| p.0 == self)
@@ -767,6 +777,9 @@ pub struct App {
     /// The ad blocker package is being unpacked; the answer tells whether its content is new.
     blocker: Option<std::thread::JoinHandle<Option<bool>>>,
     ext_asked: Option<Instant>,
+    /// See `App::shop`.
+    shop: std::cell::OnceCell<Rc<crate::shop::Catalog>>,
+    shop_asked: Option<Instant>,
     ext_tx: std::sync::mpsc::Sender<crate::crx::Msg>,
     ext_rx: std::sync::mpsc::Receiver<crate::crx::Msg>,
     tr_tx: std::sync::mpsc::Sender<(u64, String)>,
@@ -950,6 +963,8 @@ impl App {
             ext_synced: false,
             blocker,
             ext_asked: None,
+            shop: Default::default(),
+            shop_asked: None,
             ext_tx,
             ext_rx,
             tr_tx,
@@ -2446,7 +2461,9 @@ impl App {
             Ev::Tick => {
                 self.ask_update();
                 self.refresh_exts();
+                self.refresh_shop();
                 paint = self.tick();
+                self.close_shop();
             }
             Ev::Update => self.update_msg(),
             Ev::SceneReady => {
@@ -2592,6 +2609,7 @@ impl App {
                 unsafe { SendMessageW(self.seek_box, 0x00B1 /* EM_SETSEL */, Some(WPARAM(0)), Some(LPARAM(-1))) };
             }
             Ev::SeekFocus => paint = false,
+            Ev::SeekOpen if self.cur().page == Page::Store => self.beyond_shop(),
             Ev::SeekOpen => {
                 if !self.seek.trim().is_empty() && self.row_count() > 0 {
                     self.row_click(0);
@@ -3605,7 +3623,7 @@ impl App {
     pub(super) fn seek_shown(&self) -> bool {
         match self.tabs[self.active].page {
             Page::Bookmarks => !self.marks.is_empty(),
-            p => p == Page::Settings,
+            p => matches!(p, Page::Settings | Page::Store),
         }
     }
 
@@ -3842,6 +3860,7 @@ impl App {
                 Some(Entry::Folder(i, _)) => self.modals.push(Modal::FolderMenu(*i)),
                 _ => {}
             },
+            (2, Some(Hit::Row(_))) if self.cur().page == Page::Store => {}
             (2, Some(Hit::Row(i) | Hit::RowDel(i))) => self.modals.push(Modal::RowMenu(i)),
             (2, Some(Hit::Ext(i, ext::OPEN))) => self.modals.push(Modal::ExtOne(i)),
             (2, Some(Hit::Side | Hit::Back | Hit::Forward | Hit::Reload | Hit::Home | Hit::Star | Hit::Translate | Hit::Media | Hit::Menu | Hit::Meter | Hit::Carbon | Hit::Tool(_) | Hit::Ext(0, ext::PUZZLE))) => self.modals.push(Modal::ToolMenu),
@@ -3936,6 +3955,7 @@ impl App {
             Hit::PickDns => self.handle(Ev::Section(ui::DNS_SEC)),
             Hit::Dl(i, what) => self.dl_act(i, what),
             Hit::Ext(i, what) => self.ext_act(i, what),
+            Hit::Shop(i) => self.shop_take(i),
             Hit::Intro(how) => self.intro_go(how),
             Hit::Mark(i) => {
                 if let Some(b) = self.marks.get(i) {
@@ -4083,6 +4103,7 @@ impl App {
                     post(Ev::Front(s.id));
                 }
             }
+            Page::Store => self.shop_click(i),
             _ => {}
         }
     }

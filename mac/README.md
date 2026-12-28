@@ -43,7 +43,7 @@ Files in `../src` are shared. Name, colors, and page addresses of all editions a
 
 Every new profile gets [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) once, from the package in `ekstensi/`. It can be switched off or removed like any other, and new versions come from the Chrome Web Store. Its lists EasyList and EasyPrivacy stay off while Gennium blocks ads itself, because Gennium has the same two; see `admin` in `../src/crx.rs`. The older uBlock Origin needs to look at every request while it is under way, which WebKit does not allow. To renew the package, replace the `.crx` file under the same name.
 
-The welcome offers password managers from the Chrome Web Store; they are downloaded only when chosen. The list is `VAULTS` in `../src/intro.rs`. Before one is added, `python3 mac/bench/ekstensi.py ID` has to show its background running and its window filled. Known not to work yet:
+The welcome offers password managers from the Chrome Web Store; they are downloaded only when chosen. They are the entries of the kind `passwords` in `../extensions/`. Before one is added, `python3 mac/bench/ekstensi.py ID` has to show its background running and its window filled. Known not to work yet:
 
 - Proton Pass: its background runs, but does not answer its window.
 - KeePassXC: needs its program on the Mac, and Gennium has no connection to other programs.
