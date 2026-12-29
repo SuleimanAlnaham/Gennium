@@ -36,7 +36,7 @@ Gennium は、毎日使える無料のオープンソースブラウザーです
 - **ひととおり揃う。** リーダーモード、翻訳、小窓の動画、一時停止と再開ができるダウンロード、プロファイル、Chrome Web Store の拡張機能。
 - **23 の言語に対応**。右から左に書く言語も含みます。
 
-**入手：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**入手：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 版と Windows 版を公開中です。Linux 版はプレビューとして利用できます。
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium はシステムの言語で起動し、いつでも変更できます。
 
 ## ダウンロード
 
+**Mac では 1 行のコマンドがいちばん簡単です。** ターミナルに貼り付けると、Gennium は Apple の警告なしで開きます。Linux でも使えます：
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | お使いのコンピューター | ファイル | 必要なもの |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 以降、Apple silicon または Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 ビット版の Windows 10 または 11 |
 | **Windows（インストール不要）** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上。どのフォルダーや USB ドライブからでも動きます |
 | **Linux** (プレビュー) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 以降: `sudo apt install ./Gennium.deb` |
-
-**または 1 行のコマンドで。** macOS または Linux のターミナルで：
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Windows の PowerShell で：
 
@@ -132,7 +132,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Mac で初めて開くとき</b></summary>
 
-ディスクイメージを開き、Gennium を「アプリケーション」フォルダーにドラッグします。初回は、Gennium が Apple に登録されていないため、開発元を確認できないと macOS が表示します。「システム設定」の「プライバシーとセキュリティ」を開き、下にスクロールして「このまま開く」（Open Anyway）をクリックしてください。
+上の 1 行でインストールした場合、Gennium はそのまま開きます。ディスクイメージの場合は、もう一手間かかります。ディスクイメージを開き、Gennium を「アプリケーション」フォルダーにドラッグします。初回は、Gennium が Apple に登録されていないため、開発元を確認できないと macOS が表示します。「システム設定」の「プライバシーとセキュリティ」を開き、下にスクロールして「このまま開く」（Open Anyway）をクリックしてください。
 
 </details>
 
@@ -203,7 +203,7 @@ Windows では Gennium が保存し、CSV ファイルから取り込めます�
 <details>
 <summary><b>新しいバージョンはどう入手しますか？</b></summary>
 
-Gennium が知らせます。Windows では同意すると新しいバージョンをインストールします。Mac ではボタンでダウンロードページが開くので、新しいディスクイメージをダウンロードしてアプリを置き換えてください。
+Gennium が知らせます。Windows と Mac では、同意すると新しいバージョンをインストールし、タブをそのままにして開き直します。Linux ではボタンでダウンロードページが開きます。
 
 </details>
 

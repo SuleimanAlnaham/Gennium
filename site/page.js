@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	const system = /Windows/.test(agent) ? 'windows' : /Linux|X11/.test(agent) && !/Android/.test(agent) ? 'linux' : 'mac';
 	all('[data-for]').forEach((a) => { a.hidden = a.dataset.for !== system; });
 	all('[data-not]').forEach((a) => { a.hidden = a.dataset.not === system; });
-	all('[data-line]').forEach((l) => { l.hidden = l.dataset.line !== (system === 'windows' ? 'ps1' : 'sh'); });
 
 	all('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
 		const code = b.previousElementSibling;

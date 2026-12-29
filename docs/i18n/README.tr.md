@@ -36,7 +36,7 @@ Gennium, her gün kullanım için ücretsiz ve açık kaynaklı bir tarayıcıd�
 - **Eksiksiz.** Okuyucu modu, çevirmen, küçük pencerede video, duraklatılıp sürdürülen indirmeler, profiller ve Chrome Web Store uzantıları.
 - **23 dilde**, sağdan sola yazılanlar dahil.
 
-**Edinin:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, kurulumsuz](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Edinin:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, kurulumsuz](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS ve Windows şimdiden hazır. Linux önizleme olarak sunuluyor.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium sisteminizin dilinde başlar ve dili istediğiniz an değiştirebilirsin
 
 ## İndir
 
+**Mac’te en kolay yol tek satırdır.** Terminal’e yapıştırın; Gennium, Apple’ın uyarısı olmadan açılır. Linux’ta da çalışır:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Bilgisayarınız | Dosya | Gerekenler |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 veya sonrası, Apple silicon veya Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bit Windows 10 veya 11 |
 | **Windows, kurulumsuz** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Aynısı; her klasörden veya USB bellekten çalışır |
 | **Linux** (önizleme) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 veya sonrası: `sudo apt install ./Gennium.deb` |
-
-**Ya da tek satırla.** macOS veya Linux’ta bir terminalde:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Windows’ta PowerShell’de:
 
@@ -132,7 +132,7 @@ Betik, bilgisayarınıza uygun dosyayı indirir, imzasını denetler ve ancak on
 <details>
 <summary><b>Mac’te ilk açılış</b></summary>
 
-Disk görüntüsünü açın ve Gennium’u Uygulamalar klasörüne sürükleyin. İlk seferinde macOS, Gennium Apple’a kayıtlı olmadığı için geliştiriciyi denetleyemediğini söyler. Sistem Ayarları’nı, ardından Gizlilik ve Güvenlik’i açın, aşağı kaydırın ve Yine de Aç (Open Anyway) düğmesine tıklayın.
+Yukarıdaki satırla kurulduğunda Gennium doğrudan açılır. Disk görüntüsüyle bir adım daha gerekir. Disk görüntüsünü açın ve Gennium’u Uygulamalar klasörüne sürükleyin. İlk seferinde macOS, Gennium Apple’a kayıtlı olmadığı için geliştiriciyi denetleyemediğini söyler. Sistem Ayarları’nı, ardından Gizlilik ve Güvenlik’i açın, aşağı kaydırın ve Yine de Aç (Open Anyway) düğmesine tıklayın.
 
 </details>
 
@@ -203,7 +203,7 @@ Windows’ta Gennium onları saklar ve CSV dosyasından içe aktarır. Mac’te 
 <details>
 <summary><b>Yeni sürümü nasıl alırım?</b></summary>
 
-Gennium size haber verir. Windows’ta yeni sürümü onayınızla kurar. Mac’te düğme indirme sayfasını açar: yeni disk görüntüsünü indirip uygulamayı değiştirin.
+Gennium size haber verir. Windows’ta ve Mac’te yeni sürümü onayınızla kurar ve sekmelerinizle yeniden açılır. Linux’ta düğme indirme sayfasını açar.
 
 </details>
 

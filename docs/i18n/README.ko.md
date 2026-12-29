@@ -36,7 +36,7 @@ Gennium은 매일 쓰는 무료 오픈 소스 브라우저입니다. 빠르게 �
 - **갖출 것은 다 있습니다.** 읽기 모드, 번역기, 작은 창 동영상, 일시 중지와 이어받기가 되는 다운로드, 프로필, Chrome Web Store 확장 프로그램.
 - **23개 언어 지원**, 오른쪽에서 왼쪽으로 쓰는 언어도 포함합니다.
 
-**받기:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**받기:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS와 Windows용이 준비되어 있습니다. Linux용은 미리보기로 제공됩니다.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 
 ## 다운로드
 
+**Mac에서는 한 줄이 가장 간단합니다.** 터미널에 붙여 넣으면 Gennium이 Apple의 경고 없이 열립니다. Linux에서도 됩니다:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | 내 컴퓨터 | 파일 | 필요 사항 |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64비트 Windows 10 또는 11 |
 | **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
 | **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
-
-**또는 한 줄로 설치하세요.** macOS나 Linux의 터미널에서:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Windows의 PowerShell에서:
 
@@ -132,7 +132,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Mac에서 처음 열기</b></summary>
 
-디스크 이미지를 열고 Gennium을 응용 프로그램 폴더로 끌어다 놓으세요. 처음에는 Gennium이 Apple에 등록되지 않아 macOS가 개발자를 확인할 수 없다고 알립니다. 시스템 설정에서 개인정보 보호 및 보안을 열고 아래로 스크롤해 ‘그래도 열기’(Open Anyway)를 클릭하세요.
+위의 한 줄로 설치했다면 Gennium이 바로 열립니다. 디스크 이미지로 설치하면 한 단계가 더 필요합니다. 디스크 이미지를 열고 Gennium을 응용 프로그램 폴더로 끌어다 놓으세요. 처음에는 Gennium이 Apple에 등록되지 않아 macOS가 개발자를 확인할 수 없다고 알립니다. 시스템 설정에서 개인정보 보호 및 보안을 열고 아래로 스크롤해 ‘그래도 열기’(Open Anyway)를 클릭하세요.
 
 </details>
 
@@ -203,7 +203,7 @@ Windows에서는 Gennium이 저장하고 CSV 파일에서 가져옵니다. Mac�
 <details>
 <summary><b>새 버전은 어떻게 받나요?</b></summary>
 
-Gennium이 알려 줍니다. Windows에서는 동의하면 새 버전을 설치합니다. Mac에서는 버튼을 누르면 다운로드 페이지가 열리니 새 디스크 이미지를 받아 앱을 교체하세요.
+Gennium이 알려 줍니다. Windows와 Mac에서는 동의하면 새 버전을 설치하고 탭을 그대로 둔 채 다시 열립니다. Linux에서는 버튼을 누르면 다운로드 페이지가 열립니다.
 
 </details>
 

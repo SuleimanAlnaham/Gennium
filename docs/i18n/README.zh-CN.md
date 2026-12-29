@@ -36,7 +36,7 @@ Gennium 是一款供日常使用的免费开源浏览器。它启动迅速，从
 - **功能齐全。** 阅读模式、翻译、小窗视频、可暂停和继续的下载、用户配置，以及来自 Chrome Web Store 的扩展程序。
 - **支持 23 种语言**，包括从右到左书写的语言。
 
-**获取：** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安装版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**获取：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安装版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 和 Windows 现已可用，Linux 提供预览版。
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium 以系统语言启动，您可以随时更改。翻译功能可将网页
 
 ## 下载
 
+**在 Mac 上，一行命令最简单。** 将它粘贴到“终端”中，Gennium 打开时就不会出现 Apple 的警告。它也适用于 Linux：
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | 您的电脑 | 文件 | 要求 |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 或更高版本，Apple silicon 或 Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 位 Windows 10 或 11 |
 | **Windows 免安装版** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上；可从任意文件夹或 USB 盘运行 |
 | **Linux** (预览版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或更高版本: `sudo apt install ./Gennium.deb` |
-
-**或者只用一行命令。** 在 macOS 或 Linux 的终端中：
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 在 Windows 的 PowerShell 中：
 
@@ -132,7 +132,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>在 Mac 上首次打开</b></summary>
 
-打开磁盘映像，将 Gennium 拖入“应用程序”文件夹。首次打开时，macOS 会提示无法验证开发者，因为 Gennium 未在 Apple 注册。请打开“系统设置”，进入“隐私与安全性”，向下滚动并点击“仍要打开”（Open Anyway）。
+用上面的命令安装后，Gennium 可直接打开。使用磁盘映像则需要多一步。打开磁盘映像，将 Gennium 拖入“应用程序”文件夹。首次打开时，macOS 会提示无法验证开发者，因为 Gennium 未在 Apple 注册。请打开“系统设置”，进入“隐私与安全性”，向下滚动并点击“仍要打开”（Open Anyway）。
 
 </details>
 
@@ -203,7 +203,7 @@ linux/build.sh --test --deb  # Linux
 <details>
 <summary><b>如何获取新版本？</b></summary>
 
-Gennium 会通知您。在 Windows 上，经您同意后安装新版本。在 Mac 上，按钮会打开下载页面：请下载新的磁盘映像并替换应用。
+Gennium 会通知您。在 Windows 和 Mac 上，经您同意后安装新版本，然后重新打开并保留标签页。在 Linux 上，按钮会打开下载页面。
 
 </details>
 

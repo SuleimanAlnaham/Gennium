@@ -36,7 +36,7 @@ Gennium ialah pelayar percuma bersumber terbuka untuk kegunaan harian. Ia dibuka
 - **Lengkap.** Mod pembaca, penterjemah, video dalam tetingkap kecil, muat turun yang boleh dijeda dan disambung, profil, serta sambungan daripada Chrome Web Store.
 - **Dalam 23 bahasa**, termasuk yang ditulis dari kanan ke kiri.
 
-**Dapatkannya:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Dapatkannya:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS dan Windows sudah tersedia sekarang. Linux tersedia sebagai pratonton.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Diukur sekali pada 27 Disember 2026 pada Mac dengan M5 Pro dan memori 24 GB. Set
 
 ## Muat turun
 
+**Pada Mac, satu baris ialah cara paling mudah.** Tampalkannya dalam Terminal, dan Gennium dibuka tanpa amaran daripada Apple. Baris ini juga berfungsi pada Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Komputer anda | Fail | Keperluan |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baharu, Apple silicon atau Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; berjalan dari mana-mana folder atau pemacu USB |
 | **Linux** (pratonton) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 atau lebih baharu: `sudo apt install ./Gennium.deb` |
-
-**Atau dalam satu baris.** Dalam terminal macOS atau Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Dalam PowerShell Windows:
 
@@ -132,7 +132,7 @@ Skrip ini memuat turun fail untuk komputer anda, menyemak tandatangannya, dan ha
 <details>
 <summary><b>Kali pertama dibuka pada Mac</b></summary>
 
-Buka imej cakera dan seret Gennium ke folder Aplikasi. Pada kali pertama, macOS menyatakan bahawa ia tidak dapat menyemak pembangunnya kerana Gennium tidak berdaftar dengan Apple. Buka Tetapan Sistem, kemudian Privasi & Keselamatan (Privacy & Security), tatal ke bawah dan klik butang untuk tetap membukanya (Open Anyway).
+Jika dipasang dengan baris di atas, Gennium terus dibuka. Dengan imej cakera, ada satu langkah lagi. Buka imej cakera dan seret Gennium ke folder Aplikasi. Pada kali pertama, macOS menyatakan bahawa ia tidak dapat menyemak pembangunnya kerana Gennium tidak berdaftar dengan Apple. Buka Tetapan Sistem, kemudian Privasi & Keselamatan (Privacy & Security), tatal ke bawah dan klik butang untuk tetap membukanya (Open Anyway).
 
 </details>
 
@@ -203,7 +203,7 @@ Pada Windows, Gennium menyimpannya dan mengimportnya daripada fail CSV. Pada Mac
 <details>
 <summary><b>Bagaimana mendapatkan versi baharu?</b></summary>
 
-Gennium memberitahu anda. Pada Windows, versi baharu dipasang apabila anda bersetuju. Pada Mac, butangnya membuka halaman muat turun: muat turun imej cakera baharu dan gantikan aplikasinya.
+Gennium memberitahu anda. Pada Windows dan Mac, versi baharu dipasang apabila anda bersetuju, kemudian Gennium dibuka semula dengan tab anda. Pada Linux, butangnya membuka halaman muat turun.
 
 </details>
 

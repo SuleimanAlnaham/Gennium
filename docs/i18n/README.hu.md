@@ -36,7 +36,7 @@ A Gennium ingyenes, nyílt forráskódú böngésző a mindennapokra. Gyorsan me
 - **Teljes.** Olvasó mód, fordító, videó kis ablakban, szüneteltethető és folytatható letöltések, profilok, valamint bővítmények a Chrome Web Store-ból.
 - **23 nyelven**, jobbról balra írva is.
 
-**Szerezd be:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Szerezd be:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 A macOS és a Windows már elérhető. A Linux előzetes változatként érhető el.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Egyszer mérve, 2026. december 27-én, M5 Pro processzoros, 24 GB memóriás Mac
 
 ## Letöltés
 
+**Macen egyetlen sor a legegyszerűbb.** Illeszd be a Terminálba, és a Gennium az Apple figyelmeztetése nélkül nyílik meg. Linuxon is működik:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | A számítógéped | Fájl | Szükséges |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 vagy újabb, Apple silicon vagy Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bites Windows 10 vagy 11 |
 | **Windows, telepítés nélkül** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Ugyanaz; bármely mappából vagy USB-meghajtóról fut |
 | **Linux** (előzetes) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 vagy újabb: `sudo apt install ./Gennium.deb` |
-
-**Vagy egyetlen sorral.** macOS vagy Linux terminálban:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Windows PowerShellben:
 
@@ -132,7 +132,7 @@ A szkript letölti a számítógéphez való fájlt, ellenőrzi az aláírását
 <details>
 <summary><b>Első indítás Macen</b></summary>
 
-Nyisd meg a lemezképet, és húzd a Genniumot az Alkalmazások mappába. Első alkalommal a macOS jelzi, hogy nem tudja ellenőrizni a fejlesztőt, mert a Gennium nincs regisztrálva az Apple-nél. Nyisd meg a Rendszerbeállításokat, majd az Adatvédelem és biztonság részt, görgess le, és kattints a Megnyitás mindenképp (Open Anyway) gombra.
+A fenti sorral telepítve a Gennium egyszerűen megnyílik. A lemezképpel egy lépéssel több kell. Nyisd meg a lemezképet, és húzd a Genniumot az Alkalmazások mappába. Első alkalommal a macOS jelzi, hogy nem tudja ellenőrizni a fejlesztőt, mert a Gennium nincs regisztrálva az Apple-nél. Nyisd meg a Rendszerbeállításokat, majd az Adatvédelem és biztonság részt, görgess le, és kattints a Megnyitás mindenképp (Open Anyway) gombra.
 
 </details>
 
@@ -203,7 +203,7 @@ Windowson a Gennium menti őket, és CSV-fájlból importálja. Macen használj 
 <details>
 <summary><b>Hogyan kapok új verziót?</b></summary>
 
-A Gennium szól. Windowson a hozzájárulásoddal telepíti az új verziót. Macen a gomb a letöltési oldalt nyitja meg: töltsd le az új lemezképet, és cseréld le az alkalmazást.
+A Gennium szól. Windowson és Macen a hozzájárulásoddal telepíti az új verziót, majd újra megnyílik a lapjaiddal. Linuxon a gomb a letöltési oldalt nyitja meg.
 
 </details>
 

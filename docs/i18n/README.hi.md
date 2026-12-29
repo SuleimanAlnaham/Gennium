@@ -36,7 +36,7 @@ Gennium रोज़मर्रा के इस्तेमाल का म�
 - **पूरा।** रीडर मोड, अनुवादक, छोटी विंडो में वीडियो, रुकने और फिर चलने वाले डाउनलोड, प्रोफ़ाइल और Chrome Web Store के एक्सटेंशन।
 - **23 भाषाओं में**, दाएँ से बाएँ लिखी जाने वाली भाषाओं सहित।
 
-**पाएँ:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**पाएँ:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS और Windows अभी उपलब्ध हैं। Linux पूर्वावलोकन के रूप में उपलब्ध है।
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium आपके सिस्टम की भाषा में शुर�
 
 ## डाउनलोड
 
+**Mac पर एक पंक्ति सबसे आसान तरीका है।** इसे टर्मिनल में चिपकाएँ, और Gennium Apple की चेतावनी के बिना खुलता है। यह Linux पर भी चलती है:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | आपका कंप्यूटर | फ़ाइल | ज़रूरी |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 या नया, Apple silicon या Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-बिट Windows 10 या 11 |
 | **Windows, बिना इंस्टॉल किए** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | वही; किसी भी फ़ोल्डर या USB ड्राइव से चलता है |
 | **Linux** (पूर्वावलोकन) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 या नया: `sudo apt install ./Gennium.deb` |
-
-**या सिर्फ़ एक पंक्ति में।** macOS या Linux के टर्मिनल में:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Windows के PowerShell में:
 
@@ -132,7 +132,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Mac पर पहली बार खोलना</b></summary>
 
-डिस्क इमेज खोलें और Gennium को ऐप्लिकेशन फ़ोल्डर में खींचें। पहली बार macOS बताता है कि वह डेवलपर की जाँच नहीं कर सकता, क्योंकि Gennium Apple के पास पंजीकृत नहीं है। सिस्टम सेटिंग खोलें, फिर गोपनीयता और सुरक्षा (Privacy & Security), नीचे स्क्रॉल करें और फिर भी खोलें (Open Anyway) पर क्लिक करें।
+ऊपर की पंक्ति से इंस्टॉल करने पर Gennium सीधे खुल जाता है। डिस्क इमेज के साथ एक कदम और लगता है। डिस्क इमेज खोलें और Gennium को ऐप्लिकेशन फ़ोल्डर में खींचें। पहली बार macOS बताता है कि वह डेवलपर की जाँच नहीं कर सकता, क्योंकि Gennium Apple के पास पंजीकृत नहीं है। सिस्टम सेटिंग खोलें, फिर गोपनीयता और सुरक्षा (Privacy & Security), नीचे स्क्रॉल करें और फिर भी खोलें (Open Anyway) पर क्लिक करें।
 
 </details>
 
@@ -203,7 +203,7 @@ Windows पर Gennium उन्हें सहेजता है और CSV �
 <details>
 <summary><b>नया संस्करण कैसे मिलेगा?</b></summary>
 
-Gennium आपको बताता है। Windows पर आपकी सहमति से वह नया संस्करण इंस्टॉल करता है। Mac पर बटन डाउनलोड पेज खोलता है: नई डिस्क इमेज डाउनलोड करें और ऐप बदल दें।
+Gennium आपको बताता है। Windows और Mac पर आपकी सहमति से वह नया संस्करण इंस्टॉल करता है और आपके टैब के साथ फिर खुलता है। Linux पर बटन डाउनलोड पेज खोलता है।
 
 </details>
 

@@ -36,7 +36,7 @@ Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia 
 - **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.
 - **Dalam 23 bahasa**, termasuk yang ditulis dari kanan ke kiri.
 
-**Dapatkan:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Dapatkan:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS dan Windows sudah tersedia sekarang. Linux tersedia sebagai pratinjau.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Diukur satu kali pada 27 Desember 2026 di Mac dengan M5 Pro dan memori 24 GB. Se
 
 ## Unduh
 
+**Di Mac, satu baris adalah cara termudah.** Tempelkan di Terminal, dan Gennium terbuka tanpa peringatan dari Apple. Baris ini juga berlaku di Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Komputer Anda | Berkas | Kebutuhan |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baru, Apple silicon atau Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; dapat dijalankan dari folder mana pun atau dari USB |
 | **Linux** (pratinjau) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, atau lebih baru: `sudo apt install ./Gennium.deb` |
-
-**Atau dalam satu baris.** Di terminal macOS atau Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Di PowerShell Windows:
 
@@ -132,7 +132,7 @@ Skrip ini mengunduh berkas untuk komputer Anda, memeriksa tanda tangannya, lalu 
 <details>
 <summary><b>Pertama kali dibuka di Mac</b></summary>
 
-Buka image disk, lalu seret Gennium ke folder Aplikasi. Pada pembukaan pertama, macOS memberi tahu bahwa pengembangnya tidak dapat diperiksa, karena Gennium tidak terdaftar di Apple. Buka Pengaturan Sistem, lalu Privasi & Keamanan (Privacy & Security), gulir ke bawah, dan klik tombol untuk tetap membuka (Open Anyway).
+Bila dipasang dengan baris di atas, Gennium langsung terbuka. Dengan image disk ada satu langkah lagi. Buka image disk, lalu seret Gennium ke folder Aplikasi. Pada pembukaan pertama, macOS memberi tahu bahwa pengembangnya tidak dapat diperiksa, karena Gennium tidak terdaftar di Apple. Buka Pengaturan Sistem, lalu Privasi & Keamanan (Privacy & Security), gulir ke bawah, dan klik tombol untuk tetap membuka (Open Anyway).
 
 </details>
 
@@ -203,7 +203,7 @@ Di Windows, Gennium menyimpannya dan mengimpornya dari berkas CSV. Di Mac, gunak
 <details>
 <summary><b>Bagaimana mendapatkan versi baru?</b></summary>
 
-Gennium memberi tahu Anda. Di Windows, versi baru dipasang setelah Anda setuju. Di Mac, tombolnya membuka halaman unduhan: unduh image disk yang baru lalu ganti aplikasinya.
+Gennium memberi tahu Anda. Di Windows dan Mac, versi baru dipasang setelah Anda setuju, lalu Gennium terbuka lagi dengan tab Anda. Di Linux, tombolnya membuka halaman unduhan.
 
 </details>
 

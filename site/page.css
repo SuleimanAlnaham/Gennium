@@ -41,6 +41,11 @@ h1 { font-size: clamp(2.3rem, 4.6vw, 4.4rem); font-weight: 250; line-height: 1.1
 .gets { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 .get { display: inline-grid; padding: .75rem 1.7rem .85rem; border-radius: 999px; text-decoration: none; color: var(--ink) !important; background: linear-gradient(100deg, #6d9a97, #a5cdc6); }
 .get:hover { background: linear-gradient(100deg, #86b9b1, #cfe3df); }
+.get.second { padding: .6rem 1.4rem .7rem; color: #e6ecea !important; background: rgb(4 26 38 / .82); }
+.get.second:hover { background: #0a2c38; }
+.first { margin-bottom: 1.6rem; }
+.first p { max-width: 36rem; color: #e6ecea; }
+.first .line { margin-top: .9rem; }
 .get b { font-size: 1.15rem; font-weight: 650; }
 .get span { font-size: .85rem; }
 .others { display: flex; gap: 1.3rem; }

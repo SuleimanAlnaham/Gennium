@@ -36,7 +36,7 @@ Gennium est un navigateur gratuit et open source pour tous les jours. Il s’ouv
 - **Complet.** Mode lecture, traducteur, vidéo dans une petite fenêtre, téléchargements avec pause et reprise, profils et extensions du Chrome Web Store.
 - **En 23 langues**, y compris de droite à gauche.
 
-**L’obtenir :** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sans installation](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**L’obtenir :** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sans installation](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS et Windows sont déjà disponibles. Linux est proposé en avant-première.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Mesuré une fois, le 27 décembre 2026, sur un Mac avec M5 Pro et 24 Go de mémo
 
 ## Télécharger
 
+**Sur Mac, une seule ligne est le plus simple.** Collez-la dans le Terminal, et Gennium s’ouvre sans avertissement d’Apple. Elle fonctionne aussi sous Linux :
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Votre ordinateur | Fichier | Il vous faut |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ou plus récent, Apple silicon ou Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 ou 11 en 64 bits |
 | **Windows, sans installation** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | La même chose ; fonctionne depuis n’importe quel dossier ou une clé USB |
 | **Linux** (avant-première) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ou plus récent: `sudo apt install ./Gennium.deb` |
-
-**Ou en une seule ligne.** Dans un terminal sous macOS ou Linux :
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Dans PowerShell sous Windows :
 
@@ -132,7 +132,7 @@ Le script télécharge le fichier adapté à votre ordinateur, vérifie sa signa
 <details>
 <summary><b>Premier lancement sur Mac</b></summary>
 
-Ouvrez l’image disque et faites glisser Gennium dans le dossier Applications. La première fois, macOS indique qu’il ne peut pas vérifier le développeur, car Gennium n’est pas enregistré auprès d’Apple. Ouvrez Réglages Système, puis Confidentialité et sécurité, faites défiler et cliquez sur Ouvrir quand même (Open Anyway).
+Installé avec la ligne ci-dessus, Gennium s’ouvre directement. Avec l’image disque, il faut une étape de plus. Ouvrez l’image disque et faites glisser Gennium dans le dossier Applications. La première fois, macOS indique qu’il ne peut pas vérifier le développeur, car Gennium n’est pas enregistré auprès d’Apple. Ouvrez Réglages Système, puis Confidentialité et sécurité, faites défiler et cliquez sur Ouvrir quand même (Open Anyway).
 
 </details>
 
@@ -203,7 +203,7 @@ Sur Windows, Gennium les enregistre et les importe depuis un fichier CSV. Sur Ma
 <details>
 <summary><b>Comment obtenir une nouvelle version ?</b></summary>
 
-Gennium vous prévient. Sur Windows, il installe la nouvelle version avec votre accord. Sur Mac, le bouton ouvre la page de téléchargement : prenez la nouvelle image disque et remplacez l’application.
+Gennium vous prévient. Sur Windows et sur Mac, il installe la nouvelle version avec votre accord, puis se rouvre avec vos onglets. Sous Linux, le bouton ouvre la page de téléchargement.
 
 </details>
 

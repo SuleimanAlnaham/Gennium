@@ -120,8 +120,9 @@ def page(lang, base):
     file = {"Mac": "Gennium.dmg", "Windows": "Gennium-Setup.exe", "Linux": "Gennium.deb"}
     line = {"sh": f"curl -fsSL {files}install.sh | sh", "ps1": f"irm {files}install.ps1 | iex"}
     plain = lambda t: re.sub("<[^>]+>", "", inline(t))
+    # On a Mac the line comes first, because macOS warns about the disk image.
     big = "".join(
-        f'<a class="get" data-for="{o.lower()}" href="{files}{file[o]}"{" hidden" if o != "Mac" else ""}><b>{e(button.format(o))}</b><span>{e(plain(need[o][2]).split(": ")[0])}</span></a>' for o in need)
+        f'<a class="get{" second" if o == "Mac" else ""}" data-for="{o.lower()}" href="{files}{file[o]}"{" hidden" if o != "Mac" else ""}><b>{e(button.format(o))}</b><span>{e(plain(need[o][2]).split(": ")[0])}</span></a>' for o in need)
     others = "".join(f'<a data-not="{o.lower()}" href="{files}{file[o]}">{o}</a>' for o in need)
     command = lambda k, extra="": f'<div class="line" {extra}><code dir="ltr">{e(line[k])}</code><button type="button" data-copy data-done="{e(copied)}">{e(copy)}</button></div>'
     langs = "".join(f'<li><a lang="{l}" hreflang="{l}" href="{up}{"" if l == "en" else l + "/"}"{" aria-current=page" if l == lang else ""}>{e(w[0])}</a></li>' for l, w in WORDS.items())
@@ -174,8 +175,9 @@ def page(lang, base):
 <div class="hello">
 <h1>{inline(r['title'][0])}</h1>
 <p>{inline(' '.join(r['title'][1].split()))}</p>
+<div class="first" data-for="mac"><p>{inline(lines[0])}</p>{command('sh')}</div>
 <div class="gets">{big}<span class="others">{others}</span></div>
-{command('sh', 'data-line="sh"')}{command('ps1', 'data-line="ps1" hidden')}
+{command('ps1', 'data-for="windows" hidden')}{command('sh', 'data-for="linux" hidden')}
 </div>
 <p class="meter" data-text="{e(meter)}" hidden>{LEAF}<span></span></p>
 </header>
@@ -190,8 +192,9 @@ def page(lang, base):
 <div class="scroll"><table class="bars"><thead><tr><td></td>{''.join(f'<th scope=col>{inline(c)}</th>' for c in r['why'][1][0][1:])}</tr></thead><tbody>{bars}</tbody></table></div>
 <p class="note">{inline(r['why'][2])}</p></section>
 <section id="download"><h2>{inline(r['get'][0])}</h2>
+<div class="lines"><p>{inline(lines[0])}</p>{command('sh')}</div>
 <div class="scroll"><table class="files"><thead><tr>{''.join(f'<th scope=col>{inline(c)}</th>' for c in t[0])}</tr></thead><tbody>{table}</tbody></table></div>
-<div class="lines"><p>{inline(lines[0])}</p>{command('sh')}<p>{inline(lines[1])}</p>{command('ps1')}<p>{inline(lines[2])}</p></div>
+<div class="lines"><p>{inline(lines[1])}</p>{command('ps1')}<p>{inline(lines[2])}</p></div>
 {''.join(fold(q, a) for q, a in r['get'][3])}</section>
 <section id="faq"><h2>{inline(r['faq'][0])}</h2>{''.join(fold(q, a) for q, a in r['faq'][1])}</section>
 <section class="pair"><div><h2>{inline(r['how'][0])}</h2><p>{inline(r['how'][1])}</p></div><div><h2>{inline(r['privacy'][0])}</h2><p>{inline(r['privacy'][1])}</p></div></section>

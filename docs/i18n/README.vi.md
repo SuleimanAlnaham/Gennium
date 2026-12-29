@@ -36,7 +36,7 @@ Gennium là trình duyệt miễn phí, mã nguồn mở dùng hằng ngày. Nó
 - **Đầy đủ.** Chế độ đọc, trình dịch, video trong cửa sổ nhỏ, tải xuống có tạm dừng và tiếp tục, hồ sơ, cùng tiện ích từ Chrome Web Store.
 - **Bằng 23 ngôn ngữ**, cả ngôn ngữ viết từ phải sang trái.
 
-**Tải về:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Tải về:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS và Windows đã sẵn sàng. Linux có dưới dạng bản xem trước.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium khởi động bằng ngôn ngữ của hệ thống và bạn có thể
 
 ## Tải xuống
 
+**Trên Mac, một dòng lệnh là cách đơn giản nhất.** Dán vào Terminal, và Gennium mở ra mà không có cảnh báo của Apple. Dòng lệnh này cũng dùng được trên Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Máy tính của bạn | Tệp | Yêu cầu |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 trở lên, Apple silicon hoặc Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 hoặc 11 bản 64-bit |
 | **Windows, không cần cài đặt** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Như trên; chạy từ bất kỳ thư mục nào hoặc từ ổ USB |
 | **Linux** (bản xem trước) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 trở lên: `sudo apt install ./Gennium.deb` |
-
-**Hoặc chỉ bằng một dòng lệnh.** Trong terminal trên macOS hoặc Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 Trong PowerShell trên Windows:
 
@@ -132,7 +132,7 @@ Tập lệnh tải tệp phù hợp với máy tính của bạn, kiểm tra ch�
 <details>
 <summary><b>Lần đầu mở trên Mac</b></summary>
 
-Mở ảnh đĩa và kéo Gennium vào thư mục Ứng dụng. Lần đầu, macOS báo không thể kiểm tra nhà phát triển vì Gennium không đăng ký với Apple. Mở Cài đặt hệ thống, vào Quyền riêng tư & Bảo mật, cuộn xuống và nhấp Vẫn mở (Open Anyway).
+Nếu cài bằng dòng lệnh ở trên, Gennium sẽ mở ngay. Với ảnh đĩa thì cần thêm một bước. Mở ảnh đĩa và kéo Gennium vào thư mục Ứng dụng. Lần đầu, macOS báo không thể kiểm tra nhà phát triển vì Gennium không đăng ký với Apple. Mở Cài đặt hệ thống, vào Quyền riêng tư & Bảo mật, cuộn xuống và nhấp Vẫn mở (Open Anyway).
 
 </details>
 
@@ -203,7 +203,7 @@ Trên Windows, Gennium lưu và nhập mật khẩu từ tệp CSV. Trên Mac, h
 <details>
 <summary><b>Làm sao để có phiên bản mới?</b></summary>
 
-Gennium báo cho bạn. Trên Windows, phiên bản mới được cài đặt khi bạn đồng ý. Trên Mac, nút này mở trang tải xuống: hãy tải ảnh đĩa mới và thay ứng dụng.
+Gennium báo cho bạn. Trên Windows và Mac, phiên bản mới được cài đặt khi bạn đồng ý, rồi Gennium mở lại cùng các thẻ của bạn. Trên Linux, nút này mở trang tải xuống.
 
 </details>
 

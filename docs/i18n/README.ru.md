@@ -36,7 +36,7 @@ Gennium: бесплатный браузер с открытым кодом на
 - **Полный.** Режим чтения, переводчик, видео в маленьком окне, загрузки с паузой и продолжением, профили и расширения из Chrome Web Store.
 - **На 23 языках**, в том числе с письмом справа налево.
 
-**Получить:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, без установки](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Получить:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, без установки](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS и Windows доступны уже сейчас. Linux доступен как предварительная версия.
 
 <a id="demo"></a>
@@ -108,18 +108,18 @@ Gennium запускается на языке вашей системы, и е�
 
 ## Скачать
 
+**На Mac проще всего одна строка.** Вставьте её в Терминал, и Gennium откроется без предупреждения Apple. Она работает и в Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Ваш компьютер | Файл | Требования |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 или новее, Apple silicon или Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-разрядная Windows 10 или 11 |
 | **Windows, без установки** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | То же; работает из любой папки или с USB-накопителя |
 | **Linux** (предварительная версия) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 или новее: `sudo apt install ./Gennium.deb` |
-
-**Или одной строкой.** В терминале macOS или Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 В PowerShell в Windows:
 
@@ -132,7 +132,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Первый запуск на Mac</b></summary>
 
-Откройте образ диска и перетащите Gennium в папку «Программы». В первый раз macOS сообщит, что не может проверить разработчика: Gennium не зарегистрирован в Apple. Откройте «Системные настройки», затем «Конфиденциальность и безопасность», прокрутите вниз и нажмите «Всё равно открыть» (Open Anyway).
+После установки строкой выше Gennium просто открывается. С образом диска нужен ещё один шаг. Откройте образ диска и перетащите Gennium в папку «Программы». В первый раз macOS сообщит, что не может проверить разработчика: Gennium не зарегистрирован в Apple. Откройте «Системные настройки», затем «Конфиденциальность и безопасность», прокрутите вниз и нажмите «Всё равно открыть» (Open Anyway).
 
 </details>
 
@@ -203,7 +203,7 @@ GitHub открыто собирает каждый файл из этого и�
 <details>
 <summary><b>Как получить новую версию?</b></summary>
 
-Gennium сообщит о ней. В Windows он установит новую версию с вашего согласия. На Mac кнопка открывает страницу загрузки: скачайте новый образ диска и замените приложение.
+Gennium сообщит о ней. В Windows и на Mac он установит новую версию с вашего согласия и снова откроется с вашими вкладками. В Linux кнопка открывает страницу загрузки.
 
 </details>
 

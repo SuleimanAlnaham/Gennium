@@ -36,7 +36,7 @@ Gennium is a free, open-source browser for everyday use. It opens fast, blocks a
 - **Complete.** Reader view, translator, video in a small window, downloads that pause and resume, profiles, and extensions from the Chrome Web Store.
 - **In 23 languages**, also from right to left.
 
-**Get it:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, without installing](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Get it:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, without installing](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS and Windows are ready now. Linux is here as a preview.
 
 ## Demo
@@ -102,18 +102,18 @@ Measured once, on 27 December 2026, on a Mac with an M5 Pro and 24 GB of memory.
 
 ## Download
 
+**On a Mac, one line is the simplest way.** Paste it into Terminal, and Gennium opens without a warning from Apple. It works on Linux too:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | Your computer | File | You need |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 or later, Apple silicon or Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-bit Windows 10 or 11 |
 | **Windows, without installing** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | The same; it runs from any folder or a USB drive |
 | **Linux** (preview) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, or later: `sudo apt install ./Gennium.deb` |
-
-**Or in one line.** In a terminal on macOS or Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 In PowerShell on Windows:
 
@@ -126,7 +126,7 @@ The script downloads the file for your computer, checks its signature, and only 
 <details>
 <summary><b>First start on a Mac</b></summary>
 
-Open the disk image and drag Gennium onto the Applications folder. The first time, macOS says that it cannot check the developer, because Gennium is not registered with Apple. Open System Settings, then Privacy & Security, scroll down, and click Open Anyway.
+Installed with the line above, Gennium simply opens. With the disk image it takes a step more. Open the disk image and drag Gennium onto the Applications folder. The first time, macOS says that it cannot check the developer, because Gennium is not registered with Apple. Open System Settings, then Privacy & Security, scroll down, and click Open Anyway.
 
 </details>
 
@@ -191,7 +191,7 @@ On Windows, Gennium saves them and imports them from a CSV file. On a Mac, use a
 <details>
 <summary><b>How do I get a new version?</b></summary>
 
-Gennium tells you. On Windows it installs the new version when you agree. On a Mac, the button opens the download page: get the new disk image and replace the app.
+Gennium tells you. On Windows and on a Mac, it installs the new version when you agree and opens again with your tabs. On Linux, the button opens the download page.
 
 </details>
 

@@ -38,7 +38,7 @@ Gennium הוא דפדפן חינמי בקוד פתוח לשימוש יומיומ
 - **שלם.** מצב קריאה, מתרגם, וידאו בחלון קטן, הורדות עם השהיה והמשך, פרופילים והרחבות מ-Chrome Web Store.
 - **ב-23 שפות**, גם מימין לשמאל.
 
-**להורדה:** [macOS](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**להורדה:** [macOS](#download)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS ו-Windows זמינים כבר עכשיו. Linux זמין כגרסת תצוגה מקדימה.
 
 <a id="demo"></a>
@@ -110,18 +110,18 @@ Gennium נפתח בשפת המערכת, ואפשר לשנות אותה בכל ע
 
 ## הורדה
 
+**ב-Mac, שורה אחת היא הדרך הפשוטה ביותר.** מדביקים אותה במסוף, ו-Gennium נפתח בלי אזהרה של Apple. היא פועלת גם ב-Linux:
+
+```sh
+curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
+```
+
 | המחשב שלך | קובץ | דרישות |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ומעלה, Apple silicon או Intel |
 | **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 או 11 בגרסת 64 סיביות |
 | **Windows, ללא התקנה** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | אותן דרישות; פועל מכל תיקייה או מכונן USB |
 | **Linux** (תצוגה מקדימה) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ומעלה: `sudo apt install ./Gennium.deb` |
-
-**או בשורה אחת.** במסוף ב-macOS או ב-Linux:
-
-```sh
-curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/install.sh | sh
-```
 
 ב-PowerShell ב-Windows:
 
@@ -134,7 +134,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>הפעלה ראשונה ב-Mac</b></summary>
 
-יש לפתוח את תמונת הדיסק ולגרור את Gennium לתיקיית היישומים. בפעם הראשונה macOS מודיע שאין באפשרותו לבדוק את המפתח, כי Gennium לא רשום אצל Apple. יש לפתוח את הגדרות המערכת, ואז פרטיות ואבטחה, לגלול למטה וללחוץ על הכפתור לפתיחה בכל זאת (Open Anyway).
+אחרי התקנה עם השורה שלמעלה Gennium פשוט נפתח. עם תמונת הדיסק נדרש עוד צעד אחד. יש לפתוח את תמונת הדיסק ולגרור את Gennium לתיקיית היישומים. בפעם הראשונה macOS מודיע שאין באפשרותו לבדוק את המפתח, כי Gennium לא רשום אצל Apple. יש לפתוח את הגדרות המערכת, ואז פרטיות ואבטחה, לגלול למטה וללחוץ על הכפתור לפתיחה בכל זאת (Open Anyway).
 
 </details>
 
@@ -205,7 +205,7 @@ GitHub בונה כל קובץ בגלוי מקוד המקור הזה, במחשב�
 <details>
 <summary><b>איך מקבלים גרסה חדשה?</b></summary>
 
-Gennium מודיע לך. ב-Windows הוא מתקין את הגרסה החדשה באישורך. ב-Mac הכפתור פותח את דף ההורדה: יש להוריד את תמונת הדיסק החדשה ולהחליף את היישום.
+Gennium מודיע לך. ב-Windows וב-Mac הוא מתקין את הגרסה החדשה באישורך ונפתח שוב עם הכרטיסיות שלך. ב-Linux הכפתור פותח את דף ההורדה.
 
 </details>
 
