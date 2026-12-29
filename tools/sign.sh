@@ -14,6 +14,11 @@ echo "built by GitHub from $made"
 key() { security find-generic-password -s gennium-update-key -w | base64 -d | openssl ec -inform DER 2> /dev/null; }
 text="Gennium $version $(basename "$file") $(shasum -a 256 "$file" | cut -c1-64)"
 printf %s "$text" | openssl dgst -sha256 -sign <(key) | base64 | tr -d '\n' > "$file.sig"
-known=$(sed -n 's/^const KEY: &str = "\(.*\)";$/\1/p' "$(dirname "$0")/../src/update.rs")
-printf %s "$text" | openssl dgst -sha256 -verify <(base64 -d <<< "$known" | openssl ec -pubin -inform DER -pubout 2> /dev/null) -signature <(base64 -d < "$file.sig")
+# The installer in one line carries the public half as well; a test in src/update_test.rs keeps both the same.
+known=$(sed -n 's/^key=//p' "$(dirname "$0")/../setup/install.sh")
+[ -n "$known" ] && printf %s "$text" | openssl dgst -sha256 -verify <(base64 -d <<< "$known" | openssl ec -pubin -inform DER -pubout 2> /dev/null) -signature <(base64 -d < "$file.sig") || {
+	rm -f "$file.sig"
+	echo "not signed: the signature does not fit the public key in setup/install.sh" >&2
+	exit 1
+}
 echo "$text"
