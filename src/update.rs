@@ -1,6 +1,6 @@
 //! Updates: read the latest release on GitHub, download its installer, and match the SHA-256 digest. The repository
-//! address comes from `repository` in Cargo.toml. Everywhere but on
-//! Windows the user downloads the new version from the page of the release.
+//! address comes from `repository` in Cargo.toml. On Windows the installer takes over, on macOS `mac/src/renew.rs`. On Linux,
+//! and wherever Gennium may not replace itself, the user downloads the new version from the page of the release.
 //!
 //! A release only counts when its file is signed with the key of the one who publishes Gennium. That key is not on GitHub,
 //! so whoever takes over the account there cannot send an update. `tools/sign.sh` makes the signature.
@@ -32,7 +32,10 @@ const SETUP: &str = if cfg!(windows) {
 };
 
 /// The public half of the key, in the usual form for one on the curve P-256.
-const KEY: &str = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg==";
+const KEY: &str = match option_env!("GENNIUM_UJI_KUNCI") {
+    Some(k) => k, // only for test builds
+    None => "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg==",
+};
 
 /// `sig` says that the file with this digest is the one of this version. An old file does not pass for a new one.
 fn genuine(key: &str, version: &str, sha: &str, sig: &[u8]) -> bool {
@@ -59,6 +62,14 @@ fn at(repo: &str) -> Option<(String, String)> {
 /// The page of the latest release.
 pub fn page() -> Option<String> {
     source().map(|(_, files)| format!("{}latest", files.trim_end_matches("download/")))
+}
+
+/// Gennium can install a new version by itself.
+pub fn by_itself() -> bool {
+    #[cfg(target_os = "macos")]
+    return crate::renew::place().is_some();
+    #[cfg(not(target_os = "macos"))]
+    cfg!(windows)
 }
 
 fn numbers(v: &str) -> Option<[u32; 3]> {
@@ -111,6 +122,25 @@ pub fn fetch(n: &News, dir: &Path) -> Result<PathBuf, String> {
     let file = dir.join(SETUP);
     std::fs::write(&file, raw).map_err(|e| e.to_string())?;
     Ok(file)
+}
+
+/// Whatever takes time and can be done while Gennium is still open. The result is for `start`.
+pub fn prepare(file: PathBuf, _version: &str) -> Result<PathBuf, String> {
+    #[cfg(target_os = "macos")]
+    let file = {
+        let new = crate::renew::stage(&file, _version);
+        let _ = file.parent().map(std::fs::remove_dir_all);
+        new?
+    };
+    Ok(file)
+}
+
+/// Let the new version take over. Gennium has to quit right after that, and is opened again.
+pub fn start(ready: &Path) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    return crate::renew::start(ready);
+    #[cfg(not(target_os = "macos"))]
+    std::env::current_exe().and_then(|e| std::process::Command::new(ready).arg("--update").arg(e).spawn()).map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

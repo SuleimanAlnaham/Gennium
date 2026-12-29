@@ -27,6 +27,7 @@ This runs the tests and writes `Gennium.app` to `dist/`. Drop `--test` to skip t
 | `src/gfx.rs` | Drawing with CoreGraphics and CoreText, and the SF Symbols that stand in for the icons of Windows |
 | `src/engine.rs` | WebKit: pages, downloads, notifications, and the right-click menu |
 | `src/webext.rs` | Chrome extensions, run by WebKit's own support for them |
+| `src/renew.rs` | Puts a new version in the place of the old one |
 | `src/rules.rs` | Turns the ad blocker package into a WebKit content rule list |
 | `../src/webkit.rs`, `../src/socks.rs` | Scripts for pages, and encrypted DNS through a proxy inside Gennium; both shared with the edition for Linux |
 | `src/keys.rs`, `src/menu.rs` | Mac shortcuts and the menu bar |
@@ -58,6 +59,14 @@ The welcome offers password managers from the Chrome Web Store; they are downloa
 
 Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py gennium --situs`.
 
+## New versions
+
+The button in the offer of a new version replaces the app; see `src/renew.rs`. The disk image has to carry the signature of the releases. Its app is copied next to the old one, has to be the version that was offered, and needs an unbroken seal. Then the two change places in one step and Gennium opens again. Other profiles and private windows have to be closed first, because they run from the same files.
+
+The button leads to the download page when the app is still on the disk image or in a folder the user may not write to, and after an attempt that failed.
+
+To try it, build with `--uji` and two settings: `GENNIUM_UJI_UPDATE`, the address of a server of your own that ends with `/`, and `GENNIUM_UJI_KUNCI`, the public half of a key of your own. The server needs `latest`, in the form of the API of GitHub, the disk image, and its signature.
+
 ## Staying safe
 
 - An address for another program, such as `mailto:`, only leaves Gennium after a real click, from the page itself and not from a frame on it, and after a question. A script can imitate a click, so `navigationType` is no proof; see `outside` in `src/engine.rs`.
@@ -74,7 +83,6 @@ Measure changes with `mac/build.sh --uji` and then `python3 mac/bench/ukur.py ge
 ## Not the same as on Windows
 
 - Passwords are not imported or stored by Gennium.
-- For a new version, Gennium only opens its download page. Replacing the app is up to the user.
 - "Reduce SSD writes" and "Hardware acceleration" are left out, because WebKit decides both by itself.
 - Websites can show notifications while they are open, but their background workers cannot.
 - Extensions need to work with WebKit. `ekstensi.js` stands in for some functions of Chromium; notifications of extensions are not shown.

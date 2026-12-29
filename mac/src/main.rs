@@ -37,6 +37,7 @@ mod note;
 #[path = "../../src/passwords.rs"]
 #[allow(dead_code)] // some of it only has a use on Windows
 mod passwords;
+mod renew;
 mod rules;
 #[path = "../../src/orbs.rs"]
 mod orbs;

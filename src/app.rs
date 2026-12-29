@@ -758,6 +758,8 @@ pub struct App {
     /// The new version on offer, and whether its installer is being downloaded.
     news: Option<update::News>,
     fetching: bool,
+    /// Gennium can install it by itself. If not, the button leads to the page of the release.
+    renews: bool,
     upd: Option<std::sync::mpsc::Receiver<update::Msg>>,
     asked: Option<Instant>,
     /// Passwords waiting for the engine to be off.
@@ -957,6 +959,7 @@ impl App {
             intro: None,
             news: None,
             fetching: false,
+            renews: false,
             upd: None,
             asked: None,
             exts: vec![],
@@ -1453,8 +1456,7 @@ impl App {
 
     fn upgrade(&mut self) {
         let (Some(n), false) = (self.news.clone(), self.fetching) else { return };
-        // Everywhere but on Windows, replacing the app is up to the user.
-        if let (true, Some(page)) = (cfg!(not(windows)), update::page()) {
+        if let (false, Some(page)) = (self.renews, update::page()) {
             self.news = None;
             return self.open_new(&page);
         }
@@ -1462,14 +1464,27 @@ impl App {
             self.modals.push(Modal::Msg(tr("Tunggu unduhan selesai dulu, lalu coba lagi.").into()));
             return;
         }
+        if self.others_first() {
+            return;
+        }
         self.fetching = true;
         let dir = std::env::temp_dir().join("Gennium-Update");
         self.update_job(move || {
-            Some(match update::fetch(&n, &dir) {
+            Some(match update::fetch(&n, &dir).and_then(|f| update::prepare(f, &n.version)) {
                 Ok(f) => update::Msg::Ready(f),
                 Err(e) => update::Msg::Failed(e),
             })
         });
+    }
+
+    /// On macOS private windows and other profiles run from the files that are about to be replaced. The user closes them.
+    fn others_first(&mut self) -> bool {
+        #[cfg(target_os = "macos")]
+        if crate::renew::others() {
+            self.modals.push(Modal::Msg(tr("Tutup jendela Gennium yang lain dulu, lalu coba lagi.").into()));
+            return true;
+        }
+        false
     }
 
     /// A notification from Gennium itself. `file`: shown in its folder after a click.
@@ -1499,19 +1514,27 @@ impl App {
                 if cfg!(windows) {
                     self.tell(trf("Gennium {} sudah tersedia", &[&n.version]), tr("Klik untuk membuka Gennium dan memperbarui.").into(), None);
                 }
+                self.renews = update::by_itself();
                 self.news = Some(n);
             }
-            update::Msg::Ready(setup) => {
-                // The installer waits for Gennium to close, replaces this exe, then opens it again.
+            update::Msg::Ready(ready) => {
                 self.fetching = false;
-                let r = std::env::current_exe().and_then(|e| std::process::Command::new(setup).arg("--update").arg(e).spawn());
-                match r {
-                    Ok(_) => self.handle(Ev::ForceQuit),
-                    Err(e) => self.modals.push(fail(e.to_string())),
+                // One may have been opened since the click.
+                if self.others_first() {
+                    let _ = std::fs::remove_dir_all(ready);
+                    return;
+                }
+                match update::start(&ready) {
+                    Ok(()) => self.handle(Ev::ForceQuit),
+                    Err(e) => {
+                        self.renews = cfg!(windows);
+                        self.modals.push(fail(e));
+                    }
                 }
             }
             update::Msg::Failed(e) => {
                 self.fetching = false;
+                self.renews = cfg!(windows); // elsewhere the button now leads to the page of the release
                 self.modals.push(fail(e));
             }
         }

@@ -895,13 +895,13 @@ impl App {
             c.logo(r.left + s(16), r.top + s(11), s(32));
             let close = rect(r.right - s(42), r.top + s(11), s(32), s(32));
             self.button(&c, close, "\u{E8BB}", Hit::NoNews, true, Some(k.dim));
-            let label = if self.fetching { "Mengunduh…" } else if cfg!(windows) { "Perbarui" } else { "Unduh" };
+            let label = if self.fetching { "Mengunduh…" } else if self.renews { "Perbarui" } else { "Unduh" };
             let bw = c.text_width(tr(label), &self.fonts.semi) + s(62);
             let b = rect(close.left - s(8) - bw, r.top + s(9), bw, s(36));
             self.pill(&c, b, "\u{E896}", label, Hit::Upgrade, !self.fetching);
             let l = r.left + s(62);
             c.text(&trf("Gennium {} sudah tersedia", &[&v]), &RECT { left: l, top: r.top + s(8), right: b.left - s(10), bottom: r.top + s(29) }, &self.fonts.bold, k.text, LEFT);
-            let sub = tr(if cfg!(windows) { "Gennium dibuka ulang setelah diperbarui, tab kamu tetap ada" } else { "Unduh, lalu ganti aplikasi yang lama di folder Aplikasi" });
+            let sub = tr(if self.renews { "Gennium dibuka ulang setelah diperbarui, tab kamu tetap ada" } else { "Unduh, lalu ganti aplikasi yang lama di folder Aplikasi" });
             c.text(sub, &RECT { left: l, top: r.top + s(28), right: b.left - s(10), bottom: r.top + s(47) }, &self.fonts.small, k.dim, LEFT);
         }
 
