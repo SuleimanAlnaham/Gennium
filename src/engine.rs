@@ -1157,7 +1157,8 @@ impl View {
     fn identity(&self) -> Res<()> {
         unsafe {
             let set: ICoreWebView2Settings2 = self.web.Settings()?.cast()?;
-            set.SetIsBuiltInErrorPageEnabled(false)?; // replaced by Gennium's error page
+            // The error page of the engine stays on. Gennium covers it with its own for every failure it knows; what is left are
+            // the warning of SmartScreen and a page that has crashed. Without it both would be an empty page.
             self.warn();
             // WebView2's built-in password manager: offer to save credentials and fill them in. Its storage is
             // encrypted by the web engine (DPAPI) in the profile; private windows still store nothing. if-let
