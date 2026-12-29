@@ -28,6 +28,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 3. Keep the change focused, and match the style of the surrounding code.
 4. Open a pull request that says what changed and why.
 5. In your first pull request, agree to the [CLA](CLA.md) with this comment: `I have read the Gennium CLA, version 1.0, and I agree to it.` You keep the copyright to your work.
+6. The maintainer reviews it. `main` only takes pull requests that the maintainer has approved, and a commit added after that needs a new approval.
 
 ## Project layout
 
@@ -92,6 +93,8 @@ A release only has files that the workflow [Build](.github/workflows/build.yml) 
 Make a new catalog of the store as well, with `python3 tools/shop.py build`: it is valid for 90 days, and the one in `assets/shop/` comes with Gennium. `publish` brings it to those who have an older version.
 
 Gennium only offers a new version when its file is signed. `tools/sign.sh VERSION FILE` makes `FILE.sig` for `Gennium-Setup.exe`, `Gennium.dmg`, `Gennium.deb`, `Gennium-arm64.deb`, and the two archives for Linux; the signatures are uploaded with the release, and the installers in one line check them as well. It refuses a file without the attestation of that workflow, so sign what was downloaded from GitHub. The key is in the Keychain of the one who publishes and nowhere else, `KEY` in `src/update.rs` is its public half.
+
+The new version number goes into `main` with a pull request too: four `Cargo.toml` and three `Cargo.lock` files. The tag `v` with that number is set after the merge, and starts the workflow.
 
 ## Security
 
