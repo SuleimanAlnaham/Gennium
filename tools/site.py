@@ -90,7 +90,7 @@ def readme(lang):
         "tabs": paragraphs(shows[1])[0], "carbon": cells(shows[2])[0], "dark": cells(shows[3])[0], "look": cells(shows[3])[1],
         "why": (why[0], rows(why[1]), paragraphs(why[1])[-1]),
         "get": (get[0], rows(get[1]), paragraphs(get[1]), folds(get[1])),
-        "how": (how[0], paragraphs(how[1])[0]), "faq": (faq[0], folds(faq[1])), "privacy": (privacy[0], paragraphs(privacy[1])[0]),
+        "how": (how[0], paragraphs(how[1])[0]), "faq": (faq[0], folds(faq[1])), "privacy": (privacy[0], paragraphs(privacy[1])),
         "licence": (licence[0], paragraphs(licence[1])[0]),
     }
 
@@ -197,7 +197,7 @@ def page(lang, base):
 <div class="lines"><p>{inline(lines[1])}</p>{command('ps1')}<p>{inline(lines[2])}</p></div>
 {''.join(fold(q, a) for q, a in r['get'][3])}</section>
 <section id="faq"><h2>{inline(r['faq'][0])}</h2>{''.join(fold(q, a) for q, a in r['faq'][1])}</section>
-<section class="pair"><div><h2>{inline(r['how'][0])}</h2><p>{inline(r['how'][1])}</p></div><div><h2>{inline(r['privacy'][0])}</h2><p>{inline(r['privacy'][1])}</p></div></section>
+<section class="pair"><div><h2>{inline(r['how'][0])}</h2><p>{inline(r['how'][1])}</p></div><div><h2>{inline(r['privacy'][0])}</h2>{''.join(f'<p>{inline(x)}</p>' for x in r['privacy'][1])}</div></section>
 </main>
 <footer><p>{inline(r['licence'][1])}</p></footer>
 </body>

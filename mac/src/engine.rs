@@ -38,6 +38,8 @@ thread_local! {
     pub static STILL: Cell<bool> = const { Cell::new(false) };
     /// Every download waits until the user has chosen where to save it.
     pub static ASK: Cell<bool> = const { Cell::new(false) };
+    /// The web engine warns about dangerous sites. For that it asks Microsoft, or on macOS Google and Apple.
+    pub static WARN: Cell<bool> = const { Cell::new(true) };
     /// Sites without a dark mode are darkened.
     pub static NIGHT: Cell<bool> = const { Cell::new(false) };
     pub static BLOCK_COUNT: Cell<u64> = const { Cell::new(0) };
@@ -646,6 +648,7 @@ fn build(env: &Env, private: bool, kind: &str) -> Retained<WKWebViewConfiguratio
         });
         let p = c.preferences();
         p.setElementFullscreenEnabled(true);
+        p.setFraudulentWebsiteWarningEnabled(WARN.get());
         // Only a click opens windows.
         p.setJavaScriptCanOpenWindowsAutomatically(false);
         yes(&p, ns_string!("developerExtrasEnabled"));
@@ -1751,6 +1754,11 @@ impl View {
     }
     pub fn translate_restore(&self) {
         self.post_msg(r#"{"__gennium_tr":true,"cmd":"restore"}"#);
+    }
+    /// Follow `WARN`, starting with the next page.
+    pub fn warn(&self) {
+        // SAFETY: on the main thread with a live object.
+        unsafe { self.web().configuration().preferences().setFraudulentWebsiteWarningEnabled(WARN.get()) };
     }
     /// Hold back or release autoplay, starting with the next page.
     pub fn still_script(&self) {

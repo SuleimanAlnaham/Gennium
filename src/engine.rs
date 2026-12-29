@@ -24,6 +24,8 @@ thread_local! {
     pub static STILL: Cell<bool> = const { Cell::new(false) };
     /// Every download waits until the user has chosen where to save it.
     pub static ASK: Cell<bool> = const { Cell::new(false) };
+    /// The web engine warns about dangerous sites. For that it asks Microsoft, or on macOS Google and Apple.
+    pub static WARN: Cell<bool> = const { Cell::new(true) };
     /// Sites without a dark mode are darkened.
     pub static NIGHT: Cell<bool> = const { Cell::new(false) };
     /// Target language for translation, and whether quick translation of selected text is on.
@@ -167,6 +169,8 @@ pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool, soft: bool) -> 
         opts.set_language(crate::lang::code().into());
         opts.set_scroll_bar_style(COREWEBVIEW2_SCROLLBAR_STYLE_FLUENT_OVERLAY);
         opts.set_are_browser_extensions_enabled(true);
+        // Reports about a crash stay on this computer. Without this, Windows sends them to Microsoft.
+        opts.set_is_custom_crash_reporting_enabled(true);
         let opts: ICoreWebView2EnvironmentOptions = opts.into();
         CreateCoreWebView2EnvironmentWithOptions(
             PCWSTR::null(),
@@ -1154,6 +1158,7 @@ impl View {
         unsafe {
             let set: ICoreWebView2Settings2 = self.web.Settings()?.cast()?;
             set.SetIsBuiltInErrorPageEnabled(false)?; // replaced by Gennium's error page
+            self.warn();
             // WebView2's built-in password manager: offer to save credentials and fill them in. Its storage is
             // encrypted by the web engine (DPAPI) in the profile; private windows still store nothing. if-let
             // keeps this safe on old WebView2 runtimes.
@@ -1242,6 +1247,13 @@ impl View {
     /// Reinstall the quick translation script for the next pages, or remove it when turned off.
     fn quick_script(&self) {
         self.swap_script(&self.quick, TR_CFG.with(|c| c.borrow().1).then(Self::translate_js), || {});
+    }
+    /// Follow `WARN`, starting with the next page. SmartScreen stays on for all pages as long as one of them asks for it.
+    pub fn warn(&self) {
+        // if-let: not in WebView2 runtimes from before 2023.
+        if let Ok(s8) = unsafe { self.web.Settings() }.and_then(|s| s.cast::<ICoreWebView2Settings8>()) {
+            let _ = unsafe { s8.SetIsReputationCheckingRequired(WARN.get()) };
+        }
     }
     /// Hold back or release autoplay, starting with the next page.
     pub fn still_script(&self) {

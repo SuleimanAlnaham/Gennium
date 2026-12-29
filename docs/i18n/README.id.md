@@ -30,7 +30,7 @@ Dengan langitnya sendiri dan pengukur jejak karbon dari kegiatan berselancar And
 Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia terbuka dengan cepat, memblokir iklan sejak halaman pertama, dan menampilkan di toolbar apa yang dipakai saat Anda berselancar: memori komputer dan CO₂ dari data yang dimuat. Anda tidak memerlukan akun, dan Gennium tidak melaporkan kegiatan Anda.
 
 - **Ringan.** Programnya sendiri sekitar 4 MB. Tab yang ditinggalkan akan tidur, dan Anda yang menentukan seberapa banyak memori boleh dipakai Gennium.
-- **Aman.** Iklan dan pelacak diblokir sejak awal, situs dibuka lewat HTTPS lebih dulu, DNS dapat dienkripsi, dan tidak ada server yang mengetahui kegiatan Anda.
+- **Aman.** Iklan dan pelacak diblokir sejak awal, situs dibuka lewat HTTPS lebih dulu, DNS dapat dienkripsi, dan Gennium tidak mengirim data pemakaian.
 - **Sadar jejak karbon.** Di sebelah meter memori terlihat berapa gram CO₂ yang diwakili data hari ini.
 - **Privat saat diperlukan.** Tab Meteor menutup sendiri setelah 5 sampai 60 menit beserta riwayat dan cookie-nya.
 - **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.
@@ -219,6 +219,10 @@ Di Windows melalui Setelan, lalu Aplikasi. Di Mac, seret Gennium ke Tong Sampah.
 ## Privasi
 
 Gennium tidak mengirim data pemakaian. Riwayat, bookmark, pengaturan, dan jumlah jejak karbon tetap di komputer Anda. Server lain dihubungi hanya untuk yang Anda pakai: situs yang dibuka atau ditandai, mesin pencari, penerjemah, toko ekstensi, DNS pilihan Anda, dan GitHub untuk versi baru.
+
+Mesin web memberi peringatan tentang situs berbahaya. Di Windows, itu Microsoft Defender SmartScreen: ia memeriksa situs yang Anda buka dan berkas yang Anda unduh, lalu mengirim data tentangnya ke Microsoft ([pernyataan privasi](https://aka.ms/privacy)). Di Mac, pemeriksaannya sama dengan Safari, lewat Google dan Apple; alamatnya sendiri tidak dikirim. Anda dapat mematikannya di Pengaturan, bagian Privasi. Di Linux tidak ada pemeriksaan seperti itu.
+
+WebView2, mesin web di Windows, juga mengirim data diagnostik ke Microsoft. Banyaknya diatur di Windows, pada Diagnostik & umpan balik. Bila sebuah halaman macet, laporannya disimpan Gennium di komputer Anda.
 
 <a id="license"></a>
 

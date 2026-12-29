@@ -30,7 +30,7 @@ Mit einem eigenen Himmel und einer Anzeige für den CO₂-Fußabdruck deines Sur
 Gennium ist ein kostenloser Open-Source-Browser für jeden Tag. Er öffnet schnell, blockiert Werbung ab der ersten Seite und zeigt in der Symbolleiste, was dein Surfen kostet: den Speicher deines Computers und das CO₂ der geladenen Daten. Du brauchst kein Konto, und Gennium meldet niemandem, was du tust.
 
 - **Leicht.** Das Programm selbst ist etwa 4 MB groß. Unbenutzte Tabs schlafen ein, und du bestimmst, wie viel Speicher Gennium nutzen darf.
-- **Sicher.** Werbung und Tracker sind von Anfang an blockiert, Websites öffnen sich zuerst über HTTPS, DNS lässt sich verschlüsseln, und kein Server erfährt, was du tust.
+- **Sicher.** Werbung und Tracker sind von Anfang an blockiert, Websites öffnen sich zuerst über HTTPS, DNS lässt sich verschlüsseln, und Gennium sendet keine Nutzungsdaten.
 - **Mit Blick auf den Fußabdruck.** Neben der Speicheranzeige siehst du, für wie viele Gramm CO₂ die Daten von heute stehen.
 - **Privat, wenn du willst.** Ein Meteor-Tab schließt sich nach 5 bis 60 Minuten selbst und nimmt Verlauf und Cookies mit.
 - **Vollständig.** Lesemodus, Übersetzer, Video im kleinen Fenster, Downloads mit Pause und Fortsetzung, Profile und Erweiterungen aus dem Chrome Web Store.
@@ -219,6 +219,10 @@ Unter Windows über Einstellungen, Apps. Auf dem Mac ziehst du Gennium in den Pa
 ## Datenschutz
 
 Gennium sendet keine Nutzungsdaten. Verlauf, Lesezeichen, Einstellungen und die Summen des CO₂-Fußabdrucks bleiben auf deinem Computer. Andere Server werden nur für das kontaktiert, was du nutzt: geöffnete oder gemerkte Websites, die Suchmaschine, den Übersetzer, den Erweiterungsladen, das gewählte DNS und GitHub für neue Versionen.
+
+Die Web-Engine warnt vor gefährlichen Websites. Unter Windows ist das Microsoft Defender SmartScreen: Es prüft die Websites, die du öffnest, und die Dateien, die du herunterlädst, und sendet Daten darüber an Microsoft ([Datenschutzerklärung](https://aka.ms/privacy)). Auf dem Mac ist es die Prüfung von Safari, mit Google und Apple; die Adresse selbst wird nicht gesendet. Abschalten lässt sie sich in den Einstellungen unter Datenschutz. Unter Linux gibt es keine solche Prüfung.
+
+WebView2, die Engine unter Windows, sendet außerdem Diagnosedaten an Microsoft. Wie viel, legst du in Windows unter Diagnose und Feedback fest. Stürzt eine Seite ab, behält Gennium den Bericht auf deinem Computer.
 
 <a id="license"></a>
 

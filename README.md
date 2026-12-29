@@ -30,7 +30,7 @@ With a sky of its own and a meter for the carbon footprint of your browsing.</p>
 Gennium is a free, open-source browser for everyday use. It opens fast, blocks ads from the first page on, and shows in the toolbar what your browsing costs: the memory of your computer and the CO₂ of the data you load. You do not need an account, and Gennium does not report what you do.
 
 - **Light.** The program itself is about 4 MB. Tabs you leave alone go to sleep, and you decide how much memory Gennium may use.
-- **Safe.** Ads and trackers are blocked from the start, sites open over HTTPS first, DNS can be encrypted, and no server learns what you do.
+- **Safe.** Ads and trackers are blocked from the start, sites open over HTTPS first, DNS can be encrypted, and Gennium sends no usage data.
 - **Aware of its footprint.** Next to the memory meter you see how many grams of CO₂ the data of today stands for.
 - **Private when you want.** A Meteor tab closes itself after 5 to 60 minutes and takes its history and cookies with it.
 - **Complete.** Reader view, translator, video in a small window, downloads that pause and resume, profiles, and extensions from the Chrome Web Store.
@@ -205,6 +205,10 @@ On Windows through Settings, then Apps. On a Mac, drag Gennium to the Trash.
 ## Privacy
 
 Gennium sends no usage data. History, bookmarks, settings, and the totals of the carbon footprint stay on your computer. It contacts other servers only for what you use: the websites you open or bookmark, the search engine, the translator, the extension store, the DNS you choose, and GitHub for new versions.
+
+The web engine warns about dangerous sites. On Windows this is Microsoft Defender SmartScreen: it checks the sites you open and the files you download, and sends data about them to Microsoft ([privacy statement](https://aka.ms/privacy)). On a Mac the check is the one of Safari, with Google and Apple; the address itself is not sent. You can switch it off under Settings, Privacy. On Linux there is no such check.
+
+WebView2, the engine on Windows, also sends diagnostic data to Microsoft. How much is set in Windows, under Diagnostics & feedback. When a page crashes, Gennium keeps the report on your computer.
 
 ## License
 

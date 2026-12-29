@@ -30,7 +30,7 @@ Z własnym niebem i miernikiem śladu węglowego twojego przeglądania.</p>
 Gennium to darmowa przeglądarka o otwartym kodzie na co dzień. Otwiera się szybko, blokuje reklamy od pierwszej strony i pokazuje na pasku narzędzi, ile kosztuje przeglądanie: pamięć komputera i CO₂ wczytanych danych. Konto nie jest potrzebne, a Gennium nikomu nie zgłasza, co robisz.
 
 - **Lekka.** Sam program zajmuje około 4 MB. Nieużywane karty zasypiają, a ty decydujesz, ile pamięci może zająć Gennium.
-- **Bezpieczna.** Reklamy i elementy śledzące są blokowane od początku, strony otwierają się najpierw przez HTTPS, DNS można szyfrować, a żaden serwer nie wie, co robisz.
+- **Bezpieczna.** Reklamy i elementy śledzące są blokowane od początku, strony otwierają się najpierw przez HTTPS, DNS można szyfrować, a Gennium nie wysyła danych o użyciu.
 - **Świadoma swojego śladu.** Obok miernika pamięci widać, ilu gramom CO₂ odpowiadają dzisiejsze dane.
 - **Prywatna, gdy chcesz.** Karta Meteor zamyka się sama po 5 do 60 minutach i zabiera ze sobą historię oraz pliki cookie.
 - **Kompletna.** Tryb czytania, tłumacz, film w małym oknie, pobieranie z wstrzymaniem i wznowieniem, profile oraz rozszerzenia z Chrome Web Store.
@@ -219,6 +219,10 @@ W Windows przez Ustawienia, Aplikacje. Na Macu przeciągnij Gennium do Kosza.
 ## Prywatność
 
 Gennium nie wysyła danych o użyciu. Historia, zakładki, ustawienia i sumy śladu węglowego pozostają na twoim komputerze. Z innymi serwerami łączy się tylko w sprawie tego, czego używasz: otwieranych i zapisanych witryn, wyszukiwarki, tłumacza, sklepu z rozszerzeniami, wybranego DNS oraz GitHub w sprawie nowych wersji.
+
+Silnik stron ostrzega przed niebezpiecznymi witrynami. W Windows jest to Microsoft Defender SmartScreen: sprawdza otwierane witryny i pobierane pliki i wysyła dane o nich do Microsoftu ([zasady zachowania poufności](https://aka.ms/privacy)). Na Macu jest to sprawdzanie znane z Safari, przez Google i Apple; sam adres nie jest wysyłany. Można je wyłączyć w Ustawieniach, w części Prywatność. W Linuksie nie ma takiego sprawdzania.
+
+WebView2, silnik w Windows, wysyła też do Microsoftu dane diagnostyczne. Ich zakres ustawia się w Windows, w części Diagnostyka i opinie. Gdy strona ulegnie awarii, Gennium zachowuje raport na twoim komputerze.
 
 <a id="license"></a>
 

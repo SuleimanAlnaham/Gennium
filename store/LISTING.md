@@ -39,6 +39,7 @@ LIGHT
 SAFE
 - Ads and trackers are blocked from the start
 - Sites open over HTTPS first, and without encryption only when you agree
+- Microsoft Defender SmartScreen warns about dangerous sites and downloads. It sends data to Microsoft for that, and you can switch it off
 - Encrypted DNS: Google, Cloudflare, Quad9, AdGuard, OpenDNS, CleanBrowsing, or a server of your own
 - A Meteor tab closes itself after 5 to 60 minutes and takes its history and cookies with it
 

@@ -30,7 +30,7 @@ Com um céu só seu e um medidor da pegada de carbono da sua navegação.</p>
 O Gennium é um navegador gratuito e de código aberto para o dia a dia. Ele abre rápido, bloqueia anúncios desde a primeira página e mostra na barra de ferramentas o que a sua navegação custa: a memória do computador e o CO₂ dos dados carregados. Você não precisa de conta, e o Gennium não relata o que você faz.
 
 - **Leve.** O programa em si tem cerca de 4 MB. Abas deixadas de lado entram em repouso, e você decide quanta memória o Gennium pode usar.
-- **Seguro.** Anúncios e rastreadores são bloqueados desde o início, os sites abrem primeiro por HTTPS, o DNS pode ser criptografado e nenhum servidor sabe o que você faz.
+- **Seguro.** Anúncios e rastreadores são bloqueados desde o início, os sites abrem primeiro por HTTPS, o DNS pode ser criptografado e o Gennium não envia dados de uso.
 - **Atento à própria pegada.** Ao lado do medidor de memória você vê quantos gramas de CO₂ os dados de hoje representam.
 - **Privado quando você quiser.** Uma aba Meteoro se fecha sozinha após 5 a 60 minutos e leva junto o histórico e os cookies.
 - **Completo.** Modo de leitura, tradutor, vídeo em janela pequena, downloads que pausam e continuam, perfis e extensões da Chrome Web Store.
@@ -219,6 +219,10 @@ No Windows, em Configurações, Aplicativos. No Mac, arraste o Gennium para o Li
 ## Privacidade
 
 O Gennium não envia dados de uso. Histórico, favoritos, configurações e os totais da pegada de carbono ficam no seu computador. Ele só contata outros servidores para o que você usa: os sites que você abre ou salva, o buscador, o tradutor, a loja de extensões, o DNS escolhido e o GitHub para novas versões.
+
+O mecanismo web avisa sobre sites perigosos. No Windows é o Microsoft Defender SmartScreen: ele verifica os sites que você abre e os arquivos que baixa, e envia dados sobre eles à Microsoft ([declaração de privacidade](https://aka.ms/privacy)). No Mac, a verificação é a do Safari, com o Google e a Apple; o endereço em si não é enviado. Você pode desativá-la em Configurações, Privacidade. No Linux não há essa verificação.
+
+O WebView2, o mecanismo no Windows, também envia dados de diagnóstico à Microsoft. A quantidade é definida no Windows, em Diagnóstico e comentários. Quando uma página trava, o Gennium guarda o relatório no seu computador.
 
 <a id="license"></a>
 

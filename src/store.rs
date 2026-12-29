@@ -99,6 +99,8 @@ pub struct Settings {
     pub search_own: String,
     /// Websites open without encryption only when the user says so; see `climb.rs`.
     pub https_first: bool,
+    /// The web engine warns about dangerous sites and downloads; see `engine::WARN`.
+    pub warn_sites: bool,
     /// The address box does not complete site names.
     pub no_complete: bool,
     /// Size of Gennium's own interface in percent; web pages have their own zoom.
@@ -156,6 +158,7 @@ impl Default for Settings {
             searches: Vec::new(),
             search_own: String::new(),
             https_first: true,
+            warn_sites: true,
             no_complete: false,
             scale: 100,
         }

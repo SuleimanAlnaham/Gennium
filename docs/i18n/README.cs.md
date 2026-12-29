@@ -30,7 +30,7 @@ S vlastní oblohou a měřičem uhlíkové stopy vašeho prohlížení.</p>
 Gennium je bezplatný prohlížeč s otevřeným kódem pro každý den. Otevírá se rychle, blokuje reklamy od první stránky a na panelu nástrojů ukazuje, co prohlížení stojí: paměť počítače a CO₂ načtených dat. Účet nepotřebujete a Gennium nikomu nehlásí, co děláte.
 
 - **Lehký.** Samotný program má asi 4 MB. Karty, které necháte být, se uspí a vy určíte, kolik paměti smí Gennium použít.
-- **Bezpečný.** Reklamy a sledování jsou blokované od začátku, weby se otevírají nejdřív přes HTTPS, DNS lze šifrovat a žádný server neví, co děláte.
+- **Bezpečný.** Reklamy a sledování jsou blokované od začátku, weby se otevírají nejdřív přes HTTPS, DNS lze šifrovat a Gennium neposílá žádné údaje o používání.
 - **Zná svou stopu.** Vedle měřiče paměti vidíte, kolika gramům CO₂ odpovídají dnešní data.
 - **Soukromý, když chcete.** Karta Meteor se po 5 až 60 minutách sama zavře a vezme s sebou historii i soubory cookie.
 - **Úplný.** Režim čtení, překladač, video v malém okně, stahování s pozastavením a pokračováním, profily a rozšíření z Chrome Web Store.
@@ -219,6 +219,10 @@ Ve Windows v Nastavení, Aplikace. Na Macu přetáhněte Gennium do Koše.
 ## Soukromí
 
 Gennium neposílá žádné údaje o používání. Historie, záložky, nastavení i součty uhlíkové stopy zůstávají ve vašem počítači. Jiné servery kontaktuje jen kvůli tomu, co používáte: weby, které otevřete nebo uložíte, vyhledávač, překladač, obchod s rozšířeními, zvolené DNS a GitHub kvůli novým verzím.
+
+Webové jádro varuje před nebezpečnými weby. Ve Windows je to Microsoft Defender SmartScreen: kontroluje weby, které otevřete, a soubory, které stáhnete, a posílá o nich data Microsoftu ([prohlášení o ochraně soukromí](https://aka.ms/privacy)). Na Macu je to kontrola ze Safari, přes Google a Apple; samotná adresa se neposílá. Vypnout ji můžete v Nastavení, v části Soukromí. V Linuxu taková kontrola není.
+
+WebView2, jádro ve Windows, posílá Microsoftu také diagnostická data. Kolik, se nastavuje ve Windows v části Diagnostika a zpětná vazba. Když stránka spadne, Gennium si zprávu nechá ve vašem počítači.
 
 <a id="license"></a>
 

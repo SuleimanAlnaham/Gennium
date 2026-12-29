@@ -30,7 +30,7 @@ Avec son propre ciel et un compteur de l’empreinte carbone de votre navigation
 Gennium est un navigateur gratuit et open source pour tous les jours. Il s’ouvre vite, bloque les publicités dès la première page et montre dans la barre d’outils ce que coûte votre navigation : la mémoire de l’ordinateur et le CO₂ des données chargées. Aucun compte n’est nécessaire, et Gennium ne rapporte pas ce que vous faites.
 
 - **Léger.** Le programme lui-même pèse environ 4 Mo. Les onglets délaissés se mettent en veille, et vous décidez de la mémoire que Gennium peut utiliser.
-- **Sûr.** Publicités et traqueurs sont bloqués dès le départ, les sites s’ouvrent d’abord en HTTPS, le DNS peut être chiffré et aucun serveur ne sait ce que vous faites.
+- **Sûr.** Publicités et traqueurs sont bloqués dès le départ, les sites s’ouvrent d’abord en HTTPS, le DNS peut être chiffré et Gennium n’envoie aucune donnée d’utilisation.
 - **Conscient de son empreinte.** À côté du compteur de mémoire, vous voyez combien de grammes de CO₂ représentent les données du jour.
 - **Privé quand vous le voulez.** Un onglet Météore se ferme tout seul après 5 à 60 minutes et emporte son historique et ses cookies.
 - **Complet.** Mode lecture, traducteur, vidéo dans une petite fenêtre, téléchargements avec pause et reprise, profils et extensions du Chrome Web Store.
@@ -219,6 +219,10 @@ Sur Windows, dans Paramètres, Applications. Sur Mac, faites glisser Gennium dan
 ## Confidentialité
 
 Gennium n’envoie aucune donnée d’utilisation. L’historique, les favoris, les paramètres et les totaux de l’empreinte carbone restent sur votre ordinateur. Il ne contacte d’autres serveurs que pour ce que vous utilisez : les sites ouverts ou mis en favoris, le moteur de recherche, le traducteur, la boutique d’extensions, le DNS choisi et GitHub pour les nouvelles versions.
+
+Le moteur web avertit des sites dangereux. Sous Windows, c’est Microsoft Defender SmartScreen : il vérifie les sites que vous ouvrez et les fichiers que vous téléchargez, et envoie des données à leur sujet à Microsoft ([déclaration de confidentialité](https://aka.ms/privacy)). Sur Mac, la vérification est celle de Safari, avec Google et Apple ; l’adresse elle-même n’est pas envoyée. Vous pouvez la désactiver dans Paramètres, Confidentialité. Sous Linux, cette vérification n’existe pas.
+
+WebView2, le moteur sous Windows, envoie aussi des données de diagnostic à Microsoft. Leur étendue se règle dans Windows, sous Diagnostics et commentaires. Quand une page plante, Gennium garde le rapport sur votre ordinateur.
 
 <a id="license"></a>
 

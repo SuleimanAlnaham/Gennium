@@ -30,7 +30,7 @@ Dengan langitnya sendiri dan meter untuk jejak karbon pelayaran anda.</p>
 Gennium ialah pelayar percuma bersumber terbuka untuk kegunaan harian. Ia dibuka dengan pantas, menyekat iklan dari halaman pertama, dan menunjukkan pada bar alat apa yang digunakan semasa anda melayari web: memori komputer dan CO₂ daripada data yang dimuatkan. Anda tidak memerlukan akaun, dan Gennium tidak melaporkan aktiviti anda.
 
 - **Ringan.** Programnya sendiri kira-kira 4 MB. Tab yang ditinggalkan akan tidur, dan anda menentukan berapa banyak memori yang boleh digunakan oleh Gennium.
-- **Selamat.** Iklan dan penjejak disekat dari mula, laman dibuka melalui HTTPS dahulu, DNS boleh disulitkan, dan tiada pelayan yang mengetahui aktiviti anda.
+- **Selamat.** Iklan dan penjejak disekat dari mula, laman dibuka melalui HTTPS dahulu, DNS boleh disulitkan, dan Gennium tidak menghantar data penggunaan.
 - **Peka terhadap jejaknya.** Di sebelah meter memori, anda melihat berapa gram CO₂ yang diwakili oleh data hari ini.
 - **Peribadi apabila perlu.** Tab Meteor menutup sendiri selepas 5 hingga 60 minit bersama sejarah dan kukinya.
 - **Lengkap.** Mod pembaca, penterjemah, video dalam tetingkap kecil, muat turun yang boleh dijeda dan disambung, profil, serta sambungan daripada Chrome Web Store.
@@ -219,6 +219,10 @@ Pada Windows melalui Tetapan, kemudian Aplikasi. Pada Mac, seret Gennium ke Tong
 ## Privasi
 
 Gennium tidak menghantar data penggunaan. Sejarah, penanda buku, tetapan dan jumlah jejak karbon kekal pada komputer anda. Pelayan lain dihubungi hanya untuk perkara yang anda gunakan: laman web yang dibuka atau ditanda, enjin carian, penterjemah, kedai sambungan, DNS pilihan anda, dan GitHub untuk versi baharu.
+
+Enjin web memberi amaran tentang laman berbahaya. Pada Windows, ini ialah Microsoft Defender SmartScreen: ia memeriksa laman yang anda buka dan fail yang anda muat turun, dan menghantar data tentangnya kepada Microsoft ([pernyataan privasi](https://aka.ms/privacy)). Pada Mac, pemeriksaannya sama seperti Safari, dengan Google dan Apple; alamat itu sendiri tidak dihantar. Anda boleh mematikannya dalam Tetapan, bahagian Privasi. Pada Linux tiada pemeriksaan seperti itu.
+
+WebView2, enjin pada Windows, juga menghantar data diagnostik kepada Microsoft. Jumlahnya ditetapkan dalam Windows, di Diagnostik & maklum balas. Apabila sesebuah halaman ranap, Gennium menyimpan laporannya pada komputer anda.
 
 <a id="license"></a>
 

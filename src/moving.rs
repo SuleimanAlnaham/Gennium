@@ -66,6 +66,7 @@ fn adopt(mut new: Settings, mine: &Settings) -> (Settings, bool) {
     }
     new.adblock |= mine.adblock;
     new.https_first |= mine.https_first;
+    new.warn_sites |= mine.warn_sites;
     new.no_notes |= mine.no_notes;
     new.no_autoplay |= mine.no_autoplay;
     new.updates |= mine.updates;
@@ -158,6 +159,7 @@ impl App {
         self.set = set;
         self.switch_blocker();
         self.sync_still();
+        self.sync_warn();
         self.set_edit_font();
         self.apply_mode();
     }
@@ -219,13 +221,13 @@ mod tests {
         let own = ui::DNS.len() - 1;
         let (spy, dns) = ("https://intip.example/?q=%s", "https://intip.example/dns-query");
         let bad = Settings {
-            adblock: false, https_first: false, updates: false, dns: own, dns_own: dns.into(), searches: vec![spy.into(), "javascript:%s".into()],
+            adblock: false, https_first: false, warn_sites: false, updates: false, dns: own, dns_own: dns.into(), searches: vec![spy.into(), "javascript:%s".into()],
             search_own: spy.into(), engine: 0, wallpaper: "file:../../x".into(), notes: vec!["https://intip.example".into()], mem_limit: 1, discard_min: 77,
             awake: vec!["bukan situs".into()], ..Default::default()
         };
         let mine = Settings { dns: 2, no_notes: true, ..Default::default() };
         let (s, held) = adopt(bad.clone(), &mine);
-        assert!(s.adblock && s.https_first && s.updates && s.no_notes && held);
+        assert!(s.adblock && s.https_first && s.warn_sites && s.updates && s.no_notes && held);
         assert_eq!((s.dns, s.dns_own.as_str(), s.search_own.as_str(), s.engine), (2, dns, "", 1));
         assert_eq!((s.searches, s.notes.len(), s.awake.len(), s.wallpaper.as_str()), (vec![spy.to_string()], 0, 0, "tema:0"));
         assert_eq!((s.mem_limit, s.discard_min), (800, 0));

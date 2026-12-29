@@ -30,7 +30,7 @@ Met een eigen hemel en een meter voor de CO₂-voetafdruk van je surfgedrag.</p>
 Gennium is een gratis opensourcebrowser voor elke dag. Hij opent snel, blokkeert advertenties vanaf de eerste pagina en toont in de werkbalk wat je surfen kost: het geheugen van je computer en de CO₂ van de geladen data. Je hebt geen account nodig, en Gennium meldt niemand wat je doet.
 
 - **Licht.** Het programma zelf is ongeveer 4 MB. Tabbladen die je laat liggen gaan slapen, en jij bepaalt hoeveel geheugen Gennium mag gebruiken.
-- **Veilig.** Advertenties en trackers zijn vanaf het begin geblokkeerd, sites openen eerst via HTTPS, DNS kan worden versleuteld en geen server weet wat je doet.
+- **Veilig.** Advertenties en trackers zijn vanaf het begin geblokkeerd, sites openen eerst via HTTPS, DNS kan worden versleuteld en Gennium verstuurt geen gebruiksgegevens.
 - **Bewust van zijn voetafdruk.** Naast de geheugenmeter zie je voor hoeveel gram CO₂ de data van vandaag staat.
 - **Privé wanneer je wilt.** Een Meteoor-tabblad sluit zichzelf na 5 tot 60 minuten en neemt geschiedenis en cookies mee.
 - **Compleet.** Leesmodus, vertaler, video in een klein venster, downloads die pauzeren en hervatten, profielen en extensies uit de Chrome Web Store.
@@ -219,6 +219,10 @@ Op Windows via Instellingen, Apps. Op een Mac sleep je Gennium naar de Prullenma
 ## Privacy
 
 Gennium verstuurt geen gebruiksgegevens. Geschiedenis, bladwijzers, instellingen en de totalen van de CO₂-voetafdruk blijven op je computer. Andere servers worden alleen benaderd voor wat je gebruikt: de websites die je opent of bewaart, de zoekmachine, de vertaler, de extensiewinkel, de gekozen DNS en GitHub voor nieuwe versies.
+
+De webengine waarschuwt voor gevaarlijke sites. Op Windows is dat Microsoft Defender SmartScreen: het controleert de sites die je opent en de bestanden die je downloadt, en stuurt gegevens daarover naar Microsoft ([privacyverklaring](https://aka.ms/privacy)). Op een Mac is het de controle van Safari, met Google en Apple; het adres zelf wordt niet verstuurd. Je kunt het uitzetten bij Instellingen, Privacy. Op Linux is er geen zulke controle.
+
+WebView2, de engine op Windows, stuurt ook diagnostische gegevens naar Microsoft. Hoeveel stel je in Windows in, bij Diagnostische gegevens en feedback. Als een pagina vastloopt, bewaart Gennium het rapport op je computer.
 
 <a id="license"></a>
 

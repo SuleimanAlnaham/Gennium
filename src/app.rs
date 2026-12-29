@@ -852,6 +852,7 @@ impl App {
         let blocker = Some(std::thread::spawn(move || crate::blocker::prepare(&home)));
         engine::STILL.set(set.no_autoplay);
         crate::climb::ON.set(set.https_first);
+        engine::WARN.set(set.warn_sites);
         engine::ASK.set(set.ask_dl);
         let marks = load(&dir, "bookmark.json").unwrap_or_else(|| {
             [("Wikipedia", "https://www.wikipedia.org/"), ("OpenStreetMap", "https://www.openstreetmap.org/"), ("Internet Archive", "https://archive.org/")]
@@ -1133,6 +1134,11 @@ impl App {
     fn sync_still(&self) {
         engine::STILL.set(self.set.no_autoplay);
         self.tabs.iter().filter_map(|t| t.view.as_ref()).for_each(|v| v.still_script());
+    }
+
+    fn sync_warn(&self) {
+        engine::WARN.set(self.set.warn_sites);
+        self.tabs.iter().filter_map(|t| t.view.as_ref()).for_each(|v| v.warn());
     }
 
     fn sync_translate_cfg(&self) {

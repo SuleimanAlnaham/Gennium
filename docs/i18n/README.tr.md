@@ -30,7 +30,7 @@ Kendi gökyüzü ve gezinmenizin karbon ayak izini gösteren bir ölçeriyle.</p
 Gennium, her gün kullanım için ücretsiz ve açık kaynaklı bir tarayıcıdır. Hızlı açılır, reklamları ilk sayfadan itibaren engeller ve gezinmenizin bedelini araç çubuğunda gösterir: bilgisayarınızın belleği ve yüklediğiniz verinin CO₂ karşılığı. Hesap gerekmez ve Gennium ne yaptığınızı kimseye bildirmez.
 
 - **Hafif.** Programın kendisi yaklaşık 4 MB. Bıraktığınız sekmeler uyur ve Gennium’un ne kadar bellek kullanabileceğine siz karar verirsiniz.
-- **Güvenli.** Reklamlar ve izleyiciler baştan engellenir, siteler önce HTTPS ile açılır, DNS şifrelenebilir ve hiçbir sunucu ne yaptığınızı öğrenmez.
+- **Güvenli.** Reklamlar ve izleyiciler baştan engellenir, siteler önce HTTPS ile açılır, DNS şifrelenebilir ve Gennium kullanım verisi göndermez.
 - **Ayak izinin farkında.** Bellek ölçerin yanında bugünkü verinin kaç gram CO₂ ettiğini görürsünüz.
 - **İstediğinizde özel.** Meteor sekmesi 5 ila 60 dakika sonra kendini kapatır, geçmişini ve çerezlerini de götürür.
 - **Eksiksiz.** Okuyucu modu, çevirmen, küçük pencerede video, duraklatılıp sürdürülen indirmeler, profiller ve Chrome Web Store uzantıları.
@@ -219,6 +219,10 @@ Windows’ta Ayarlar, Uygulamalar bölümünden. Mac’te Gennium’u Çöp Sepe
 ## Gizlilik
 
 Gennium kullanım verisi göndermez. Geçmiş, yer imleri, ayarlar ve karbon ayak izi toplamları bilgisayarınızda kalır. Diğer sunuculara yalnızca kullandıklarınız için bağlanır: açtığınız veya kaydettiğiniz siteler, arama motoru, çevirmen, uzantı mağazası, seçtiğiniz DNS ve yeni sürümler için GitHub.
+
+Web motoru tehlikeli siteler hakkında uyarır. Windows’ta bu Microsoft Defender SmartScreen’dir: açtığınız siteleri ve indirdiğiniz dosyaları denetler, bunlarla ilgili verileri Microsoft’a gönderir ([gizlilik bildirimi](https://aka.ms/privacy)). Mac’te denetim Safari’nin denetimidir, Google ve Apple ile yapılır; adresin kendisi gönderilmez. Ayarlar’ın Gizlilik bölümünden kapatabilirsiniz. Linux’ta böyle bir denetim yoktur.
+
+Windows’taki motor WebView2, Microsoft’a tanılama verileri de gönderir. Ne kadar gönderileceği Windows’ta Tanılama ve geri bildirim bölümünden ayarlanır. Bir sayfa çökerse Gennium raporu bilgisayarınızda tutar.
 
 <a id="license"></a>
 

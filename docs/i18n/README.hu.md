@@ -30,7 +30,7 @@ Saját égbolttal és a böngészésed szénlábnyomát mutató mérővel.</p>
 A Gennium ingyenes, nyílt forráskódú böngésző a mindennapokra. Gyorsan megnyílik, az első oldaltól letiltja a hirdetéseket, és az eszköztáron megmutatja, mibe kerül a böngészés: a számítógép memóriájába és a betöltött adatok CO₂-kibocsátásába. Nem kell hozzá fiók, és a Gennium senkinek sem jelenti, mit csinálsz.
 
 - **Könnyű.** Maga a program körülbelül 4 MB. A magukra hagyott lapok elalszanak, és te döntöd el, mennyi memóriát használhat a Gennium.
-- **Biztonságos.** A hirdetések és követők kezdettől le vannak tiltva, a webhelyek először HTTPS-en nyílnak meg, a DNS titkosítható, és egyetlen kiszolgáló sem tudja, mit csinálsz.
+- **Biztonságos.** A hirdetések és követők kezdettől le vannak tiltva, a webhelyek először HTTPS-en nyílnak meg, a DNS titkosítható, és a Gennium nem küld használati adatokat.
 - **Ismeri a lábnyomát.** A memóriamérő mellett látod, hány gramm CO₂-nek felelnek meg a mai adatok.
 - **Privát, amikor szeretnéd.** A Meteor lap 5–60 perc után magától bezárul, és viszi magával az előzményeit és a sütijeit.
 - **Teljes.** Olvasó mód, fordító, videó kis ablakban, szüneteltethető és folytatható letöltések, profilok, valamint bővítmények a Chrome Web Store-ból.
@@ -219,6 +219,10 @@ Windowson a Gépház, Alkalmazások részben. Macen húzd a Genniumot a Kukába.
 ## Adatvédelem
 
 A Gennium nem küld használati adatokat. Az előzmények, a könyvjelzők, a beállítások és a szénlábnyom összegei a számítógépeden maradnak. Más kiszolgálókhoz csak azért fordul, amit használsz: a megnyitott vagy elmentett webhelyekért, a keresőért, a fordítóért, a bővítmények áruházáért, a választott DNS-ért és a GitHubért az új verziók miatt.
+
+A webmotor figyelmeztet a veszélyes webhelyekre. Windowson ez a Microsoft Defender SmartScreen: ellenőrzi a megnyitott webhelyeket és a letöltött fájlokat, és adatokat küld róluk a Microsoftnak ([adatvédelmi nyilatkozat](https://aka.ms/privacy)). Macen ez a Safari ellenőrzése, a Google és az Apple segítségével; magát a címet nem küldi el. A Beállítások Adatvédelem részében kikapcsolható. Linuxon nincs ilyen ellenőrzés.
+
+A WebView2, a Windows alatti motor, diagnosztikai adatokat is küld a Microsoftnak. Ennek mértéke a Windowsban, a Diagnosztika és visszajelzés résznél állítható. Ha egy oldal összeomlik, a Gennium a jelentést a számítógépeden tartja.
 
 <a id="license"></a>
 

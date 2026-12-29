@@ -30,7 +30,7 @@ Có bầu trời riêng và đồng hồ đo dấu chân carbon khi bạn lướ
 Gennium là trình duyệt miễn phí, mã nguồn mở dùng hằng ngày. Nó mở nhanh, chặn quảng cáo từ trang đầu tiên và cho thấy trên thanh công cụ việc lướt web tốn những gì: bộ nhớ máy tính và lượng CO₂ của dữ liệu đã tải. Bạn không cần tài khoản, và Gennium không báo cho ai biết bạn làm gì.
 
 - **Nhẹ.** Bản thân chương trình chỉ khoảng 4 MB. Những tab bạn để yên sẽ ngủ, và bạn quyết định Gennium được dùng bao nhiêu bộ nhớ.
-- **An toàn.** Quảng cáo và trình theo dõi bị chặn ngay từ đầu, trang web mở qua HTTPS trước, DNS có thể được mã hóa, và không máy chủ nào biết bạn làm gì.
+- **An toàn.** Quảng cáo và trình theo dõi bị chặn ngay từ đầu, trang web mở qua HTTPS trước, DNS có thể được mã hóa, và Gennium không gửi dữ liệu sử dụng.
 - **Biết dấu chân của mình.** Cạnh đồng hồ bộ nhớ, bạn thấy dữ liệu hôm nay tương ứng bao nhiêu gam CO₂.
 - **Riêng tư khi bạn muốn.** Tab Sao băng tự đóng sau 5 đến 60 phút, mang theo cả lịch sử và cookie của nó.
 - **Đầy đủ.** Chế độ đọc, trình dịch, video trong cửa sổ nhỏ, tải xuống có tạm dừng và tiếp tục, hồ sơ, cùng tiện ích từ Chrome Web Store.
@@ -219,6 +219,10 @@ Trên Windows, vào Cài đặt, Ứng dụng. Trên Mac, kéo Gennium vào Thù
 ## Quyền riêng tư
 
 Gennium không gửi dữ liệu sử dụng. Lịch sử, dấu trang, cài đặt và tổng dấu chân carbon ở lại trên máy tính của bạn. Nó chỉ liên hệ máy chủ khác cho những gì bạn dùng: trang web bạn mở hoặc lưu, công cụ tìm kiếm, trình dịch, cửa hàng tiện ích, DNS bạn chọn, và GitHub cho phiên bản mới.
+
+Công cụ web cảnh báo về các trang nguy hiểm. Trên Windows, đó là Microsoft Defender SmartScreen: nó kiểm tra các trang bạn mở và tệp bạn tải xuống, rồi gửi dữ liệu về chúng tới Microsoft ([tuyên bố về quyền riêng tư](https://aka.ms/privacy)). Trên Mac, việc kiểm tra giống như Safari, qua Google và Apple; bản thân địa chỉ không được gửi đi. Bạn có thể tắt trong Cài đặt, mục Quyền riêng tư. Trên Linux không có việc kiểm tra này.
+
+WebView2, công cụ web trên Windows, cũng gửi dữ liệu chẩn đoán tới Microsoft. Mức độ được đặt trong Windows, tại Chẩn đoán & phản hồi. Khi một trang gặp sự cố, Gennium giữ báo cáo trên máy tính của bạn.
 
 <a id="license"></a>
 

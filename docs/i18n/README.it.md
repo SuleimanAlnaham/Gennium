@@ -30,7 +30,7 @@ Con un cielo tutto suo e un indicatore dell’impronta di carbonio della tua nav
 Gennium è un browser gratuito e open source per tutti i giorni. Si apre in fretta, blocca gli annunci dalla prima pagina e mostra nella barra degli strumenti quanto costa navigare: la memoria del computer e la CO₂ dei dati caricati. Non serve un account, e Gennium non riferisce quello che fai.
 
 - **Leggero.** Il programma in sé occupa circa 4 MB. Le schede lasciate da parte vanno in sospensione, e decidi tu quanta memoria può usare Gennium.
-- **Sicuro.** Annunci e tracker sono bloccati da subito, i siti si aprono prima in HTTPS, il DNS può essere cifrato e nessun server sa cosa fai.
+- **Sicuro.** Annunci e tracker sono bloccati da subito, i siti si aprono prima in HTTPS, il DNS può essere cifrato e Gennium non invia dati di utilizzo.
 - **Attento alla propria impronta.** Accanto all’indicatore della memoria vedi quanti grammi di CO₂ rappresentano i dati di oggi.
 - **Privato quando vuoi.** Una scheda Meteora si chiude da sola dopo 5-60 minuti e porta con sé cronologia e cookie.
 - **Completo.** Modalità lettura, traduttore, video in una finestra piccola, download con pausa e ripresa, profili ed estensioni dal Chrome Web Store.
@@ -219,6 +219,10 @@ Su Windows da Impostazioni, App. Su Mac trascina Gennium nel Cestino.
 ## Privacy
 
 Gennium non invia dati di utilizzo. Cronologia, segnalibri, impostazioni e i totali dell’impronta di carbonio restano sul tuo computer. Contatta altri server solo per ciò che usi: i siti che apri o salvi, il motore di ricerca, il traduttore, il negozio delle estensioni, il DNS scelto e GitHub per le nuove versioni.
+
+Il motore web avvisa dei siti pericolosi. Su Windows è Microsoft Defender SmartScreen: controlla i siti che apri e i file che scarichi, e invia dati al riguardo a Microsoft ([informativa sulla privacy](https://aka.ms/privacy)). Su Mac il controllo è quello di Safari, con Google e Apple; l’indirizzo in sé non viene inviato. Puoi disattivarlo in Impostazioni, Privacy. Su Linux questo controllo non c’è.
+
+WebView2, il motore su Windows, invia anche dati di diagnostica a Microsoft. Quanti, si sceglie in Windows, in Diagnostica e feedback. Se una pagina si blocca, Gennium conserva il rapporto sul tuo computer.
 
 <a id="license"></a>
 
