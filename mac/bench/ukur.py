@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Compare Gennium with other browsers: start, memory, processes, and work done while idle.
 
-    python3 mac/bench/ukur.py [gennium] [helium] [brave] [--kosong] [--situs] [--lama]
+    python3 mac/bench/ukur.py [gennium] [helium] [brave] [--kosong] [--situs] [--lama] [--putaran=N]
 
-Every browser runs by itself with an empty profile under target/bench, never with that of the user, and stays behind
-the other windows. Gennium needs the build that a script can operate: mac/build.sh --uji.
-Memory is the footprint that Activity Monitor shows, summed over all processes of a browser.
+Every browser is measured by itself with a new profile under target/bench, never with that of the user, and stays
+behind the other windows. Gennium needs the build that a script can operate: mac/build.sh --uji.
+Memory is the footprint that Activity Monitor shows, summed over all processes of a browser. It jumps for seconds while
+a browser reads its lists of ads, so every number is the middle one of several samples, and the first run, in which the
+lists are fetched, is not measured. With --putaran=N everything is done N times, each time with new profiles and with
+another browser first, and the end shows the middle of the rounds.
 """
 import ctypes, http.server, json, os, shutil, signal, sqlite3, statistics, subprocess, sys, threading, time
 
@@ -80,6 +83,12 @@ def sample(main, secs=6):
     }
 
 
+def steady(main, times=7):
+    """The sample in the middle of several, by memory, with the smallest and the largest. About 30 seconds."""
+    all_ = sorted((sample(main, 4) for _ in range(times)), key=lambda s: s["mb"])
+    return all_[times // 2] | {"rentang_mb": [all_[0]["mb"], all_[-1]["mb"]]}
+
+
 seen = {}
 
 
@@ -100,9 +109,10 @@ class Page(http.server.BaseHTTPRequestHandler):
 
 
 class Browser:
-    def __init__(self, name):
+    def __init__(self, name, turn=1):
         self.name, self.app = name, APPS[name]
-        self.dir = os.path.join(WORK, name)
+        # WebKit keeps the data of websites elsewhere, by the path of this folder: a new name is a new profile there too.
+        self.dir = os.path.join(WORK, f"{name}-{int(time.time())}-{turn}")
         self.pipe = os.path.join(WORK, "perintah")
         shutil.rmtree(self.dir, ignore_errors=True)
         os.makedirs(self.dir)
@@ -179,15 +189,17 @@ def serve():
     threading.Thread(target=s.serve_forever, daemon=True).start()
 
 
-def warm(b):
-    """The first run makes the profile and fetches lists; it is not measured."""
-    b.start([LOCAL])
-    time.sleep(16)
-    b.stop()
+def warm(all_):
+    """The first run makes the profile and fetches lists; it is not measured, so the browsers do it side by side."""
+    for b in all_:
+        b.start([LOCAL])
+    time.sleep(120)
+    for b in all_:
+        b.stop()
 
 
 def empty(b):
-    """Time until a small page has loaded, and the browser with nothing open. About 25 seconds."""
+    """Time until a small page has loaded, and the browser with nothing open for a minute and a half. About 2 minutes."""
     out, times = {}, []
     for _ in range(3):
         seen.clear()
@@ -200,37 +212,52 @@ def empty(b):
     out["buka_dtk"] = [round(x, 2) for x in times]
     out["buka_tengah"] = round(statistics.median(times), 2)
     b.start([])
-    time.sleep(7)
-    out["kosong"] = sample(b.pid)
+    time.sleep(75)
+    out["kosong"] = steady(b.pid)
     b.stop()
     return out
 
 
 def busy(b):
-    """The five sites, once they are there and after a minute. About 70 seconds; with --lama also after 5 minutes."""
+    """The five sites after a minute, and with --lama also after 5 minutes. About 80 seconds, or 320."""
     out = {}
-    b.start(SITES)
-    time.sleep(16)
-    out["lima_situs"] = sample(b.pid)
-    time.sleep(40)
-    out["setelah_1_menit"] = sample(b.pid)
-    if "--lama" in sys.argv:
-        time.sleep(235)
-        out["setelah_5_menit"] = sample(b.pid)
+    t = b.start(SITES)
+    for name, at in [("setelah_1_menit", 60)] + [("setelah_5_menit", 300)] * ("--lama" in sys.argv):
+        time.sleep(max(0, t + at - 14 - time.time()))
+        out[name] = steady(b.pid)
     b.stop()
     out["tidak_terbuka"] = b.missing()
     return out
 
 
+def middle(rounds, *keys):
+    """The middle of one number over all rounds, and all of them."""
+    out = []
+    for r in rounds:
+        for k in keys:
+            r = r.get(k) if r else None
+        out.append(r)
+    out = [x for x in out if x is not None]
+    return out and [round(statistics.median(out), 2), out]
+
+
 if __name__ == "__main__":
     serve()
     parts = [p for p, f in ((empty, "--kosong"), (busy, "--situs")) if f in sys.argv] or [empty, busy]
-    for n in [a for a in sys.argv[1:] if a in APPS] or list(APPS):
-        b = Browser(n)
-        r = {"ukuran_mb": int(subprocess.run(["du", "-sm", b.app], capture_output=True, text=True).stdout.split()[0])}
-        warm(b)
-        for p in parts:
-            r |= p(b)
-        r["profil_mb"] = int(subprocess.run(["du", "-sm", b.dir], capture_output=True, text=True).stdout.split()[0])
-        json.dump(r, open(os.path.join(WORK, f"{n}.json"), "w"), indent=1)
-        print(n, json.dumps(r), flush=True)
+    names = [a for a in sys.argv[1:] if a in APPS] or list(APPS)
+    turns = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--putaran=")), 1))
+    done = {n: [] for n in names}
+    for turn in range(turns):
+        order = names[turn % len(names):] + names[:turn % len(names)]
+        all_ = [Browser(n, turn + 1) for n in order]
+        warm(all_)
+        for b in all_:
+            r = {"putaran": turn + 1, "ukuran_mb": int(subprocess.run(["du", "-sm", b.app], capture_output=True, text=True).stdout.split()[0])}
+            for p in parts:
+                r |= p(b)
+            done[b.name].append(r)
+            json.dump(done, open(os.path.join(WORK, "hasil.json"), "w"), indent=1)
+            print(b.name, json.dumps(r), flush=True)
+            shutil.rmtree(b.dir, ignore_errors=True)
+    for n in names:
+        print(n, json.dumps({k[-1] if len(k) == 1 else k[0]: middle(done[n], *k) for k in (("buka_tengah",), ("kosong", "mb"), ("setelah_1_menit", "mb"), ("setelah_5_menit", "mb"))}))
