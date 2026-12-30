@@ -33,7 +33,20 @@ thread_local! {
     /// The data folder, where the extensions are.
     static DATA: std::cell::RefCell<PathBuf> = const { std::cell::RefCell::new(PathBuf::new()) };
     static DNS_ON: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    /// While the engine loads new lists of ads: the tabs whose first page waits for them.
+    static WAITING: std::cell::RefCell<Option<Vec<u64>>> = const { std::cell::RefCell::new(None) };
     pub static BLOCK_COUNT: Cell<u64> = const { Cell::new(0) };
+}
+
+/// True when the first page of this tab has to wait for the lists of ads. `Ev::First` comes when they are loaded.
+fn waits(id: u64) -> bool {
+    WAITING.with(|w| w.borrow_mut().as_mut().map(|w| w.push(id)).is_some())
+}
+
+fn lists_ready() {
+    for id in WAITING.with(|w| w.take()).unwrap_or_default() {
+        post(Ev::First(id));
+    }
 }
 
 pub fn set_translate_cfg(lang: &str, quick: bool) {
@@ -141,6 +154,7 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
 /// `grab`: id of the extension allowed to capture tab audio, or empty. The engine accepts only one.
 /// `lean`: do not store the web cache on disk. `soft`: draw without the graphics card.
 pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool, soft: bool) -> Res<()> {
+    WAITING.set(None); // an engine that died does not answer any more
     DATA.set(dir.into());
     crate::doh::choose(dns);
     if write_dns(&dir.join("mesin").join("EBWebView"), dns) {
@@ -1263,7 +1277,12 @@ impl View {
     /// This tab's first page. When videos are held back, the page waits until the script is registered
     /// (`Ev::First`), because a page opened earlier would not be held.
     pub fn first(&self, id: u64, url: &str) {
-        if !STILL.get() || !self.swap_script(&self.still, Some(STILL_JS.to_string()), move || post(Ev::First(id))) {
+        let open = move || {
+            if !waits(id) {
+                post(Ev::First(id));
+            }
+        };
+        if (!STILL.get() || !self.swap_script(&self.still, Some(STILL_JS.to_string()), open)) && !waits(id) {
             self.go(url);
         }
     }
@@ -1480,7 +1499,8 @@ impl View {
         }));
         let _ = unsafe { p.GetBrowserExtensions(&done) };
     }
-    /// Load the ad blocker package into this profile, or switch it on or off. `fresh`: its files were replaced.
+    /// Load the ad blocker package into this profile, or switch it on or off. `fresh`: its files were replaced. The first
+    /// page waits until they are loaded, because the engine may abort a page that is on its way at that moment.
     pub fn use_blocker(&self, fresh: bool) {
         let Some(dir) = crate::blocker::home() else { return };
         let Ok(p) = self.web.cast::<ICoreWebView2_13>().and_then(|w| unsafe { w.Profile() }).and_then(|p| p.cast::<ICoreWebView2Profile7>()) else {
@@ -1492,25 +1512,34 @@ impl View {
             }
         };
         let q = p.clone();
-        let done = ProfileGetBrowserExtensionsCompletedHandler::create(Box::new(move |hr, list| {
-            hr?;
-            let Some(list) = list else { return Ok(()) };
+        let load = move |list: Option<ICoreWebView2BrowserExtensionList>| {
+            let Some(list) = list else { return Ok(false) };
             let mut n = 0;
             unsafe { list.Count(&mut n)? };
             let old = (0..n).filter_map(|i| unsafe { list.GetValueAtIndex(i) }.ok()).find(|e| read(|p| unsafe { e.Id(p) }) == crate::blocker::ID);
-            match old {
-                Some(e) if !fresh => set(&e),
-                _ => {
-                    let done = ProfileAddBrowserExtensionCompletedHandler::create(Box::new(move |_, e| {
-                        e.iter().for_each(set);
-                        Ok(())
-                    }));
-                    unsafe { q.AddBrowserExtension(&HSTRING::from(dir.as_path()), &done)? };
-                }
+            if let Some(e) = old.filter(|_| !fresh) {
+                set(&e);
+                return Ok(false);
             }
-            Ok(())
+            let done = ProfileAddBrowserExtensionCompletedHandler::create(Box::new(move |_, e| {
+                e.iter().for_each(set);
+                if fresh {
+                    lists_ready();
+                }
+                Ok(())
+            }));
+            unsafe { q.AddBrowserExtension(&HSTRING::from(dir.as_path()), &done) }.map(|_| true)
+        };
+        let done = ProfileGetBrowserExtensionsCompletedHandler::create(Box::new(move |hr, list| {
+            let r = hr.and_then(|_| load(list));
+            if fresh && !matches!(r, Ok(true)) {
+                lists_ready();
+            }
+            r.map(|_| ())
         }));
-        let _ = unsafe { p.GetBrowserExtensions(&done) };
+        if unsafe { p.GetBrowserExtensions(&done) }.is_ok() && fresh {
+            WAITING.set(Some(Vec::new()));
+        }
     }
     /// Reload an extension whose folder content was just replaced. `quiet`: only report failures.
     pub fn reload_ext(&self, id: String, dir: &std::path::Path, on: bool, quiet: bool) {
