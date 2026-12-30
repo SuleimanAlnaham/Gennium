@@ -634,6 +634,12 @@ impl Fonts {
     }
 }
 
+/// What GetWindowLongPtrW gives, which has 32 bits on a 32-bit Windows.
+#[cfg(target_pointer_width = "32")]
+pub type Long = i32;
+#[cfg(not(target_pointer_width = "32"))]
+pub type Long = isize;
+
 pub struct App {
     hwnd: HWND,
     pub edit: HWND,
@@ -708,7 +714,7 @@ pub struct App {
     minimized: bool,
     page_full: bool,
     user_full: bool,
-    windowed: Option<(isize, WINDOWPLACEMENT)>,
+    windowed: Option<(Long, WINDOWPLACEMENT)>,
     wall: Option<(String, Surface)>,
     /// The sky on top of the page that is open.
     sky: std::cell::RefCell<Option<(crate::orbs::Sky, Surface)>>,
@@ -3624,7 +3630,7 @@ impl App {
                 self.windowed = Some((style, wp));
                 let mut mi = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
                 let _ = GetMonitorInfoW(MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST), &mut mi);
-                SetWindowLongPtrW(self.hwnd, GWL_STYLE, style & !(WS_OVERLAPPEDWINDOW.0 as isize));
+                SetWindowLongPtrW(self.hwnd, GWL_STYLE, style & !(WS_OVERLAPPEDWINDOW.0 as Long));
                 let m = mi.rcMonitor;
                 let _ = SetWindowPos(self.hwnd, None, m.left, m.top, m.right - m.left, m.bottom - m.top, SWP_NOZORDER | SWP_FRAMECHANGED);
             } else if !self.full() {

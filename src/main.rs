@@ -350,7 +350,7 @@ pub fn edit_side(h: HWND) {
             new |= WS_EX_RIGHT;
         }
         let old = GetWindowLongPtrW(h, GWL_EXSTYLE);
-        let new = old & !((WS_EX_RIGHT | WS_EX_RTLREADING).0 as isize) | new.0 as isize;
+        let new = old & !((WS_EX_RIGHT | WS_EX_RTLREADING).0 as app::Long) | new.0 as app::Long;
         if new != old {
             SetWindowLongPtrW(h, GWL_EXSTYLE, new);
             let _ = InvalidateRect(Some(h), None, true);
