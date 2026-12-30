@@ -25,6 +25,7 @@ jobs:
         shell: pwsh
         run: |
           rustup default stable
+          rustup target add i686-pc-windows-msvc
           dotnet tool install --global wix --version 5.0.2
 
       - name: Test and build
@@ -43,6 +44,8 @@ jobs:
         with:
           subject-path: |
             dist/Gennium.msi
+            dist/Gennium-32bit.msi
+            dist/Gennium-Portable-32bit.zip
             dist/Gennium-Setup.exe
             dist/Gennium-Portable.zip
             dist/Gennium.exe

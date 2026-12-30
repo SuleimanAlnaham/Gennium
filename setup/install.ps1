@@ -16,7 +16,7 @@
     # The public half of the key that signs every release, as in src/update.rs. The other half is not on GitHub.
     $key = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg=='
     $from = if ($env:GENNIUM_FROM) { $env:GENNIUM_FROM } else { "https://github.com/mubaroqadb/Gennium/releases/download/v$version" }
-    $file = 'Gennium.msi'
+    $file = if ([Environment]::Is64BitOperatingSystem) { 'Gennium.msi' } else { 'Gennium-32bit.msi' }
 
     # `text` was signed with the other half of the key. The signature holds two numbers, each with its length in front;
     # Windows wants them as 32 bytes each.
@@ -43,7 +43,7 @@
         $check.VerifyData([Text.Encoding]::ASCII.GetBytes($text), $raw, [Security.Cryptography.HashAlgorithmName]::SHA256)
     }
 
-    if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Version.Major -lt 10) { throw 'Gennium needs 64-bit Windows 10 or 11' }
+    if ([Environment]::OSVersion.Version.Major -lt 10) { throw 'Gennium needs Windows 10 or 11' }
     $now = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Gennium' | Select-Object -First 1
     if ($now.DisplayVersion -and [version]$now.DisplayVersion -gt [version]$version) { Write-Host 'A newer Gennium is installed already.'; return }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12

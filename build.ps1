@@ -1,4 +1,5 @@
-# Builds Gennium.exe, Gennium.msi, Gennium-Setup.exe, and Gennium-Portable.zip into dist\.  Usage: .\build.ps1 [-Test]
+# Builds Gennium.exe, Gennium.msi, Gennium-Setup.exe, and Gennium-Portable.zip into dist\, and Gennium-32bit.msi and
+# Gennium-Portable-32bit.zip for a 32-bit Windows.  Usage: .\build.ps1 [-Test]
 param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -9,14 +10,16 @@ function Invoke-Cargo { cargo @args; if ($LASTEXITCODE) { throw "cargo $args fai
 function Assert-SystemLibraries($file) {
     $b = [IO.File]::ReadAllBytes((Resolve-Path $file))
     $pe = [BitConverter]::ToInt32($b, 0x3c)
-    $rva = [BitConverter]::ToUInt32($b, $pe + 24 + 112 + 80)
+    # The header has other places for a 32-bit program.
+    $wide = [BitConverter]::ToUInt16($b, $pe + 24) -eq 0x20b
+    $rva = [BitConverter]::ToUInt32($b, $pe + 24 + $(if ($wide) { 112 } else { 96 }) + 80)
     $table = $pe + 24 + [BitConverter]::ToUInt16($b, $pe + 20)
     foreach ($i in 0..([BitConverter]::ToUInt16($b, $pe + 6) - 1)) {
         $s = $table + 40 * $i
         $from = [BitConverter]::ToUInt32($b, $s + 12)
         if ($rva -ge $from -and $rva -lt $from + [BitConverter]::ToUInt32($b, $s + 16)) {
             $at = $rva - $from + [BitConverter]::ToUInt32($b, $s + 20)
-            if ([BitConverter]::ToUInt16($b, $at + 0x4e) -eq 0x800) { return }
+            if ([BitConverter]::ToUInt16($b, $at + $(if ($wide) { 0x4e } else { 0x36 })) -eq 0x800) { return }
         }
     }
     throw "$file may load libraries from its own folder"
@@ -36,22 +39,39 @@ Invoke-Cargo build --locked --release -p gennium-setup
 Copy-Item "$target\release\gennium-setup.exe" dist\Gennium-Setup.exe -Force
 foreach ($f in 'Gennium.exe', 'Gennium-Setup.exe') { Assert-SystemLibraries "dist\$f" }
 # Portable: Gennium keeps everything in a "data" folder when one sits next to Gennium.exe.
-$portable = "$target\portable\Gennium"
-if (Test-Path "$target\portable") { Remove-Item "$target\portable" -Recurse -Force }
-New-Item -ItemType Directory -Force "$portable\data" | Out-Null
-Copy-Item dist\Gennium.exe $portable
-Copy-Item assets\portable.txt "$portable\data\README.txt"
-Copy-Item LICENSE "$portable\LICENSE.txt"
-Copy-Item NOTICE "$portable\NOTICE.txt"
-Copy-Item THIRD-PARTY.md "$portable\THIRD-PARTY.txt"
-Compress-Archive -Path $portable -DestinationPath dist\Gennium-Portable.zip -Force
+function New-Portable($exe, $zip) {
+    $portable = "$target\portable\Gennium"
+    if (Test-Path "$target\portable") { Remove-Item "$target\portable" -Recurse -Force }
+    New-Item -ItemType Directory -Force "$portable\data" | Out-Null
+    Copy-Item $exe "$portable\Gennium.exe"
+    Copy-Item assets\portable.txt "$portable\data\README.txt"
+    Copy-Item LICENSE "$portable\LICENSE.txt"
+    Copy-Item NOTICE "$portable\NOTICE.txt"
+    Copy-Item THIRD-PARTY.md "$portable\THIRD-PARTY.txt"
+    Compress-Archive -Path $portable -DestinationPath $zip -Force
+}
+New-Portable dist\Gennium.exe dist\Gennium-Portable.zip
 # The installer. Gennium-Setup.exe is for updates: of portable copies, and of versions up to 1.4.2.
 $version = (Get-Content Cargo.toml | Select-String '^version = "(.*)"').Matches[0].Groups[1].Value
-if (Get-Command wix -ErrorAction SilentlyContinue) {
-    wix build setup\gennium.wxs -arch x64 -d "Version=$version" -pdbtype none -o dist\Gennium.msi
+$wix = Get-Command wix -ErrorAction SilentlyContinue
+if (-not $wix) { Write-Warning 'The MSI files were not built. They need WiX: dotnet tool install --global wix --version 5.0.2' }
+function New-Installer($exe, $arch, $msi) {
+    if (-not $wix) { return }
+    wix build setup\gennium.wxs -arch $arch -d "Version=$version" -d "Exe=$exe" -pdbtype none -o $msi
     if ($LASTEXITCODE) { throw 'wix build failed' }
+}
+New-Installer dist\Gennium.exe x64 dist\Gennium.msi
+# The same for a 32-bit Windows. Gennium-Setup.exe is not needed there: it has no older versions.
+$small = 'i686-pc-windows-msvc'
+if ((rustup target list --installed) -contains $small) {
+    if ($Test) { Invoke-Cargo test --locked -p gennium --target $small }
+    Invoke-Cargo build --locked --release -p gennium --target $small
+    $exe = "$target\$small\release\gennium.exe"
+    Assert-SystemLibraries $exe
+    New-Portable $exe dist\Gennium-Portable-32bit.zip
+    New-Installer $exe x86 dist\Gennium-32bit.msi
 } else {
-    Write-Warning 'Gennium.msi was not built. It needs WiX: dotnet tool install --global wix --version 5.0.2'
+    Write-Warning "Nothing was built for a 32-bit Windows. That needs: rustup target add $small"
 }
 # The installer in one line, for this version.
 [IO.File]::WriteAllText("$PSScriptRoot\dist\install.ps1", [IO.File]::ReadAllText("$PSScriptRoot\setup\install.ps1").Replace('@VERSION@', $version))

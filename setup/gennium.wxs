@@ -10,6 +10,9 @@
     <!-- The new version comes first and the old one goes afterwards. What both have stays: the shortcuts, and that Gennium
          is the default browser. -->
     <MajorUpgrade Schedule="afterInstallExecute" DowngradeErrorMessage="A newer Gennium is installed already." />
+    <?if $(sys.BUILDARCH) = "x86" ?>
+    <Launch Condition="Installed OR NOT VersionNT64" Message="This is Gennium for a 32-bit Windows. For yours, please take Gennium.msi." />
+    <?endif?>
     <Icon Id="gennium.ico" SourceFile="assets\gennium.ico" />
     <Property Id="ARPPRODUCTICON" Value="gennium.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/mubaroqadb/Gennium" />
@@ -37,7 +40,7 @@
 
     <Feature Id="Gennium">
       <Component Id="Browser" Directory="Home" Guid="31caf39d-5f5b-4f4b-b01a-6928e7d2ff44">
-        <File Id="Exe" Source="dist\Gennium.exe" KeyPath="yes" />
+        <File Id="Exe" Name="Gennium.exe" Source="$(Exe)" KeyPath="yes" />
         <RemoveFile Id="Uninstall" Name="Uninstall.exe" On="install" />
         <RemoveFolder Id="Home" On="uninstall" />
         <RemoveRegistryKey Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Gennium" Action="removeOnInstall" />

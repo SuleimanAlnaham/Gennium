@@ -31,15 +31,23 @@ const SETUP: &str = if cfg!(windows) {
     "Gennium.deb"
 };
 
+/// For a 32-bit Windows, which has files of its own.
+const SMALL: bool = cfg!(all(windows, target_pointer_width = "32"));
+
+/// Whether this is the Gennium that the installer of Windows put there.
+fn installed() -> bool {
+    let here = || std::env::current_exe().ok()?.canonicalize().ok();
+    let place = || PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Programs\\Gennium\\Gennium.exe").canonicalize().ok();
+    cfg!(windows) && here().is_some_and(|h| place() == Some(h))
+}
+
 /// The file that brings this Gennium up to date. An installed one on Windows gets the installer. A portable one is replaced
 /// where it is.
 fn file() -> &'static str {
-    let here = || std::env::current_exe().ok()?.canonicalize().ok();
-    let installed = || PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Programs\\Gennium\\Gennium.exe").canonicalize().ok();
-    if cfg!(windows) && here().is_some_and(|h| installed() == Some(h)) {
-        "Gennium.msi"
-    } else {
-        SETUP
+    match installed() {
+        true if SMALL => "Gennium-32bit.msi",
+        true => "Gennium.msi",
+        false => SETUP,
     }
 }
 
@@ -76,12 +84,12 @@ pub fn page() -> Option<String> {
     source().map(|(_, files)| format!("{}latest", files.trim_end_matches("download/")))
 }
 
-/// Gennium can install a new version by itself.
+/// Gennium can install a new version by itself. `Gennium-Setup.exe`, which does it for portable copies, needs 64 bits.
 pub fn by_itself() -> bool {
     #[cfg(target_os = "macos")]
     return crate::renew::place().is_some();
     #[cfg(not(target_os = "macos"))]
-    cfg!(windows)
+    return cfg!(windows) && (!SMALL || installed());
 }
 
 fn numbers(v: &str) -> Option<[u32; 3]> {
