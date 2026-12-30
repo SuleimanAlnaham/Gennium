@@ -1,4 +1,4 @@
-# Builds Gennium.exe, Gennium-Setup.exe, and Gennium-Portable.zip into dist\.  Usage: .\build.ps1 [-Test]
+# Builds Gennium.exe, Gennium.msi, Gennium-Setup.exe, and Gennium-Portable.zip into dist\.  Usage: .\build.ps1 [-Test]
 param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -45,6 +45,14 @@ Copy-Item LICENSE "$portable\LICENSE.txt"
 Copy-Item NOTICE "$portable\NOTICE.txt"
 Copy-Item THIRD-PARTY.md "$portable\THIRD-PARTY.txt"
 Compress-Archive -Path $portable -DestinationPath dist\Gennium-Portable.zip -Force
+# The installer. Gennium-Setup.exe is for updates: of portable copies, and of versions up to 1.4.2.
+$version = (Get-Content Cargo.toml | Select-String '^version = "(.*)"').Matches[0].Groups[1].Value
+if (Get-Command wix -ErrorAction SilentlyContinue) {
+    wix build setup\gennium.wxs -arch x64 -d "Version=$version" -pdbtype none -o dist\Gennium.msi
+    if ($LASTEXITCODE) { throw 'wix build failed' }
+} else {
+    Write-Warning 'Gennium.msi was not built. It needs WiX: dotnet tool install --global wix --version 5.0.2'
+}
 # The installer in one line, for this version.
-[IO.File]::WriteAllText("$PSScriptRoot\dist\install.ps1", [IO.File]::ReadAllText("$PSScriptRoot\setup\install.ps1").Replace('@VERSION@', (Get-Content Cargo.toml | Select-String '^version = "(.*)"').Matches[0].Groups[1].Value))
-Get-ChildItem dist\*.exe, dist\*.zip | ForEach-Object { '{0,-20} {1,8:N0} KB  {2}' -f $_.Name, ($_.Length / 1KB), (Get-FileHash $_ -Algorithm SHA256).Hash }
+[IO.File]::WriteAllText("$PSScriptRoot\dist\install.ps1", [IO.File]::ReadAllText("$PSScriptRoot\setup\install.ps1").Replace('@VERSION@', $version))
+Get-ChildItem dist\*.msi, dist\*.exe, dist\*.zip | ForEach-Object { '{0,-20} {1,8:N0} KB  {2}' -f $_.Name, ($_.Length / 1KB), (Get-FileHash $_ -Algorithm SHA256).Hash }

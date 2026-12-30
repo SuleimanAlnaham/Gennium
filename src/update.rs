@@ -31,6 +31,18 @@ const SETUP: &str = if cfg!(windows) {
     "Gennium.deb"
 };
 
+/// The file that brings this Gennium up to date. An installed one on Windows gets the installer. A portable one is replaced
+/// where it is.
+fn file() -> &'static str {
+    let here = || std::env::current_exe().ok()?.canonicalize().ok();
+    let installed = || PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Programs\\Gennium\\Gennium.exe").canonicalize().ok();
+    if cfg!(windows) && here().is_some_and(|h| installed() == Some(h)) {
+        "Gennium.msi"
+    } else {
+        SETUP
+    }
+}
+
 /// The public half of the key, in the usual form for one on the curve P-256.
 const KEY: &str = match option_env!("GENNIUM_UJI_KUNCI") {
     Some(k) => k, // only for test builds
@@ -38,8 +50,8 @@ const KEY: &str = match option_env!("GENNIUM_UJI_KUNCI") {
 };
 
 /// `sig` says that the file with this digest is the one of this version. An old file does not pass for a new one.
-fn genuine(key: &str, version: &str, sha: &str, sig: &[u8]) -> bool {
-    let text = format!("Gennium {version} {SETUP} {sha}");
+fn genuine(key: &str, version: &str, file: &str, sha: &str, sig: &[u8]) -> bool {
+    let text = format!("Gennium {version} {file} {sha}");
     let (Some(key), Some(sig)) = (unb64(key), std::str::from_utf8(sig).ok().and_then(unb64)) else { return false };
     signed(&key, &sig, &whole(text.into_bytes()), true)
 }
@@ -104,11 +116,12 @@ fn ask(key: &str, api: &str, trusted: &str) -> Option<News> {
         let url = a.get("browser_download_url")?.as_str()?;
         url.to_ascii_lowercase().starts_with(&trusted.to_ascii_lowercase()).then(|| url.to_string())
     };
-    let a = find(SETUP)?;
+    let file = file();
+    let a = find(file)?;
     let (url, sha) = (address(a)?, a.get("digest")?.as_str()?.strip_prefix("sha256:")?.to_ascii_lowercase());
-    let sig = http_max("GET", &address(find(&format!("{SETUP}.sig"))?)?, "", &[], 1000).ok()?;
+    let sig = http_max("GET", &address(find(&format!("{file}.sig"))?)?, "", &[], 1000).ok()?;
     let version = tag.trim_start_matches(['v', 'V']);
-    genuine(key, version, &sha, &sig).then(|| News { version: version.into(), url, sha })
+    genuine(key, version, file, &sha, &sig).then(|| News { version: version.into(), url, sha })
 }
 
 /// Download the installer into `dir`. A file whose digest does not match is never written.
@@ -119,7 +132,7 @@ pub fn fetch(n: &News, dir: &Path) -> Result<PathBuf, String> {
         return Err("SHA-256".into());
     }
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let file = dir.join(SETUP);
+    let file = dir.join(file());
     std::fs::write(&file, raw).map_err(|e| e.to_string())?;
     Ok(file)
 }
@@ -140,7 +153,24 @@ pub fn start(ready: &Path) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     return crate::renew::start(ready);
     #[cfg(not(target_os = "macos"))]
+    if ready.extension().is_some_and(|e| e == "msi") {
+        *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some(ready.into());
+        return Ok(());
+    }
+    #[cfg(not(target_os = "macos"))]
     std::env::current_exe().and_then(|e| std::process::Command::new(ready).arg("--update").arg(e).spawn()).map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// An installer of Windows that waits for the end of Gennium.
+#[cfg(not(target_os = "macos"))]
+static LAST: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+/// The last thing Gennium does. Windows would ask to close it if the installer came while it is still there.
+#[cfg(windows)]
+pub fn finish() -> std::io::Result<()> {
+    let Some(ready) = LAST.lock().unwrap_or_else(|e| e.into_inner()).take() else { return Ok(()) };
+    let msiexec = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into())).join("System32\\msiexec.exe");
+    std::process::Command::new(msiexec).arg("/i").arg(ready).arg("/passive").spawn().map(|_| ())
 }
 
 #[cfg(test)]

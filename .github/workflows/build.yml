@@ -1,7 +1,7 @@
 name: Build
 
 # Builds Gennium in public from this repository and attests the result, so that anyone can check which commit a
-# download was built from:  gh attestation verify Gennium-Setup.exe --repo OWNER/REPOSITORY
+# download was built from:  gh attestation verify Gennium.msi --repo OWNER/REPOSITORY
 # Only files that were built here belong in a release.
 # The actions are named by commit, because a tag can be moved to other code.
 
@@ -21,9 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Install Rust
+      - name: Install Rust and WiX
         shell: pwsh
-        run: rustup default stable
+        run: |
+          rustup default stable
+          dotnet tool install --global wix --version 5.0.2
 
       - name: Test and build
         shell: pwsh
@@ -40,6 +42,7 @@ jobs:
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
+            dist/Gennium.msi
             dist/Gennium-Setup.exe
             dist/Gennium-Portable.zip
             dist/Gennium.exe

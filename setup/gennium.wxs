@@ -1,0 +1,66 @@
+<!--
+  The installer for Windows, for the present user only and without administrator rights. WiX makes it, see build.ps1.
+  It has no windows of its own: Windows shows its usual ones, in the language of the user. Windows also deals with a
+  Gennium that is still open or did not quit.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Gennium" Manufacturer="Gennium" Version="$(Version)" UpgradeCode="80e01448-a52a-415d-8d01-5971548a188a" Scope="perUser" InstallerVersion="500">
+    <SummaryInformation Description="Gennium Browser" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <!-- The new version comes first and the old one goes afterwards. What both have stays: the shortcuts, and that Gennium
+         is the default browser. -->
+    <MajorUpgrade Schedule="afterInstallExecute" DowngradeErrorMessage="A newer Gennium is installed already." />
+    <Icon Id="gennium.ico" SourceFile="assets\gennium.ico" />
+    <Property Id="ARPPRODUCTICON" Value="gennium.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mubaroqadb/Gennium" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <!-- Versions up to 1.4.0 could stay behind after their window had closed, and do not answer when they are asked to quit.
+         Without the first line Windows would want to restart the computer for that, and in an installation without a window
+         it would do so by itself. -->
+    <Property Id="MSIRMSHUTDOWN" Value="1" />
+    <Property Id="REBOOT" Value="ReallySuppress" />
+
+    <!-- Gennium-Setup.exe installed versions up to 1.4.2 in the same folder. -->
+    <Property Id="BEFORE">
+      <RegistrySearch Id="Before" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Gennium" Name="DisplayVersion" Type="raw" />
+    </Property>
+    <Property Id="ONDESKTOP">
+      <DirectorySearch Id="Desktop" Path="[DesktopFolder]" Depth="0"><FileSearch Name="Gennium.lnk" /></DirectorySearch>
+    </Property>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="Programs" Name="Programs"><Directory Id="Home" Name="Gennium" /></Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Gennium">
+      <Component Id="Browser" Directory="Home" Guid="31caf39d-5f5b-4f4b-b01a-6928e7d2ff44">
+        <File Id="Exe" Source="dist\Gennium.exe" KeyPath="yes" />
+        <RemoveFile Id="Uninstall" Name="Uninstall.exe" On="install" />
+        <RemoveFolder Id="Home" On="uninstall" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Gennium" Action="removeOnInstall" />
+        <!-- What Gennium writes when it becomes the default browser or shows a notification. -->
+        <RemoveRegistryKey Root="HKCU" Key="Software\Classes\GenniumHTML" Action="removeOnUninstall" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\Classes\AppUserModelId\Gennium.Browser" Action="removeOnUninstall" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\Clients\StartMenuInternet\Gennium" Action="removeOnUninstall" />
+      </Component>
+      <Component Id="StartMenu" Directory="ProgramMenuFolder" Guid="011ab8e7-f79e-4bb6-8d24-cf48a6ff1599">
+        <Shortcut Id="StartMenuLink" Name="Gennium" Description="Gennium Browser" Target="[#Exe]" WorkingDirectory="Home" />
+        <RegistryValue Root="HKCU" Key="Software\Gennium" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <!-- A shortcut that was deleted does not come back with the next version. -->
+      <Component Id="Desktop" Directory="DesktopFolder" Guid="e466b4dc-e183-45bc-b0c4-9d208f324822" Condition="ONDESKTOP OR REMOVE OR NOT (BEFORE OR WIX_UPGRADE_DETECTED)">
+        <Shortcut Id="DesktopLink" Name="Gennium" Description="Gennium Browser" Target="[#Exe]" WorkingDirectory="Home" />
+        <RegistryValue Root="HKCU" Key="Software\Gennium" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!-- Gennium opens when it is there, except in an installation without any window. -->
+    <CustomAction Id="Open" FileRef="Exe" ExeCommand="" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="Open" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt; 2" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

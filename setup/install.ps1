@@ -16,7 +16,7 @@
     # The public half of the key that signs every release, as in src/update.rs. The other half is not on GitHub.
     $key = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmwXDp/5b7aIvo+S44z5i1cm5CuPzfQvxKKbvbnzuKVjjEbB3/wo4pIUsyEmvLfBvOkQPx37gxiEHDuNcSHUOyg=='
     $from = if ($env:GENNIUM_FROM) { $env:GENNIUM_FROM } else { "https://github.com/mubaroqadb/Gennium/releases/download/v$version" }
-    $file = 'Gennium-Setup.exe'
+    $file = 'Gennium.msi'
 
     # `text` was signed with the other half of the key. The signature holds two numbers, each with its length in front;
     # Windows wants them as 32 bytes each.
@@ -44,6 +44,8 @@
     }
 
     if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Version.Major -lt 10) { throw 'Gennium needs 64-bit Windows 10 or 11' }
+    $now = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Gennium' | Select-Object -First 1
+    if ($now.DisplayVersion -and [version]$now.DisplayVersion -gt [version]$version) { Write-Host 'A newer Gennium is installed already.'; return }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $dir = Join-Path ([IO.Path]::GetTempPath()) "gennium-$([Guid]::NewGuid())"
     New-Item -ItemType Directory $dir | Out-Null
@@ -55,13 +57,12 @@
         $der = [Convert]::FromBase64String([IO.File]::ReadAllText("$dir\sig").Trim())
         if (-not (Test-Signature "Gennium $version $file $sum" $der)) { throw "Gennium was not installed: the signature of $file is not genuine" }
         Write-Host 'The signature is genuine'
-        $run = Start-Process "$dir\$file" -ArgumentList '--silent' -PassThru -Wait
-        switch ($run.ExitCode) {
-            0 { Write-Host "Gennium $version is installed. It is in the Start menu." }
-            2 { throw 'Gennium was not installed: it is open. Close Gennium, then run this again' }
-            3 { Write-Host 'A newer Gennium is installed already.' }
-            default { throw "Gennium was not installed: the installer ended with $($run.ExitCode)" }
-        }
+        # Without a window Windows would close an open Gennium by itself.
+        $open = Get-Process Gennium -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$env:LOCALAPPDATA\Programs\Gennium\Gennium.exe" }
+        if ($open) { throw 'Gennium was not installed: it is open. Close Gennium, then run this again' }
+        $run = Start-Process msiexec.exe -ArgumentList "/i `"$dir\$file`" /qn /norestart" -PassThru -Wait
+        if ($run.ExitCode -notin 0, 3010) { throw "Gennium was not installed: Windows ended the installation with $($run.ExitCode)" }
+        Write-Host "Gennium $version is installed. It is in the Start menu."
         # Web pages are shown by a part of Windows that only an old Windows 10 does not have.
         $id = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
         $there = 'HKLM:\SOFTWARE\WOW6432Node', 'HKLM:\SOFTWARE', 'HKCU:\Software' | Where-Object { (Get-ItemProperty "$_\Microsoft\EdgeUpdate\Clients\$id" -ErrorAction SilentlyContinue).pv }

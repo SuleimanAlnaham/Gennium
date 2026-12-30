@@ -92,6 +92,9 @@ fn main() {
         if let Err(e) = run(dir, private, url, &tag) {
             fatal(&format!("Gennium gagal dibuka.\n\n{e}"));
         }
+        if let Err(e) = update::finish() {
+            fatal(&format!("{}\n\n{e}", lang::tr("Pembaruan gagal. Coba lagi nanti.")));
+        }
     }
 }
 

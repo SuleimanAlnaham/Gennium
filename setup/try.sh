@@ -11,7 +11,7 @@ pub=$(openssl ec -in "$web/key.pem" -pubout -outform DER 2>/dev/null | openssl b
 case $(uname -s) in
 Darwin) script=install.sh file=Gennium.dmg ;;
 Linux) script=install.sh file=Gennium.deb ;;
-*) script=install.ps1 file=Gennium-Setup.exe ;;
+*) script=install.ps1 file=Gennium.msi ;;
 esac
 [ "$(uname -m)" != aarch64 ] || file=Gennium-arm64.deb
 sed "s|MFkwEwYHKoZI[A-Za-z0-9+/=]*|$pub|" "$dir/$script" >"$web/$script"
@@ -40,7 +40,7 @@ there() {
 	case $(uname -s) in
 	Darwin) [ ! -d /Applications/Gennium.app ] || plutil -extract CFBundleShortVersionString raw /Applications/Gennium.app/Contents/Info.plist ;;
 	Linux) dpkg-query -W -f '${Version}' gennium ;;
-	*) powershell -NoProfile -Command "(Get-ItemProperty HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/Gennium).DisplayVersion" | tr -d '\r' ;;
+	*) powershell -NoProfile -Command "(Get-ItemProperty HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*, HKLM:/Software/Microsoft/Windows/CurrentVersion/Uninstall/* | Where-Object DisplayName -eq Gennium).DisplayVersion" | tr -d '\r' ;;
 	esac 2>/dev/null || true
 }
 
