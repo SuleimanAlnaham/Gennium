@@ -97,12 +97,12 @@ Gennium เริ่มด้วยภาษาของระบบ และ�
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | ขนาดแอป | 19 MB | 328 MB | 641 MB |
-| เวลาเปิด | 0.34 s | 0.37 s | 0.47 s |
-| หน่วยความจำเมื่อไม่มีเว็บไซต์ | 86 MB | 598 MB | 183 MB |
-| หน่วยความจำกับห้าเว็บไซต์ หลัง 1 นาที | 901 MB | 881 MB | 1,125 MB |
-| หน่วยความจำกับห้าเว็บไซต์ หลัง 5 นาที | 730 MB | 849 MB | 1,090 MB |
+| เวลาเปิด | 0.35 s | 0.39 s | 0.41 s |
+| หน่วยความจำเมื่อไม่มีเว็บไซต์ | 84 MB | 353 MB | 198 MB |
+| หน่วยความจำกับห้าเว็บไซต์ หลัง 1 นาที | 934 MB | 909 MB | 842 MB |
+| หน่วยความจำกับห้าเว็บไซต์ หลัง 5 นาที | 456 MB | 860 MB | 800 MB |
 
-วัดหนึ่งครั้งเมื่อวันที่ 27 ธันวาคม 2026 บน Mac ที่ใช้ M5 Pro และหน่วยความจำ 24 GB แต่ละเบราว์เซอร์ทำงานลำพังด้วยโปรไฟล์ว่าง [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+วัดสามรอบเมื่อวันที่ 30 และ 31 ธันวาคม 2026 บน Mac ที่ใช้ M5 Pro และหน่วยความจำ 24 GB ตารางแสดงค่ากลาง แต่ละเบราว์เซอร์ทำงานลำพังด้วยโปรไฟล์ว่าง [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ขึ้นไป, Apple silicon หรือ Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 หรือ 11 แบบ 64 บิต |
 | **Windows แบบไม่ต้องติดตั้ง** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | เหมือนกัน เรียกใช้จากโฟลเดอร์ใดก็ได้หรือจากไดรฟ์ USB |
+| **Windows แบบ 32 บิต** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | Windows 10 แบบ 32 บิต |
 | **Linux** (รุ่นทดลอง) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ขึ้นไป: `sudo apt install ./Gennium.deb` |
 
 ใน PowerShell บน Windows:

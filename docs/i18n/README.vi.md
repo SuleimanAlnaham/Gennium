@@ -97,12 +97,12 @@ Gennium khởi động bằng ngôn ngữ của hệ thống và bạn có thể
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Kích thước ứng dụng | 19 MB | 328 MB | 641 MB |
-| Thời gian mở | 0,34 s | 0,37 s | 0,47 s |
-| Bộ nhớ khi chưa mở trang web | 86 MB | 598 MB | 183 MB |
-| Bộ nhớ với năm trang web, sau 1 phút | 901 MB | 881 MB | 1.125 MB |
-| Bộ nhớ với năm trang web, sau 5 phút | 730 MB | 849 MB | 1.090 MB |
+| Thời gian mở | 0,35 s | 0,39 s | 0,41 s |
+| Bộ nhớ khi chưa mở trang web | 84 MB | 353 MB | 198 MB |
+| Bộ nhớ với năm trang web, sau 1 phút | 934 MB | 909 MB | 842 MB |
+| Bộ nhớ với năm trang web, sau 5 phút | 456 MB | 860 MB | 800 MB |
 
-Đo một lần, ngày 27 tháng 12 năm 2026, trên máy Mac M5 Pro với bộ nhớ 24 GB. Mỗi trình duyệt chạy riêng với hồ sơ trống. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Đo ba lượt, ngày 30 và 31 tháng 12 năm 2026, trên máy Mac M5 Pro với bộ nhớ 24 GB. Bảng ghi giá trị ở giữa. Mỗi trình duyệt chạy riêng với hồ sơ trống. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 trở lên, Apple silicon hoặc Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 hoặc 11 bản 64-bit |
 | **Windows, không cần cài đặt** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Như trên; chạy từ bất kỳ thư mục nào hoặc từ ổ USB |
+| **Windows, bản 32-bit** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | Windows 10 bản 32-bit |
 | **Linux** (bản xem trước) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 trở lên: `sudo apt install ./Gennium.deb` |
 
 Trong PowerShell trên Windows:

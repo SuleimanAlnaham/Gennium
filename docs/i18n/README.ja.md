@@ -97,12 +97,12 @@ Gennium はシステムの言語で起動し、いつでも変更できます。
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | アプリのサイズ | 19 MB | 328 MB | 641 MB |
-| 起動時間 | 0.34 s | 0.37 s | 0.47 s |
-| サイトを開いていないときのメモリ | 86 MB | 598 MB | 183 MB |
-| 5 サイトを開いて 1 分後のメモリ | 901 MB | 881 MB | 1,125 MB |
-| 5 サイトを開いて 5 分後のメモリ | 730 MB | 849 MB | 1,090 MB |
+| 起動時間 | 0.35 s | 0.39 s | 0.41 s |
+| サイトを開いていないときのメモリ | 84 MB | 353 MB | 198 MB |
+| 5 サイトを開いて 1 分後のメモリ | 934 MB | 909 MB | 842 MB |
+| 5 サイトを開いて 5 分後のメモリ | 456 MB | 860 MB | 800 MB |
 
-2026 年 12 月 27 日に、M5 Pro と 24 GB のメモリを搭載した Mac で 1 回計測しました。各ブラウザーは空のプロファイルで単独で動かしました。 [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+2026 年 12 月 30 日と 31 日に、M5 Pro と 24 GB のメモリを搭載した Mac で 3 回計測しました。表の値は中央値です。各ブラウザーは空のプロファイルで単独で動かしました。 [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 以降、Apple silicon または Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 ビット版の Windows 10 または 11 |
 | **Windows（インストール不要）** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上。どのフォルダーや USB ドライブからでも動きます |
+| **Windows（32 ビット版）** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32 ビット版の Windows 10 |
 | **Linux** (プレビュー) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 以降: `sudo apt install ./Gennium.deb` |
 
 Windows の PowerShell で：

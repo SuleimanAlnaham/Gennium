@@ -97,12 +97,12 @@ Gennium empieza en el idioma de tu sistema y puedes cambiarlo en cualquier momen
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Tamaño de la aplicación | 19 MB | 328 MB | 641 MB |
-| Tiempo de apertura | 0,34 s | 0,37 s | 0,47 s |
-| Memoria sin ningún sitio | 86 MB | 598 MB | 183 MB |
-| Memoria con cinco sitios, tras 1 minuto | 901 MB | 881 MB | 1.125 MB |
-| Memoria con cinco sitios, tras 5 minutos | 730 MB | 849 MB | 1.090 MB |
+| Tiempo de apertura | 0,35 s | 0,39 s | 0,41 s |
+| Memoria sin ningún sitio | 84 MB | 353 MB | 198 MB |
+| Memoria con cinco sitios, tras 1 minuto | 934 MB | 909 MB | 842 MB |
+| Memoria con cinco sitios, tras 5 minutos | 456 MB | 860 MB | 800 MB |
 
-Medido una vez, el 27 de diciembre de 2026, en un Mac con M5 Pro y 24 GB de memoria. Cada navegador se ejecutó solo y con un perfil vacío. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Medido en tres rondas, el 30 y el 31 de diciembre de 2026, en un Mac con M5 Pro y 24 GB de memoria. La tabla muestra el valor central. Cada navegador se ejecutó solo y con un perfil vacío. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 o posterior, Apple silicon o Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 u 11 de 64 bits |
 | **Windows, sin instalar** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Lo mismo; funciona desde cualquier carpeta o una memoria USB |
+| **Windows de 32 bits** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | Windows 10 de 32 bits |
 | **Linux** (versión preliminar) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 o posterior: `sudo apt install ./Gennium.deb` |
 
 En PowerShell de Windows:

@@ -97,12 +97,12 @@ Gennium se spustí v jazyce vašeho systému a jazyk můžete kdykoli změnit. P
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Velikost aplikace | 19 MB | 328 MB | 641 MB |
-| Doba otevření | 0,34 s | 0,37 s | 0,47 s |
-| Paměť bez webu | 86 MB | 598 MB | 183 MB |
-| Paměť s pěti weby, po 1 minutě | 901 MB | 881 MB | 1 125 MB |
-| Paměť s pěti weby, po 5 minutách | 730 MB | 849 MB | 1 090 MB |
+| Doba otevření | 0,35 s | 0,39 s | 0,41 s |
+| Paměť bez webu | 84 MB | 353 MB | 198 MB |
+| Paměť s pěti weby, po 1 minutě | 934 MB | 909 MB | 842 MB |
+| Paměť s pěti weby, po 5 minutách | 456 MB | 860 MB | 800 MB |
 
-Měřeno jednou, 27. prosince 2026, na Macu s M5 Pro a 24 GB paměti. Každý prohlížeč běžel sám s prázdným profilem. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Měřeno ve třech kolech 30. a 31. prosince 2026 na Macu s M5 Pro a 24 GB paměti. Tabulka ukazuje prostřední hodnotu. Každý prohlížeč běžel sám s prázdným profilem. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 nebo novější, Apple silicon nebo Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64bitový Windows 10 nebo 11 |
 | **Windows, bez instalace** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Totéž; běží z libovolné složky nebo z USB disku |
+| **Windows, 32bitový** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32bitový Windows 10 |
 | **Linux** (ukázková verze) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 nebo novější: `sudo apt install ./Gennium.deb` |
 
 V PowerShellu ve Windows:

@@ -97,12 +97,12 @@ A Gennium a rendszered nyelvén indul, és a nyelv bármikor átállítható. A 
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Az alkalmazás mérete | 19 MB | 328 MB | 641 MB |
-| Megnyitási idő | 0,34 s | 0,37 s | 0,47 s |
-| Memória webhely nélkül | 86 MB | 598 MB | 183 MB |
-| Memória öt webhellyel, 1 perc után | 901 MB | 881 MB | 1 125 MB |
-| Memória öt webhellyel, 5 perc után | 730 MB | 849 MB | 1 090 MB |
+| Megnyitási idő | 0,35 s | 0,39 s | 0,41 s |
+| Memória webhely nélkül | 84 MB | 353 MB | 198 MB |
+| Memória öt webhellyel, 1 perc után | 934 MB | 909 MB | 842 MB |
+| Memória öt webhellyel, 5 perc után | 456 MB | 860 MB | 800 MB |
 
-Egyszer mérve, 2026. december 27-én, M5 Pro processzoros, 24 GB memóriás Macen. Minden böngésző egyedül futott, üres profillal. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Három körben mérve, 2026. december 30-án és 31-én, M5 Pro processzoros, 24 GB memóriás Macen. A táblázat a középső értéket mutatja. Minden böngésző egyedül futott, üres profillal. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 vagy újabb, Apple silicon vagy Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 bites Windows 10 vagy 11 |
 | **Windows, telepítés nélkül** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Ugyanaz; bármely mappából vagy USB-meghajtóról fut |
+| **Windows, 32 bites** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32 bites Windows 10 |
 | **Linux** (előzetes) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 vagy újabb: `sudo apt install ./Gennium.deb` |
 
 Windows PowerShellben:

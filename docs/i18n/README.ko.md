@@ -97,12 +97,12 @@ Gennium은 시스템 언어로 시작하며 언제든 바꿀 수 있습니다. �
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | 앱 크기 | 19 MB | 328 MB | 641 MB |
-| 여는 시간 | 0.34 s | 0.37 s | 0.47 s |
-| 사이트를 열지 않았을 때 메모리 | 86 MB | 598 MB | 183 MB |
-| 사이트 5개, 1분 뒤 메모리 | 901 MB | 881 MB | 1,125 MB |
-| 사이트 5개, 5분 뒤 메모리 | 730 MB | 849 MB | 1,090 MB |
+| 여는 시간 | 0.35 s | 0.39 s | 0.41 s |
+| 사이트를 열지 않았을 때 메모리 | 84 MB | 353 MB | 198 MB |
+| 사이트 5개, 1분 뒤 메모리 | 934 MB | 909 MB | 842 MB |
+| 사이트 5개, 5분 뒤 메모리 | 456 MB | 860 MB | 800 MB |
 
-2026년 12월 27일, M5 Pro와 24 GB 메모리를 갖춘 Mac에서 한 번 측정했습니다. 각 브라우저는 빈 프로필로 단독 실행했습니다. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+2026년 12월 30일과 31일, M5 Pro와 24 GB 메모리를 갖춘 Mac에서 세 번 측정했습니다. 표의 값은 중앙값입니다. 각 브라우저는 빈 프로필로 단독 실행했습니다. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64비트 Windows 10 또는 11 |
 | **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
+| **Windows, 32비트** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32비트 Windows 10 |
 | **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
 
 Windows의 PowerShell에서:

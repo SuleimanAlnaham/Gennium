@@ -97,12 +97,12 @@ Gennium sisteminizin dilinde başlar ve dili istediğiniz an değiştirebilirsin
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Uygulama boyutu | 19 MB | 328 MB | 641 MB |
-| Açılma süresi | 0,34 s | 0,37 s | 0,47 s |
-| Web sitesi yokken bellek | 86 MB | 598 MB | 183 MB |
-| Beş web sitesiyle bellek, 1 dakika sonra | 901 MB | 881 MB | 1.125 MB |
-| Beş web sitesiyle bellek, 5 dakika sonra | 730 MB | 849 MB | 1.090 MB |
+| Açılma süresi | 0,35 s | 0,39 s | 0,41 s |
+| Web sitesi yokken bellek | 84 MB | 353 MB | 198 MB |
+| Beş web sitesiyle bellek, 1 dakika sonra | 934 MB | 909 MB | 842 MB |
+| Beş web sitesiyle bellek, 5 dakika sonra | 456 MB | 860 MB | 800 MB |
 
-27 Aralık 2026’da, M5 Pro işlemcili ve 24 GB bellekli bir Mac’te bir kez ölçüldü. Her tarayıcı boş bir profille tek başına çalıştı. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+30 ve 31 Aralık 2026’da, M5 Pro işlemcili ve 24 GB bellekli bir Mac’te üç turda ölçüldü. Tablo ortadaki değeri gösterir. Her tarayıcı boş bir profille tek başına çalıştı. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 veya sonrası, Apple silicon veya Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 bit Windows 10 veya 11 |
 | **Windows, kurulumsuz** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Aynısı; her klasörden veya USB bellekten çalışır |
+| **Windows, 32 bit** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32 bit Windows 10 |
 | **Linux** (önizleme) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 veya sonrası: `sudo apt install ./Gennium.deb` |
 
 Windows’ta PowerShell’de:

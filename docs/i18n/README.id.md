@@ -97,12 +97,12 @@ Gennium dimulai dalam bahasa sistem Anda, dan bahasanya dapat diganti kapan saja
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Ukuran aplikasi | 19 MB | 328 MB | 641 MB |
-| Waktu buka | 0,34 s | 0,37 s | 0,47 s |
-| Memori tanpa situs | 86 MB | 598 MB | 183 MB |
-| Memori dengan lima situs, setelah 1 menit | 901 MB | 881 MB | 1.125 MB |
-| Memori dengan lima situs, setelah 5 menit | 730 MB | 849 MB | 1.090 MB |
+| Waktu buka | 0,35 s | 0,39 s | 0,41 s |
+| Memori tanpa situs | 84 MB | 353 MB | 198 MB |
+| Memori dengan lima situs, setelah 1 menit | 934 MB | 909 MB | 842 MB |
+| Memori dengan lima situs, setelah 5 menit | 456 MB | 860 MB | 800 MB |
 
-Diukur satu kali pada 27 Desember 2026 di Mac dengan M5 Pro dan memori 24 GB. Setiap browser dijalankan sendiri dengan profil kosong. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Diukur dalam tiga putaran pada 30 dan 31 Desember 2026 di Mac dengan M5 Pro dan memori 24 GB. Tabel memuat nilai tengahnya. Setiap browser dijalankan sendiri dengan profil kosong. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baru, Apple silicon atau Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; dapat dijalankan dari folder mana pun atau dari USB |
+| **Windows, 32-bit** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | Windows 10 versi 32-bit |
 | **Linux** (pratinjau) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, atau lebih baru: `sudo apt install ./Gennium.deb` |
 
 Di PowerShell Windows:

@@ -97,12 +97,12 @@ Gennium 以系统语言启动，您可以随时更改。翻译功能可将网页
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | 应用大小 | 19 MB | 328 MB | 641 MB |
-| 打开时间 | 0.34 s | 0.37 s | 0.47 s |
-| 未打开网站时的内存 | 86 MB | 598 MB | 183 MB |
-| 打开五个网站，1 分钟后的内存 | 901 MB | 881 MB | 1,125 MB |
-| 打开五个网站，5 分钟后的内存 | 730 MB | 849 MB | 1,090 MB |
+| 打开时间 | 0.35 s | 0.39 s | 0.41 s |
+| 未打开网站时的内存 | 84 MB | 353 MB | 198 MB |
+| 打开五个网站，1 分钟后的内存 | 934 MB | 909 MB | 842 MB |
+| 打开五个网站，5 分钟后的内存 | 456 MB | 860 MB | 800 MB |
 
-于 2026 年 12 月 27 日在配备 M5 Pro 和 24 GB 内存的 Mac 上测量一次。每个浏览器均单独运行，并使用空白配置。 [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+于 2026 年 12 月 30 日和 31 日在配备 M5 Pro 和 24 GB 内存的 Mac 上测量三轮。表中为中位数。每个浏览器均单独运行，并使用空白配置。 [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 或更高版本，Apple silicon 或 Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 位 Windows 10 或 11 |
 | **Windows 免安装版** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上；可从任意文件夹或 USB 盘运行 |
+| **Windows 32 位** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32 位 Windows 10 |
 | **Linux** (预览版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或更高版本: `sudo apt install ./Gennium.deb` |
 
 在 Windows 的 PowerShell 中：

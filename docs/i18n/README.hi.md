@@ -97,12 +97,12 @@ Gennium आपके सिस्टम की भाषा में शुर�
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | ऐप का आकार | 19 MB | 328 MB | 641 MB |
-| खुलने का समय | 0.34 s | 0.37 s | 0.47 s |
-| बिना वेबसाइट के मेमोरी | 86 MB | 598 MB | 183 MB |
-| पाँच वेबसाइटों के साथ मेमोरी, 1 मिनट बाद | 901 MB | 881 MB | 1,125 MB |
-| पाँच वेबसाइटों के साथ मेमोरी, 5 मिनट बाद | 730 MB | 849 MB | 1,090 MB |
+| खुलने का समय | 0.35 s | 0.39 s | 0.41 s |
+| बिना वेबसाइट के मेमोरी | 84 MB | 353 MB | 198 MB |
+| पाँच वेबसाइटों के साथ मेमोरी, 1 मिनट बाद | 934 MB | 909 MB | 842 MB |
+| पाँच वेबसाइटों के साथ मेमोरी, 5 मिनट बाद | 456 MB | 860 MB | 800 MB |
 
-27 दिसंबर 2026 को M5 Pro और 24 GB मेमोरी वाले Mac पर एक बार मापा गया। हर ब्राउज़र खाली प्रोफ़ाइल के साथ अकेला चला। [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+30 और 31 दिसंबर 2026 को M5 Pro और 24 GB मेमोरी वाले Mac पर तीन दौर में मापा गया। तालिका में बीच का मान है। हर ब्राउज़र खाली प्रोफ़ाइल के साथ अकेला चला। [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 या नया, Apple silicon या Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64-बिट Windows 10 या 11 |
 | **Windows, बिना इंस्टॉल किए** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | वही; किसी भी फ़ोल्डर या USB ड्राइव से चलता है |
+| **Windows, 32-बिट** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | 32-बिट Windows 10 |
 | **Linux** (पूर्वावलोकन) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 या नया: `sudo apt install ./Gennium.deb` |
 
 Windows के PowerShell में:

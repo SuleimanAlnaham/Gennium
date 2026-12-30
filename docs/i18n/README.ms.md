@@ -97,12 +97,12 @@ Gennium bermula dalam bahasa sistem anda, dan anda boleh menukarnya pada bila-bi
 | | Gennium | Helium | Brave |
 | --- | ---: | ---: | ---: |
 | Saiz aplikasi | 19 MB | 328 MB | 641 MB |
-| Masa untuk dibuka | 0.34 s | 0.37 s | 0.47 s |
-| Memori tanpa laman web | 86 MB | 598 MB | 183 MB |
-| Memori dengan lima laman web, selepas 1 minit | 901 MB | 881 MB | 1,125 MB |
-| Memori dengan lima laman web, selepas 5 minit | 730 MB | 849 MB | 1,090 MB |
+| Masa untuk dibuka | 0.35 s | 0.39 s | 0.41 s |
+| Memori tanpa laman web | 84 MB | 353 MB | 198 MB |
+| Memori dengan lima laman web, selepas 1 minit | 934 MB | 909 MB | 842 MB |
+| Memori dengan lima laman web, selepas 5 minit | 456 MB | 860 MB | 800 MB |
 
-Diukur sekali pada 27 Disember 2026 pada Mac dengan M5 Pro dan memori 24 GB. Setiap pelayar dijalankan bersendirian dengan profil kosong. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
+Diukur dalam tiga pusingan pada 30 dan 31 Disember 2026 pada Mac dengan M5 Pro dan memori 24 GB. Jadual menunjukkan nilai tengahnya. Setiap pelayar dijalankan bersendirian dengan profil kosong. [`mac/bench/ukur.py`](../../mac/bench/ukur.py)
 
 <a id="download"></a>
 
@@ -119,6 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baharu, Apple silicon atau Intel |
 | **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; berjalan dari mana-mana folder atau pemacu USB |
+| **Windows, 32-bit** | [`Gennium-32bit.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-32bit.msi), [`Gennium-Portable-32bit.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable-32bit.zip) | Windows 10 versi 32-bit |
 | **Linux** (pratonton) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 atau lebih baharu: `sudo apt install ./Gennium.deb` |
 
 Dalam PowerShell Windows:
