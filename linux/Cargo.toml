@@ -1,6 +1,6 @@
 [package]
 name = "gennium"
-version = "1.4.3"
+version = "1.4.4"
 edition = "2021"
 description = "Gennium, a light web browser for Linux: the shared code on GTK and WebKitGTK"
 license = "Apache-2.0"
