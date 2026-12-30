@@ -36,7 +36,7 @@ Gennium रोज़मर्रा के इस्तेमाल का म�
 - **पूरा।** रीडर मोड, अनुवादक, छोटी विंडो में वीडियो, रुकने और फिर चलने वाले डाउनलोड, प्रोफ़ाइल और Chrome Web Store के एक्सटेंशन।
 - **23 भाषाओं में**, दाएँ से बाएँ लिखी जाने वाली भाषाओं सहित।
 
-**पाएँ:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**पाएँ:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, बिना इंस्टॉल किए](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS और Windows अभी उपलब्ध हैं। Linux पूर्वावलोकन के रूप में उपलब्ध है।
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | आपका कंप्यूटर | फ़ाइल | ज़रूरी |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 या नया, Apple silicon या Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64-बिट Windows 10 या 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64-बिट Windows 10 या 11 |
 | **Windows, बिना इंस्टॉल किए** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | वही; किसी भी फ़ोल्डर या USB ड्राइव से चलता है |
 | **Linux** (पूर्वावलोकन) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 या नया: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Windows पर पहली बार खोलना</b></summary>
 
-इंस्टॉलर खोलें और अभी इंस्टॉल करें पर क्लिक करें। यदि Windows नीली चेतावनी दिखाए, तो अधिक जानकारी (More info) और फिर भी चलाएँ (Run anyway) पर क्लिक करें: इंस्टॉलर के पास सशुल्क प्रमाणपत्र नहीं है। Windows 10 को Microsoft का मुफ़्त [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) भी चाहिए हो सकता है।
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows पर पहली बार खोलना" width="100%">
+इंस्टॉलर खोलें। Windows Gennium को इंस्टॉल करता है, और वह अपने आप खुल जाता है। यदि Windows नीली चेतावनी दिखाए, तो अधिक जानकारी (More info) और फिर भी चलाएँ (Run anyway) पर क्लिक करें: इंस्टॉलर के पास सशुल्क प्रमाणपत्र नहीं है। Windows 10 को Microsoft का मुफ़्त [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) भी चाहिए हो सकता है।
 
 </details>
 

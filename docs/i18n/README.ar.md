@@ -38,7 +38,7 @@ Gennium متصفح مجاني مفتوح المصدر للاستخدام الي�
 - **متكامل.** وضع القراءة، ومترجم، وفيديو في نافذة صغيرة، وتنزيلات تتوقف وتُستأنف، وملفات شخصية، وإضافات من Chrome Web Store.
 - **بثلاث وعشرين لغة (23)**، ومنها ما يُكتب من اليمين إلى اليسار.
 
-**احصل عليه:** [macOS](#download)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**احصل عليه:** [macOS](#download)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi)‏ · ‏[Windows من دون تثبيت](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS وWindows متاحان الآن، وLinux متاح كإصدار تجريبي.
 
 <a id="demo"></a>
@@ -119,7 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | جهازك | الملف | المتطلبات |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 أو أحدث، Apple silicon أو Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 أو 11 بنظام 64 بت |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 أو 11 بنظام 64 بت |
 | **Windows من دون تثبيت** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | المتطلبات نفسها؛ يعمل من أي مجلد أو من وحدة USB |
 | **Linux** (تجريبي) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04 أو Debian 13 أو أحدث: `sudo apt install ./Gennium.deb` |
 
@@ -141,9 +141,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>التشغيل الأول على Windows</b></summary>
 
-افتح برنامج التثبيت وانقر على تثبيت الآن. إذا عرض Windows تحذيرًا أزرق فانقر على مزيد من المعلومات (More info) ثم التشغيل على أي حال (Run anyway): ليس لبرنامج التثبيت شهادة مدفوعة. وقد يحتاج Windows 10 أيضًا إلى [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) المجاني من Microsoft.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="التشغيل الأول على Windows" width="100%">
+افتح برنامج التثبيت. يثبّت Windows متصفح Gennium، ثم يُفتح من تلقاء نفسه. إذا عرض Windows تحذيرًا أزرق فانقر على مزيد من المعلومات (More info) ثم التشغيل على أي حال (Run anyway): ليس لبرنامج التثبيت شهادة مدفوعة. وقد يحتاج Windows 10 أيضًا إلى [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) المجاني من Microsoft.
 
 </details>
 

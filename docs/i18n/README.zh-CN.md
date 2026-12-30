@@ -36,7 +36,7 @@ Gennium 是一款供日常使用的免费开源浏览器。它启动迅速，从
 - **功能齐全。** 阅读模式、翻译、小窗视频、可暂停和继续的下载、用户配置，以及来自 Chrome Web Store 的扩展程序。
 - **支持 23 种语言**，包括从右到左书写的语言。
 
-**获取：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows 免安装版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**获取：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows 免安装版](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 和 Windows 现已可用，Linux 提供预览版。
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | 您的电脑 | 文件 | 要求 |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 或更高版本，Apple silicon 或 Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 位 Windows 10 或 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 位 Windows 10 或 11 |
 | **Windows 免安装版** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上；可从任意文件夹或 USB 盘运行 |
 | **Linux** (预览版) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 或更高版本: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>在 Windows 上首次打开</b></summary>
 
-打开安装程序，点击“立即安装”。如果 Windows 显示蓝色警告，请点击“更多信息”（More info），再点击“仍要运行”（Run anyway）：安装程序没有付费证书。Windows 10 可能还需要 Microsoft 免费的 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="在 Windows 上首次打开" width="100%">
+打开安装程序，Windows 会安装 Gennium，然后自动打开它。如果 Windows 显示蓝色警告，请点击“更多信息”（More info），再点击“仍要运行”（Run anyway）：安装程序没有付费证书。Windows 10 可能还需要 Microsoft 免费的 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
 
 </details>
 

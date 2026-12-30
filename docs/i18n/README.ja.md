@@ -36,7 +36,7 @@ Gennium は、毎日使える無料のオープンソースブラウザーです
 - **ひととおり揃う。** リーダーモード、翻訳、小窓の動画、一時停止と再開ができるダウンロード、プロファイル、Chrome Web Store の拡張機能。
 - **23 の言語に対応**。右から左に書く言語も含みます。
 
-**入手：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**入手：** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows（インストール不要）](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS 版と Windows 版を公開中です。Linux 版はプレビューとして利用できます。
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | お使いのコンピューター | ファイル | 必要なもの |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 以降、Apple silicon または Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 ビット版の Windows 10 または 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 ビット版の Windows 10 または 11 |
 | **Windows（インストール不要）** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 同上。どのフォルダーや USB ドライブからでも動きます |
 | **Linux** (プレビュー) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04、Debian 13 以降: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Windows で初めて開くとき</b></summary>
 
-インストーラーを開き、「今すぐインストール」をクリックします。Windows が青い警告を表示したら、「詳細情報」（More info）、「実行」（Run anyway）の順にクリックします。インストーラーに有料の証明書がないためです。Windows 10 では、Microsoft の無料の [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) も必要になることがあります。
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows で初めて開くとき" width="100%">
+インストーラーを開くと、Windows が Gennium をインストールし、自動的に起動します。Windows が青い警告を表示したら、「詳細情報」（More info）、「実行」（Run anyway）の順にクリックします。インストーラーに有料の証明書がないためです。Windows 10 では、Microsoft の無料の [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) も必要になることがあります。
 
 </details>
 

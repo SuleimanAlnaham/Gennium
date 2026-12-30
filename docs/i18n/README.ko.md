@@ -36,7 +36,7 @@ Gennium은 매일 쓰는 무료 오픈 소스 브라우저입니다. 빠르게 �
 - **갖출 것은 다 있습니다.** 읽기 모드, 번역기, 작은 창 동영상, 일시 중지와 이어받기가 되는 다운로드, 프로필, Chrome Web Store 확장 프로그램.
 - **23개 언어 지원**, 오른쪽에서 왼쪽으로 쓰는 언어도 포함합니다.
 
-**받기:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**받기:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, 설치 없이](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS와 Windows용이 준비되어 있습니다. Linux용은 미리보기로 제공됩니다.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | 내 컴퓨터 | 파일 | 필요 사항 |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 이상, Apple silicon 또는 Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64비트 Windows 10 또는 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64비트 Windows 10 또는 11 |
 | **Windows, 설치 없이** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | 같음. 어떤 폴더나 USB 드라이브에서도 실행됩니다 |
 | **Linux** (미리보기) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 이상: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>Windows에서 처음 열기</b></summary>
 
-설치 프로그램을 열고 ‘지금 설치’를 클릭하세요. Windows가 파란색 경고를 표시하면 ‘추가 정보’(More info), ‘실행’(Run anyway)을 차례로 클릭하세요. 설치 프로그램에 유료 인증서가 없기 때문입니다. Windows 10에는 Microsoft의 무료 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)도 필요할 수 있습니다.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows에서 처음 열기" width="100%">
+설치 프로그램을 열면 Windows가 Gennium을 설치하고, Gennium이 저절로 열립니다. Windows가 파란색 경고를 표시하면 ‘추가 정보’(More info), ‘실행’(Run anyway)을 차례로 클릭하세요. 설치 프로그램에 유료 인증서가 없기 때문입니다. Windows 10에는 Microsoft의 무료 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)도 필요할 수 있습니다.
 
 </details>
 

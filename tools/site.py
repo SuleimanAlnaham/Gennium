@@ -117,7 +117,7 @@ def page(lang, base):
     files = f"{REPO}/releases/latest/download/"
     t = r["get"][1]
     need = {"Mac": t[1], "Windows": t[2], "Linux": t[4]}
-    file = {"Mac": "Gennium.dmg", "Windows": "Gennium-Setup.exe", "Linux": "Gennium.deb"}
+    file = {"Mac": "Gennium.dmg", "Windows": "Gennium.msi", "Linux": "Gennium.deb"}
     line = {"sh": f"curl -fsSL {files}install.sh | sh", "ps1": f"irm {files}install.ps1 | iex"}
     plain = lambda t: re.sub("<[^>]+>", "", inline(t))
     # On a Mac the line comes first, because macOS warns about the disk image.

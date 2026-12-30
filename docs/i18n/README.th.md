@@ -36,7 +36,7 @@ Gennium เป็นเบราว์เซอร์โอเพนซอร์
 - **ครบถ้วน** โหมดผู้อ่าน ตัวแปลภาษา วิดีโอในหน้าต่างเล็ก ดาวน์โหลดที่หยุดชั่วคราวและทำต่อได้ โปรไฟล์ และส่วนขยายจาก Chrome Web Store
 - **รองรับ 23 ภาษา** รวมถึงภาษาที่เขียนจากขวาไปซ้าย
 
-**รับได้ที่:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**รับได้ที่:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows แบบไม่ต้องติดตั้ง](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS และ Windows พร้อมใช้แล้ว ส่วน Linux มีเป็นรุ่นทดลอง
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | คอมพิวเตอร์ของคุณ | ไฟล์ | สิ่งที่ต้องมี |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ขึ้นไป, Apple silicon หรือ Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 หรือ 11 แบบ 64 บิต |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 หรือ 11 แบบ 64 บิต |
 | **Windows แบบไม่ต้องติดตั้ง** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | เหมือนกัน เรียกใช้จากโฟลเดอร์ใดก็ได้หรือจากไดรฟ์ USB |
 | **Linux** (รุ่นทดลอง) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ขึ้นไป: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>เปิดครั้งแรกบน Windows</b></summary>
 
-เปิดตัวติดตั้งแล้วคลิกติดตั้งเลย หาก Windows แสดงคำเตือนสีน้ำเงิน ให้คลิกข้อมูลเพิ่มเติม (More info) แล้วเรียกใช้ต่อไป (Run anyway) เพราะตัวติดตั้งไม่มีใบรับรองแบบเสียเงิน Windows 10 อาจต้องใช้ [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) ฟรีของ Microsoft ด้วย
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="เปิดครั้งแรกบน Windows" width="100%">
+เปิดตัวติดตั้ง Windows จะติดตั้ง Gennium แล้ว Gennium จะเปิดขึ้นเอง หาก Windows แสดงคำเตือนสีน้ำเงิน ให้คลิกข้อมูลเพิ่มเติม (More info) แล้วเรียกใช้ต่อไป (Run anyway) เพราะตัวติดตั้งไม่มีใบรับรองแบบเสียเงิน Windows 10 อาจต้องใช้ [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) ฟรีของ Microsoft ด้วย
 
 </details>
 

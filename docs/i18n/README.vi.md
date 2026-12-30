@@ -36,7 +36,7 @@ Gennium là trình duyệt miễn phí, mã nguồn mở dùng hằng ngày. Nó
 - **Đầy đủ.** Chế độ đọc, trình dịch, video trong cửa sổ nhỏ, tải xuống có tạm dừng và tiếp tục, hồ sơ, cùng tiện ích từ Chrome Web Store.
 - **Bằng 23 ngôn ngữ**, cả ngôn ngữ viết từ phải sang trái.
 
-**Tải về:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Tải về:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, không cần cài đặt](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS và Windows đã sẵn sàng. Linux có dưới dạng bản xem trước.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | Máy tính của bạn | Tệp | Yêu cầu |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 trở lên, Apple silicon hoặc Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 hoặc 11 bản 64-bit |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 hoặc 11 bản 64-bit |
 | **Windows, không cần cài đặt** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Như trên; chạy từ bất kỳ thư mục nào hoặc từ ổ USB |
 | **Linux** (bản xem trước) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 trở lên: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ Nếu cài bằng dòng lệnh ở trên, Gennium sẽ mở ngay. Với ảnh đ
 <details>
 <summary><b>Lần đầu mở trên Windows</b></summary>
 
-Mở trình cài đặt và nhấp Cài đặt ngay. Nếu Windows hiện cảnh báo màu xanh, nhấp Thông tin thêm (More info) rồi Vẫn chạy (Run anyway): trình cài đặt không có chứng chỉ trả phí. Windows 10 có thể cần thêm [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) miễn phí của Microsoft.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Lần đầu mở trên Windows" width="100%">
+Mở trình cài đặt. Windows sẽ cài Gennium, sau đó Gennium tự mở. Nếu Windows hiện cảnh báo màu xanh, nhấp Thông tin thêm (More info) rồi Vẫn chạy (Run anyway): trình cài đặt không có chứng chỉ trả phí. Windows 10 có thể cần thêm [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) miễn phí của Microsoft.
 
 </details>
 

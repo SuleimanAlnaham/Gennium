@@ -36,7 +36,7 @@ A Gennium ingyenes, nyílt forráskódú böngésző a mindennapokra. Gyorsan me
 - **Teljes.** Olvasó mód, fordító, videó kis ablakban, szüneteltethető és folytatható letöltések, profilok, valamint bővítmények a Chrome Web Store-ból.
 - **23 nyelven**, jobbról balra írva is.
 
-**Szerezd be:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Szerezd be:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, telepítés nélkül](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 A macOS és a Windows már elérhető. A Linux előzetes változatként érhető el.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | A számítógéped | Fájl | Szükséges |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 vagy újabb, Apple silicon vagy Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bites Windows 10 vagy 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 bites Windows 10 vagy 11 |
 | **Windows, telepítés nélkül** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Ugyanaz; bármely mappából vagy USB-meghajtóról fut |
 | **Linux** (előzetes) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 vagy újabb: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ A fenti sorral telepítve a Gennium egyszerűen megnyílik. A lemezképpel egy l
 <details>
 <summary><b>Első indítás Windowson</b></summary>
 
-Nyisd meg a telepítőt, és kattints a Telepítés gombra. Ha a Windows kék figyelmeztetést mutat, kattints a További információ (More info), majd a Futtatás mindenképpen (Run anyway) lehetőségre: a telepítőnek nincs fizetős tanúsítványa. A Windows 10-hez szükség lehet a Microsoft ingyenes [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) összetevőjére is.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Első indítás Windowson" width="100%">
+Nyisd meg a telepítőt. A Windows telepíti a Genniumot, amely utána magától megnyílik. Ha a Windows kék figyelmeztetést mutat, kattints a További információ (More info), majd a Futtatás mindenképpen (Run anyway) lehetőségre: a telepítőnek nincs fizetős tanúsítványa. A Windows 10-hez szükség lehet a Microsoft ingyenes [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) összetevőjére is.
 
 </details>
 

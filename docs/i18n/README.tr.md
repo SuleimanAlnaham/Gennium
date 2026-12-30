@@ -36,7 +36,7 @@ Gennium, her gün kullanım için ücretsiz ve açık kaynaklı bir tarayıcıd�
 - **Eksiksiz.** Okuyucu modu, çevirmen, küçük pencerede video, duraklatılıp sürdürülen indirmeler, profiller ve Chrome Web Store uzantıları.
 - **23 dilde**, sağdan sola yazılanlar dahil.
 
-**Edinin:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, kurulumsuz](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Edinin:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, kurulumsuz](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS ve Windows şimdiden hazır. Linux önizleme olarak sunuluyor.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | Bilgisayarınız | Dosya | Gerekenler |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 veya sonrası, Apple silicon veya Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64 bit Windows 10 veya 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64 bit Windows 10 veya 11 |
 | **Windows, kurulumsuz** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Aynısı; her klasörden veya USB bellekten çalışır |
 | **Linux** (önizleme) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 veya sonrası: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ Yukarıdaki satırla kurulduğunda Gennium doğrudan açılır. Disk görüntüs
 <details>
 <summary><b>Windows’ta ilk açılış</b></summary>
 
-Kurucuyu açın ve Şimdi kur düğmesine tıklayın. Windows mavi bir uyarı gösterirse Ek bilgi (More info), sonra Yine de çalıştır (Run anyway) seçeneğine tıklayın: kurucunun ücretli bir sertifikası yok. Windows 10 ayrıca Microsoft’un ücretsiz [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) bileşenini gerektirebilir.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Windows’ta ilk açılış" width="100%">
+Kurucuyu açın. Windows Gennium’u kurar, ardından Gennium kendiliğinden açılır. Windows mavi bir uyarı gösterirse Ek bilgi (More info), sonra Yine de çalıştır (Run anyway) seçeneğine tıklayın: kurucunun ücretli bir sertifikası yok. Windows 10 ayrıca Microsoft’un ücretsiz [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) bileşenini gerektirebilir.
 
 </details>
 

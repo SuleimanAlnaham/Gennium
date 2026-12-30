@@ -36,7 +36,7 @@ Gennium je bezplatný prohlížeč s otevřeným kódem pro každý den. Otevír
 - **Úplný.** Režim čtení, překladač, video v malém okně, stahování s pozastavením a pokračováním, profily a rozšíření z Chrome Web Store.
 - **Ve 23 jazycích**, i zprava doleva.
 
-**Získejte ho:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Získejte ho:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, bez instalace](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS a Windows jsou k dispozici už teď. Linux je tu jako ukázková verze.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | Váš počítač | Soubor | Potřebujete |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 nebo novější, Apple silicon nebo Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | 64bitový Windows 10 nebo 11 |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | 64bitový Windows 10 nebo 11 |
 | **Windows, bez instalace** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Totéž; běží z libovolné složky nebo z USB disku |
 | **Linux** (ukázková verze) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 nebo novější: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ Po instalaci řádkem výše se Gennium prostě otevře. S obrazem disku je pot�
 <details>
 <summary><b>První spuštění ve Windows</b></summary>
 
-Otevřete instalátor a klikněte na Nainstalovat. Pokud Windows zobrazí modré varování, klikněte na Další informace (More info) a pak na Přesto spustit (Run anyway): instalátor nemá placený certifikát. Windows 10 může potřebovat i bezplatný [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) od Microsoftu.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="První spuštění ve Windows" width="100%">
+Otevřete instalátor. Windows Gennium nainstaluje a prohlížeč se sám otevře. Pokud Windows zobrazí modré varování, klikněte na Další informace (More info) a pak na Přesto spustit (Run anyway): instalátor nemá placený certifikát. Windows 10 může potřebovat i bezplatný [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) od Microsoftu.
 
 </details>
 

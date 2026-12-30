@@ -38,7 +38,7 @@ Gennium הוא דפדפן חינמי בקוד פתוח לשימוש יומיומ
 - **שלם.** מצב קריאה, מתרגם, וידאו בחלון קטן, הורדות עם השהיה והמשך, פרופילים והרחבות מ-Chrome Web Store.
 - **ב-23 שפות**, גם מימין לשמאל.
 
-**להורדה:** [macOS](#download)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**להורדה:** [macOS](#download)‏ · ‏[Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi)‏ · ‏[Windows, ללא התקנה](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS ו-Windows זמינים כבר עכשיו. Linux זמין כגרסת תצוגה מקדימה.
 
 <a id="demo"></a>
@@ -119,7 +119,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | המחשב שלך | קובץ | דרישות |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ומעלה, Apple silicon או Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 או 11 בגרסת 64 סיביות |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 או 11 בגרסת 64 סיביות |
 | **Windows, ללא התקנה** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | אותן דרישות; פועל מכל תיקייה או מכונן USB |
 | **Linux** (תצוגה מקדימה) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ומעלה: `sudo apt install ./Gennium.deb` |
 
@@ -141,9 +141,7 @@ irm https://github.com/mubaroqadb/Gennium/releases/latest/download/install.ps1 |
 <details>
 <summary><b>הפעלה ראשונה ב-Windows</b></summary>
 
-יש לפתוח את תוכנית ההתקנה וללחוץ על התקנה עכשיו. אם Windows מציג אזהרה כחולה, יש ללחוץ על מידע נוסף (More info) ואז על הפעלה בכל זאת (Run anyway): לתוכנית ההתקנה אין אישור בתשלום. ייתכן ש-Windows 10 יזדקק גם ל-[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) החינמי של Microsoft.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="הפעלה ראשונה ב-Windows" width="100%">
+יש לפתוח את תוכנית ההתקנה. Windows מתקין את Gennium, והוא נפתח מעצמו. אם Windows מציג אזהרה כחולה, יש ללחוץ על מידע נוסף (More info) ואז על הפעלה בכל זאת (Run anyway): לתוכנית ההתקנה אין אישור בתשלום. ייתכן ש-Windows 10 יזדקק גם ל-[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) החינמי של Microsoft.
 
 </details>
 

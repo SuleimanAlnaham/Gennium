@@ -36,7 +36,7 @@ Gennium adalah browser gratis bersumber terbuka untuk pemakaian sehari-hari. Ia 
 - **Lengkap.** Mode baca, penerjemah, video di jendela kecil, unduhan yang bisa dijeda dan dilanjutkan, profil, serta ekstensi dari Chrome Web Store.
 - **Dalam 23 bahasa**, termasuk yang ditulis dari kanan ke kiri.
 
-**Dapatkan:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Dapatkan:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, tanpa pemasangan](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS dan Windows sudah tersedia sekarang. Linux tersedia sebagai pratinjau.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | Komputer Anda | Berkas | Kebutuhan |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 atau lebih baru, Apple silicon atau Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 atau 11 versi 64-bit |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 atau 11 versi 64-bit |
 | **Windows, tanpa pemasangan** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Sama; dapat dijalankan dari folder mana pun atau dari USB |
 | **Linux** (pratinjau) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13, atau lebih baru: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ Bila dipasang dengan baris di atas, Gennium langsung terbuka. Dengan image disk 
 <details>
 <summary><b>Pertama kali dibuka di Windows</b></summary>
 
-Buka pemasangnya, lalu klik Pasang sekarang. Jika Windows menampilkan peringatan biru, klik Info selengkapnya (More info), lalu Tetap jalankan (Run anyway): pemasangnya tidak memiliki sertifikat berbayar. Windows 10 mungkin juga memerlukan [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gratis dari Microsoft.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Pertama kali dibuka di Windows" width="100%">
+Buka pemasangnya. Windows memasang Gennium, lalu Gennium terbuka sendiri. Jika Windows menampilkan peringatan biru, klik Info selengkapnya (More info), lalu Tetap jalankan (Run anyway): pemasangnya tidak memiliki sertifikat berbayar. Windows 10 mungkin juga memerlukan [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gratis dari Microsoft.
 
 </details>
 

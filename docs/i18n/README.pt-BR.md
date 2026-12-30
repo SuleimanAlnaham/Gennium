@@ -36,7 +36,7 @@ O Gennium é um navegador gratuito e de código aberto para o dia a dia. Ele abr
 - **Completo.** Modo de leitura, tradutor, vídeo em janela pequena, downloads que pausam e continuam, perfis e extensões da Chrome Web Store.
 - **Em 23 idiomas**, inclusive da direita para a esquerda.
 
-**Obtenha:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) · [Windows, sem instalar](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
+**Obtenha:** [macOS](#download) · [Windows](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) · [Windows, sem instalar](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) · [Linux](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb)<br>
 macOS e Windows já estão disponíveis. O Linux está disponível como prévia.
 
 <a id="demo"></a>
@@ -117,7 +117,7 @@ curl -fsSL https://github.com/mubaroqadb/Gennium/releases/latest/download/instal
 | Seu computador | Arquivo | Requisitos |
 | --- | --- | --- |
 | **Mac** | [`Gennium.dmg`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.dmg) | macOS 15.4 ou posterior, Apple silicon ou Intel |
-| **Windows** | [`Gennium-Setup.exe`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Setup.exe) | Windows 10 ou 11 de 64 bits |
+| **Windows** | [`Gennium.msi`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.msi) | Windows 10 ou 11 de 64 bits |
 | **Windows, sem instalar** | [`Gennium-Portable.zip`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-Portable.zip) | Os mesmos; roda de qualquer pasta ou de um pendrive USB |
 | **Linux** (prévia) | [`Gennium.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium.deb), [`Gennium-arm64.deb`](https://github.com/mubaroqadb/Gennium/releases/latest/download/Gennium-arm64.deb) | Ubuntu 24.04, Debian 13 ou posterior: `sudo apt install ./Gennium.deb` |
 
@@ -139,9 +139,7 @@ Instalado com a linha acima, o Gennium simplesmente abre. Com a imagem de disco,
 <details>
 <summary><b>Primeira abertura no Windows</b></summary>
 
-Abra o instalador e clique em Instalar agora. Se o Windows mostrar um aviso azul, clique em Mais informações (More info) e depois em Executar assim mesmo (Run anyway): o instalador não tem certificado pago. O Windows 10 também pode precisar do [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gratuito da Microsoft.
-
-<img src="../../docs/assets/readme/setup-windows.webp" alt="Primeira abertura no Windows" width="100%">
+Abra o instalador. O Windows instala o Gennium, que depois abre sozinho. Se o Windows mostrar um aviso azul, clique em Mais informações (More info) e depois em Executar assim mesmo (Run anyway): o instalador não tem certificado pago. O Windows 10 também pode precisar do [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gratuito da Microsoft.
 
 </details>
 
