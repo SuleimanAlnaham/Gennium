@@ -44,20 +44,6 @@ Copy-Item assets\portable.txt "$portable\data\README.txt"
 Copy-Item LICENSE "$portable\LICENSE.txt"
 Copy-Item NOTICE "$portable\NOTICE.txt"
 Copy-Item THIRD-PARTY.md "$portable\THIRD-PARTY.txt"
-# The source code goes along: only files that Git tracks, so nothing private can slip in.
-# In a copy without Git (an unpacked source folder) every file came from such a list, except what is built here.
-if (Test-Path .git) {
-    $files = git -c core.quotepath=off ls-files
-    if ($LASTEXITCODE) { throw 'git ls-files failed' }
-} else {
-    $files = Get-ChildItem -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($PSScriptRoot.Length + 1).Replace('\', '/') } |
-        Where-Object { $_ -notmatch '^(target|dist|data)/|^(Gennium\.exe|Gennium-lama\.exe)$' }
-}
-foreach ($f in $files | Where-Object { $_ -notmatch '^(docs/assets|store/screenshots)/' }) {
-    $to = "$portable\source\$f"
-    New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-    Copy-Item -LiteralPath $f $to
-}
 Compress-Archive -Path $portable -DestinationPath dist\Gennium-Portable.zip -Force
 # The installer in one line, for this version.
 [IO.File]::WriteAllText("$PSScriptRoot\dist\install.ps1", [IO.File]::ReadAllText("$PSScriptRoot\setup\install.ps1").Replace('@VERSION@', (Get-Content Cargo.toml | Select-String '^version = "(.*)"').Matches[0].Groups[1].Value))
