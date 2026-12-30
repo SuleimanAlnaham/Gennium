@@ -68,6 +68,8 @@ pub const WM_SCENE: u32 = WM_APP + 2;
 const PLAIN: (&str, &str) = ("Situs ini tidak mendukung koneksi aman", "Orang di jaringan yang sama bisa membaca dan mengubah isinya");
 /// How long a site gets to answer with encryption before the user is asked.
 const CLIMB_MS: u32 = 5000;
+/// By how many MB the memory use has to change before the meter is drawn again, and by how many it is drawn at once.
+const METER_STEP: (u64, u64) = (5, 100);
 /// Sent by the update thread when it has news.
 pub const WM_UPDATE: u32 = WM_APP + 4;
 /// Sent by the extension thread when its download is finished.
@@ -750,6 +752,8 @@ pub struct App {
     meters: ((String, String, i32, u32), (i32, i32)),
     /// How strongly the planet of the first wallpaper glows, 0 to 4.
     glow_at: i32,
+    /// Memory use in MB when the meter was last drawn because of it, and at the last look.
+    meter_at: (u64, u64),
     /// The bar is shown temporarily in full screen because the cursor touched the top edge.
     peek: bool,
     timers: (bool, bool),
@@ -954,6 +958,7 @@ impl App {
             carbon_saved: Instant::now(),
             meters: Default::default(),
             glow_at: 0,
+            meter_at: (0, 0),
             peek: false,
             timers: (false, false),
             dls: vec![],
@@ -3260,12 +3265,17 @@ impl App {
         self.save_all();
         let mut changed = self.burn_out();
         if !self.minimized {
-            let before = self.mem_total();
             if self.tabs[self.active].page == Page::Memory {
                 engine::trace(self.env.as_ref());
             }
             self.mem = engine::memory_report(self.env.as_ref());
-            changed |= before != self.mem_total();
+            // Drawing takes memory itself, and 5 seconds later a part of it is still there. A change only counts when two
+            // looks agree; otherwise one drawing of the meter is the reason for the next, as long as the window is open.
+            let (total, (drawn, before)) = (self.mem_total(), self.meter_at);
+            let far = drawn.abs_diff(total);
+            let show = far >= METER_STEP.0 && before.abs_diff(total) < METER_STEP.0 || far >= METER_STEP.1 || far > 0 && self.tabs[self.active].page == Page::Memory;
+            self.meter_at = (if show { total } else { drawn }, total);
+            changed |= show;
         }
         changed |= self.count_carbon(false);
         // The glow only changes on a clear shift, so that the wallpaper is not repainted back and forth.
