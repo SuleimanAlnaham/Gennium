@@ -1,7 +1,7 @@
 //! Independent Arc sidebar. Shared tabs and WebViews remain owned by App.
 use super::*;
 
-#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+#[cfg(windows)]
 #[path = "arc_window.rs"]
 mod corner;
 
@@ -325,6 +325,7 @@ fn entry(glyph: &'static str, text: &str, a: Action) -> Item {
     }
 }
 impl App {
+    #[cfg(windows)]
     pub(in crate::app) fn arc_overlay_contains(&self, x: i32, y: i32) -> bool {
         if !self.set.arc.enabled || !self.set.arc.hidden || self.arc.preview.frame == 0 {
             return false;
@@ -334,6 +335,24 @@ impl App {
         let left = self.arc_x(w);
         x >= left && x < left + visible && y >= self.chrome_h() && y < self.content.bottom
     }
+
+    // The native AppKit and GTK windows render the Arc sidebar in their own
+    // host window. The transient Win32 overlay implementation is kept on the
+    // Windows backend, where its separate HWND and message procedure exist.
+    #[cfg(not(windows))]
+    pub(in crate::app) fn arc_overlay_contains(&self, _x: i32, _y: i32) -> bool { false }
+
+    #[cfg(not(windows))]
+    pub(in crate::app) fn arc_overlay_invalidate(&self) {}
+
+    #[cfg(not(windows))]
+    pub(in crate::app) fn arc_overlay_update(&mut self) {}
+
+    #[cfg(not(windows))]
+    pub(in crate::app) fn arc_overlay_edit_attached(&self) -> bool { false }
+
+    #[cfg(not(windows))]
+    pub(in crate::app) fn arc_corner_timer(&mut self) {}
 
     pub(in crate::app) fn arc_contains(&self, x: i32, y: i32) -> bool {
         if !self.set.arc.enabled || y < self.content.top {
