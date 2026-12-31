@@ -710,7 +710,7 @@ const SYMBOLS: [(char, &str, &str); 77] = [
 ];
 const MORE: [(char, &str, &str); 9] = [
     ('\u{EA3B}', "circle.fill", ""), ('\u{EA86}', "puzzlepiece.extension", ""), ('\u{EA8F}', "bell", ""),
-    ('\u{E722}', "camera", ""), ('\u{E720}', "mic", ""), ('\u{E707}', "location", ""), ('\u{E8D7}', "key", ""),
+    ('\u{E722}', "camera", ""), ('\u{E7C1}', "camera", ""), ('\u{E720}', "mic", ""), ('\u{E707}', "location", ""), ('\u{E8D7}', "key", ""),
     ('\u{EC4A}', "gauge.with.dots.needle.67percent", "speedometer"), ('\u{ECAD}', "flame", ""),
 ];
 const LAST: [(char, &str, &str); 2] = [('\u{EFFF}', "leaf", ""), ('\u{F2B7}', "translate", "character.bubble")];
