@@ -371,7 +371,7 @@ pub unsafe fn MessageBoxW(_h: Option<HWND>, text: impl Text, title: impl Text, h
     let a = gtk::AlertDialog::builder().modal(true).message(title.text()).detail(text.text()).buttons(buttons).build();
     let answer = host::wait(|done| a.choose(host::main_widget().as_ref(), gio::Cancellable::NONE, move |choice| done(choice)));
     if how.contains(MB_YESNO) {
-        if matches!(answer, Ok(0)) { IDYES } else { IDNO }
+        if matches!(answer, Some(Ok(0))) { IDYES } else { IDNO }
     } else { 1 }
 }
 
