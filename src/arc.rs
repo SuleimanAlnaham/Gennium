@@ -1,7 +1,7 @@
 //! Independent Arc sidebar. Shared tabs and WebViews remain owned by App.
 use super::*;
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
 #[path = "arc_window.rs"]
 mod corner;
 

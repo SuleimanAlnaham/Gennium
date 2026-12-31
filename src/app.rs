@@ -1714,10 +1714,10 @@ impl App {
         unsafe {
             let _ = ShowWindow(self.engine_popup, SW_HIDE);
             let _ = ShowWindow(self.edit, SW_HIDE);
-            let _ = SetWindowLongPtrW(self.popup, GWL_EXSTYLE, WS_EX_TOOLWINDOW.0 as isize);
+            let _ = SetWindowLongPtrW(self.popup, GWL_EXSTYLE, WS_EX_TOOLWINDOW.0 as _);
             self.resize_newtab_dialog();
             let cue = w!("Type Something...");
-            let _ = SendMessageW(self.dialog_edit, 0x1501, Some(WPARAM(1)), Some(LPARAM(cue.as_ptr() as isize)));
+            let _ = SendMessageW(self.dialog_edit, 0x1501, Some(WPARAM(1)), Some(LPARAM(cue.0 as isize)));
             let _ = ShowWindow(self.popup, SW_SHOW);
             let _ = SetForegroundWindow(self.popup);
             let _ = ShowWindow(self.dialog_edit, SW_SHOW);
@@ -1828,9 +1828,9 @@ impl App {
         unsafe {
             let _ = ShowWindow(self.engine_popup, SW_HIDE);
             let cue = w!("");
-            let _ = SendMessageW(self.dialog_edit, 0x1501, Some(WPARAM(1)), Some(LPARAM(cue.as_ptr() as isize)));
+            let _ = SendMessageW(self.dialog_edit, 0x1501, Some(WPARAM(1)), Some(LPARAM(cue.0 as isize)));
             let _ = ShowWindow(self.dialog_edit, SW_HIDE);
-            let _ = SetWindowLongPtrW(self.popup, GWL_EXSTYLE, (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW).0 as isize);
+            let _ = SetWindowLongPtrW(self.popup, GWL_EXSTYLE, (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW).0 as _);
             let _ = SetWindowPos(self.popup, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
             let _ = ShowWindow(self.popup, SW_HIDE);
         }

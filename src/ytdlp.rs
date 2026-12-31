@@ -26,7 +26,16 @@ pub struct Format {
 }
 
 const YTDLP_GITHUB_API_LATEST: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
-const YTDLP_RELEASE_URL: &str = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
+fn ytdlp_asset_name() -> &'static str {
+    if cfg!(windows) { "yt-dlp.exe" }
+    else if cfg!(target_os = "macos") { "yt-dlp_macos" }
+    else if cfg!(target_arch = "aarch64") { "yt-dlp_linux_aarch64" }
+    else { "yt-dlp_linux" }
+}
+
+fn ytdlp_release_url() -> String {
+    format!("https://github.com/yt-dlp/yt-dlp/releases/latest/download/{}", ytdlp_asset_name())
+}
 const FFMPEG_RELEASE_URL: &str = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
 
 pub const NOT_INSTALLED: &str = "yt-dlp is not installed. Click Fetch to install it.";
@@ -87,7 +96,7 @@ pub fn missing_tools_message() -> String {
         (true, true) => return String::new(),
     };
     format!(
-        "{what} not installed.\n\nLB media downloads (YouTube and other social sites) require yt-dlp and FFmpeg.\n\nYou can install them automatically now, or place yt-dlp.exe and ffmpeg.exe manually in:\n{dir}\n\nInstall them now?"
+        "{what} not installed.\n\nLB media downloads (YouTube and other social sites) require yt-dlp and FFmpeg.\n\nYou can install them automatically now, or place yt-dlp and ffmpeg manually in:\n{dir}\n\nInstall them now?"
     )
 }
 
@@ -119,12 +128,12 @@ fn fetch_latest_ytdlp_release() -> Result<(String, String), String> {
     let api = crate::web::http("GET", YTDLP_GITHUB_API_LATEST, "Accept: application/vnd.github+json\r\n", &[])?;
     let release: serde_json::Value = serde_json::from_slice(&api).map_err(|e| format!("yt-dlp release data: {e}"))?;
     let tag = release["tag_name"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_default();
-    let wanted = if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" };
+    let wanted = ytdlp_asset_name();
     let download = release["assets"].as_array()
         .and_then(|assets| assets.iter().find(|a| a["name"].as_str() == Some(wanted)))
         .and_then(|a| a["browser_download_url"].as_str())
         .map(str::to_string)
-        .unwrap_or_else(|| YTDLP_RELEASE_URL.to_string());
+        .unwrap_or_else(ytdlp_release_url);
     Ok((tag, download))
 }
 
@@ -134,6 +143,13 @@ fn install_ytdlp(url: &str) -> Result<PathBuf, String> {
     if bytes.len() < 1_000_000 { return Err("yt-dlp download was incomplete".into()); }
     let temp = local.with_extension("download");
     std::fs::write(&temp, bytes).map_err(|e| format!("Save yt-dlp: {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = std::fs::metadata(&temp).map_err(|e| format!("Read yt-dlp permissions: {e}"))?.permissions();
+        permissions.set_mode(0o755);
+        std::fs::set_permissions(&temp, permissions).map_err(|e| format!("Make yt-dlp executable: {e}"))?;
+    }
     if local.exists() { let _ = std::fs::remove_file(&local); }
     std::fs::rename(&temp, &local).map_err(|e| format!("Install yt-dlp: {e}"))?;
     Ok(local)
@@ -194,7 +210,7 @@ pub fn install_missing_tools_progress(on_progress: impl Fn(f32, String)) -> Resu
     let mut done = Vec::new();
     if need_yt {
         on_progress(step / total_steps + 0.05 / total_steps, "Downloading yt-dlp binary…".into());
-        let (_, url) = fetch_latest_ytdlp_release().unwrap_or_else(|_| (String::new(), YTDLP_RELEASE_URL.to_string()));
+        let (_, url) = fetch_latest_ytdlp_release().unwrap_or_else(|_| (String::new(), ytdlp_release_url()));
         let path = install_ytdlp(&url)?;
         step += 1.0;
         let ver = read_ytdlp_version(&path).unwrap_or_else(|| "latest".into());
