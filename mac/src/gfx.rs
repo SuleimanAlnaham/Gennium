@@ -708,9 +708,9 @@ const SYMBOLS: [(char, &str, &str); 77] = [
     ('\u{E91B}', "photo.on.rectangle", ""), ('\u{E943}', "chevron.left.forwardslash.chevron.right", ""), ('\u{E946}', "info.circle", ""),
     ('\u{E950}', "memorychip", ""), ('\u{EA18}', "shield", ""),
 ];
-const MORE: [(char, &str, &str); 9] = [
+const MORE: [(char, &str, &str); 11] = [
     ('\u{EA3B}', "circle.fill", ""), ('\u{EA86}', "puzzlepiece.extension", ""), ('\u{EA8F}', "bell", ""),
-    ('\u{E722}', "camera", ""), ('\u{E7C1}', "camera", ""), ('\u{E720}', "mic", ""), ('\u{E707}', "location", ""), ('\u{E8D7}', "key", ""),
+    ('\u{E722}', "camera", ""), ('\u{E7C1}', "camera", ""), ('\u{E720}', "mic", ""), ('\u{E707}', "location", ""), ('\u{E8D7}', "key", ""), ('\u{E945}', "arrow.down.to.line", ""),
     ('\u{EC4A}', "gauge.with.dots.needle.67percent", "speedometer"), ('\u{ECAD}', "flame", ""),
 ];
 const LAST: [(char, &str, &str); 2] = [('\u{EFFF}', "leaf", ""), ('\u{F2B7}', "translate", "character.bubble")];
